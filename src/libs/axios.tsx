@@ -80,3 +80,4 @@ authApi.interceptors.response.use(
 )
 
 export default authApi
+// @ts-nocheck

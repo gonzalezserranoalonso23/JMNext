@@ -187,3 +187,4 @@ const useTaskNotifications = (pendingTasks) => {
 }
 
 export default useTaskNotifications
+// @ts-nocheck

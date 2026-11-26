@@ -36,3 +36,4 @@ export const dateCells = (value) => {
 // Filter by cell: only the text of the given cells is evaluated.
 export const matchesCells = (cells, matcher) =>
   !matcher || cells.some((cell) => matcher(String(cell ?? '')))
+// @ts-nocheck

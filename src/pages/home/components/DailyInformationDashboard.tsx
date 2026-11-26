@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { useState } from 'react'
 import { Input } from '@/components/atoms/input'
 import { useGetDailyInformation } from '@/features/dailyInformation.features'

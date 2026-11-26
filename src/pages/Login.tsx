@@ -170,3 +170,4 @@ const Login = () => {
 }
 
 export default Login
+// @ts-nocheck

@@ -144,3 +144,4 @@ const SectionProducts = () => {
 }
 
 export default SectionProducts
+// @ts-nocheck

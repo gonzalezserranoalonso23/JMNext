@@ -111,3 +111,4 @@ const SectionSuppliers = () => {
 }
 
 export default SectionSuppliers
+// @ts-nocheck

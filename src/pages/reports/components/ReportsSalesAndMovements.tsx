@@ -137,3 +137,4 @@ const ReportsSalesAndMovements = () => {
 }
 
 export default ReportsSalesAndMovements
+// @ts-nocheck

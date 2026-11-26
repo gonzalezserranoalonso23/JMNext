@@ -12,7 +12,7 @@ export const SalesCard = ({
   title,
   aside,
   children,
-  className,
+  className = '',
   headerClassName
 }) => (
   <Card

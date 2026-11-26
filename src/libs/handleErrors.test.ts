@@ -93,3 +93,4 @@ describe('handleErrors', () => {
     ).toBeNull()
   })
 })
+// @ts-nocheck

@@ -1,4 +1,3 @@
-// @ts-nocheck
 const WORD = /[a-z0-9]+/g
 const FILLER = new Set([
   'de',
@@ -27,7 +26,7 @@ export const foldText = (value) =>
 
 // "coca de 600" keeps coca and 600. Filler words are not required in the name.
 export const searchTokens = (query) => {
-  const tokens = foldText(query).trim().match(WORD) ?? []
+  const tokens: string[] = foldText(query).trim().match(WORD) ?? []
   return tokens.filter((token) => token.length > 1 && !FILLER.has(token))
 }
 

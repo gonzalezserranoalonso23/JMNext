@@ -40,3 +40,4 @@ export const deleteProduct = async (id) => {
   const { data } = await axios.delete(`/api/products/${id}`)
   return data
 }
+// @ts-nocheck

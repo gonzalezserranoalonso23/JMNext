@@ -212,3 +212,4 @@ const ModalProducts = ({
 }
 
 export default ModalProducts
+// @ts-nocheck

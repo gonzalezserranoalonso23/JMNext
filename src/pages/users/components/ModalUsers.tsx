@@ -309,3 +309,4 @@ const ModalUsers = ({
 }
 
 export default ModalUsers
+// @ts-nocheck

@@ -6,9 +6,7 @@
  */
 import express from 'express'
 import cors from 'cors'
-import morgan from 'morgan'
 import dotenv from 'dotenv'
-import compression from 'compression'
 import helmet from 'helmet'
 import { registerRoutes } from './routes/index'
 import { handleErrors, notFound } from './middleware/handleErrors'
@@ -16,12 +14,10 @@ import { handleErrors, notFound } from './middleware/handleErrors'
 const app = express()
 
 dotenv.config({ quiet: true })
-app.use(morgan('tiny'))
 app.disable('x-powered-by')
 // Behind a proxy, otherwise rate limit sees one IP.
 app.set('trust proxy', 1)
 app.use(helmet())
-app.use(compression())
 app.use(express.json({ limit: '1mb' }))
 const allowedOrigins = [
   process.env.CLIENT,

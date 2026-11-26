@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { accentInsensitiveRegex } from './pagination'
 
 const WORD = /[a-z0-9]+/g
@@ -29,7 +28,7 @@ export const foldText = (value) =>
 
 // "coca de 600" keeps coca and 600. Filler words are not required in the name.
 export const searchTokens = (query) => {
-  const tokens = foldText(query).match(WORD) ?? []
+  const tokens: string[] = foldText(query).match(WORD) ?? []
   return tokens.filter((token) => token.length > 1 && !FILLER.has(token))
 }
 

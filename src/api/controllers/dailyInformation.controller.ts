@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Daily sales summary. Base: /api/daily-information (token)
  *
@@ -50,7 +49,7 @@ const getDailyInformations = async (req, res) => {
     const search = String(query.search || '').trim()
     const from = String(query.from || '').trim()
     const to = String(query.to || '').trim()
-    const filter = search
+    const filter: any = search
       ? { date: { $regex: accentInsensitiveRegex(search), $options: 'i' } }
       : {}
     if (from || to) {

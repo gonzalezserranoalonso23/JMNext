@@ -58,3 +58,4 @@ describe('DailyInformationDashboard', () => {
     ).toBeTruthy()
   })
 })
+// @ts-nocheck

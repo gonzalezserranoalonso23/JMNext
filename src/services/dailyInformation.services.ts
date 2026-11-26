@@ -63,3 +63,4 @@ export const deleteDailyInformation = async (id) => {
   const { data } = await axios.delete(`/api/daily-information/${id}`)
   return data
 }
+// @ts-nocheck

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Web push subscriptions. Base: /api/push (token)
  *
@@ -55,7 +54,7 @@ export const subscribePush = async (req, res) => {
 
 export const unsubscribePush = async (req, res) => {
   const { endpoint } = req.body || {}
-  const filter = { user: req.userId }
+  const filter: any = { user: req.userId }
   if (endpoint) filter.endpoint = endpoint
 
   try {

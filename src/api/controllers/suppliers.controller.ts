@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Suppliers. Base: /api/suppliers (token)
  *
@@ -24,7 +23,7 @@ const getSuppliers = async (req, res) => {
 
   try {
     const search = req.query?.search?.trim()
-    const filter = {}
+    const filter: any = {}
     if (search) {
       const regex = { $regex: escapeRegex(search), $options: 'i' }
       filter.$or = [

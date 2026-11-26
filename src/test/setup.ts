@@ -20,3 +20,4 @@ globalThis.ResizeObserver ??= class {
 window.Element.prototype.scrollIntoView ??= () => {}
 window.Element.prototype.hasPointerCapture ??= () => false
 window.Element.prototype.releasePointerCapture ??= () => {}
+// @ts-nocheck

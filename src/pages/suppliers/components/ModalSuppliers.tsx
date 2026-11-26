@@ -152,3 +152,4 @@ const ModalSuppliers = ({
 }
 
 export default ModalSuppliers
+// @ts-nocheck

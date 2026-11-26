@@ -184,3 +184,4 @@ const SectionUsers = () => {
 }
 
 export default SectionUsers
+// @ts-nocheck

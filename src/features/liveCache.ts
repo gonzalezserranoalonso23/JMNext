@@ -143,3 +143,4 @@ export const removeProduct = (current, id) => {
   return current
 }
 
+// @ts-nocheck

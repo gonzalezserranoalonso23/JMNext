@@ -1,4 +1,3 @@
-// @ts-nocheck
 // One error shape, including a 3xx when the error carries a redirect.
 const PUBLIC_FIELDS = [
   'availableStock',
@@ -53,7 +52,7 @@ export const normalizeError = (err) => {
   if (err.name === 'ValidationError') {
     const message =
       Object.values(err.errors || {})
-        .map((item) => item.message)
+        .map((item: any) => item.message)
         .filter(Boolean)
         .join(', ') || STATUS_MESSAGES[400]
     return { status: 400, message }

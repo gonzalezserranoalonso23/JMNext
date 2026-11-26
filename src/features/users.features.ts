@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { useEffect } from 'react'
 import {
   useInfiniteQuery,
@@ -85,7 +84,7 @@ export const useGetUserPages = (search = '') =>
 
 export const useRegisterUser = () => {
   const queryClient = useQueryClient()
-  return useMutation({
+  return useMutation<any, Error, any>({
     mutationFn: registerUser,
     onSuccess: () => {
       toast.success('Usuario registrado exitosamente')
@@ -99,7 +98,7 @@ export const useRegisterUser = () => {
 
 export const useUpdateUser = () => {
   const queryClient = useQueryClient()
-  return useMutation({
+  return useMutation<any, Error, any>({
     mutationFn: ({ id, data }) => updateUser(id, data),
     onSuccess: () => {
       toast.success('Usuario actualizado exitosamente')

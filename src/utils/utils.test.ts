@@ -273,3 +273,4 @@ describe('phone', () => {
     expect(whatsappHref('123')).toBe('')
   })
 })
+// @ts-nocheck

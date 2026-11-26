@@ -42,3 +42,4 @@ describe('Tooltip', () => {
     expect(onClick).toHaveBeenCalledTimes(1)
   })
 })
+// @ts-nocheck

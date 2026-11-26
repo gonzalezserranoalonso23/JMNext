@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {
   useInfiniteQuery,
   useMutation,
@@ -59,7 +58,7 @@ export const useGetCompletedTasks = (enabled = true) =>
 export const useCreateTask = () => {
   const queryClient = useQueryClient()
 
-  return useMutation({
+  return useMutation<any, Error, any>({
     mutationFn: createTask,
     onSuccess: () => {
       toast.success('Pendiente creado')
@@ -75,7 +74,7 @@ export const useCreateTask = () => {
 export const useUpdateTask = () => {
   const queryClient = useQueryClient()
 
-  return useMutation({
+  return useMutation<any, Error, any>({
     mutationFn: ({ id, data }) => updateTask(id, data),
     onSuccess: () => {
       toast.success('Pendiente actualizado')

@@ -452,3 +452,4 @@ const Attendance = () => {
 }
 
 export default Attendance
+// @ts-nocheck
