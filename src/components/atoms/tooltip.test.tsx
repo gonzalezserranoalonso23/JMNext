@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { describe, expect, it, vi, afterEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -24,7 +23,7 @@ describe('Tooltip', () => {
       removeEventListener() {},
       addListener() {},
       removeListener() {}
-    })
+    }) as unknown as MediaQueryList
     const onClick = vi.fn()
     const user = userEvent.setup()
     render(
@@ -42,4 +41,3 @@ describe('Tooltip', () => {
     expect(onClick).toHaveBeenCalledTimes(1)
   })
 })
-// @ts-nocheck

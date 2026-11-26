@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { describe, expect, it, vi } from 'vitest'
 import {
   addCalendarDays,
@@ -273,4 +272,3 @@ describe('phone', () => {
     expect(whatsappHref('123')).toBe('')
   })
 })
-// @ts-nocheck

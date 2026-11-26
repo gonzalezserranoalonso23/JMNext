@@ -144,7 +144,7 @@ export const attendancePages = (data) => {
   }
 }
 
-export const attendanceDay = (data) => {
+export const attendanceDay = (data: any = {}) => {
   const { staff = [], records = [] } = data ?? {}
   return { staff, records }
 }

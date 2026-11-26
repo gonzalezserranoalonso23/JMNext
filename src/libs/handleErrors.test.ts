@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { errorMessage, handleErrors, notifyError } from './handleErrors'
 
@@ -44,7 +43,7 @@ describe('handleErrors', () => {
 
   it('ignora una petición cancelada', () => {
     expect(handleErrors({ code: 'ERR_CANCELED' }).ignore).toBe(true)
-    notifyError({ code: 'ERR_CANCELED' })
+    notifyError({ code: 'ERR_CANCELED' }, 'Error')
     expect(toast.error).not.toHaveBeenCalled()
   })
 
@@ -93,4 +92,3 @@ describe('handleErrors', () => {
     ).toBeNull()
   })
 })
-// @ts-nocheck

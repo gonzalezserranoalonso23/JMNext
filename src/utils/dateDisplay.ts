@@ -56,7 +56,7 @@ export const isoDay = (value) => {
   return `${parts.year}-${pad(parts.month)}-${pad(parts.day)}`
 }
 
-export const formatDate = (value, locale, options) => {
+export const formatDate = (value, locale = 'es-MX', options = {}) => {
   const date = toLocalDate(value)
   return date ? date.toLocaleDateString(locale, options) : ''
 }

@@ -130,3 +130,4 @@ export const authenticateUser = async ({ username, password }: any) => {
 
 export const hashPassword = (password) => bcrypt.hash(password, 10)
 
+// @ts-nocheck

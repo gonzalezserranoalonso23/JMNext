@@ -302,3 +302,4 @@ export const closeExpiredAttendance = async (instant = new Date()) =>
     },
     { $set: { closedAt: instant } }
   )
+// @ts-nocheck

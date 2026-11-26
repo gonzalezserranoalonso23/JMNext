@@ -1,7 +1,9 @@
-// @ts-nocheck
 import axios from '@/libs/axios'
 
-export const getDailyInformationByDate = async (date, signal) => {
+export const getDailyInformationByDate = async (
+  date: string,
+  signal?: AbortSignal
+) => {
   const { data } = await axios.get('/api/daily-information', {
     signal,
     params: { date }
@@ -16,6 +18,13 @@ export const getDailyInformationsPage = async ({
   from = '',
   to = '',
   signal
+}: {
+  page: number
+  limit: number
+  search?: string
+  from?: string
+  to?: string
+  signal?: AbortSignal
 }) => {
   const { data } = await axios.get('/api/daily-information', {
     signal,
@@ -49,18 +58,23 @@ export const getAllDailyInformations = async ({ from = '', to = '' } = {}) => {
   return rows
 }
 
-export const createDailyInformation = async (body) => {
+export const createDailyInformation = async (body: Record<string, unknown>) => {
   const { data } = await axios.post('/api/daily-information', body)
   return data
 }
 
-export const updateDailyInformation = async ({ id, body }) => {
+export const updateDailyInformation = async ({
+  id,
+  body
+}: {
+  id: string
+  body: Record<string, unknown>
+}) => {
   const { data } = await axios.put(`/api/daily-information/${id}`, body)
   return data
 }
 
-export const deleteDailyInformation = async (id) => {
+export const deleteDailyInformation = async (id: string) => {
   const { data } = await axios.delete(`/api/daily-information/${id}`)
   return data
 }
-// @ts-nocheck
