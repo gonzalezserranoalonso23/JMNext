@@ -56,9 +56,15 @@ const pushServiceMissing = (error) =>
 
 const useTaskNotifications = (pendingTasks) => {
   const token = useAuthStore((state) => state.auth)
-  const [permission, setPermission] = useState(getPermission)
+  // Keep the first server and browser render identical. Browser permission is
+  // read after hydration because Notification is not available during SSR.
+  const [permission, setPermission] = useState('unsupported')
   const [foregroundOnly, setForegroundOnly] = useState(false)
   const { ready: pushReady, subscribe } = usePushNotifications(permission)
+
+  useEffect(() => {
+    setPermission(getPermission())
+  }, [])
 
   const requestPermission = useCallback(async () => {
     if (needsHomeScreenInstall()) {

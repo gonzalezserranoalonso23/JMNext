@@ -7,6 +7,7 @@ import { Tooltip as TooltipPrimitive } from 'radix-ui'
 const coarsePointerQuery = '(hover: none) and (pointer: coarse)'
 
 const isCoarsePointer = () =>
+  typeof window !== 'undefined' &&
   window.matchMedia?.(coarsePointerQuery)?.matches === true
 
 function useCoarsePointer() {
