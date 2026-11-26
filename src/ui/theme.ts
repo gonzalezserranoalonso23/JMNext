@@ -1,8 +1,9 @@
 const STORAGE_KEY = 'jm-theme'
 
 export const getTheme = () => {
+  if (typeof window === 'undefined') return 'dark'
   try {
-    return localStorage.getItem(STORAGE_KEY) === 'light' ? 'light' : 'dark'
+    return window.localStorage.getItem(STORAGE_KEY) === 'light' ? 'light' : 'dark'
   } catch {
     return 'dark'
   }
@@ -26,7 +27,7 @@ export const applyTheme = (theme) => {
 export const setTheme = (theme) => {
   const next = theme === 'light' ? 'light' : 'dark'
   try {
-    localStorage.setItem(STORAGE_KEY, next)
+    window.localStorage.setItem(STORAGE_KEY, next)
   } catch {
     // The choice still applies for this visit.
   }

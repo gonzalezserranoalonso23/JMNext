@@ -3,6 +3,8 @@ import jwt from 'jsonwebtoken'
 
 const AUTH_COOKIES = ['jm-auth', 'jm-auth-backup']
 
+type SessionClaims = { isAdmin?: boolean }
+
 const readCookie = (header = '') => {
   for (const cookieName of AUTH_COOKIES) {
     const item = header
@@ -25,13 +27,26 @@ export const getServerToken = (context: GetServerSidePropsContext) => {
   }
 }
 
+export const getServerAdmin = (token: string) => {
+  if (!token || !process.env.SECURITY_JM) return false
+  try {
+    const claims = jwt.verify(token, process.env.SECURITY_JM, {
+      algorithms: ['HS256']
+    }) as SessionClaims
+    return Boolean(claims.isAdmin)
+  } catch {
+    return false
+  }
+}
+
 export const getProtectedServerSideProps = async (
   context: GetServerSidePropsContext
-): Promise<GetServerSidePropsResult<Record<string, never>>> => {
-  if (!getServerToken(context)) {
+): Promise<GetServerSidePropsResult<{ serverToken: string; serverIsAdmin: boolean }>> => {
+  const serverToken = getServerToken(context)
+  if (!serverToken) {
     return {
       redirect: { destination: '/', permanent: false }
     }
   }
-  return { props: {} }
+  return { props: { serverToken, serverIsAdmin: getServerAdmin(serverToken) } }
 }

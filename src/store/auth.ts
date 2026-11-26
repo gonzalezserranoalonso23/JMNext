@@ -84,25 +84,25 @@ const writeAuthBackup = (authState: Partial<Pick<AuthState, 'auth' | 'profile' |
 
 const authStorage = {
   getItem: (name) => {
-    if (typeof localStorage === 'undefined') return null
+    if (typeof window === 'undefined') return null
     try {
-      return localStorage.getItem(name)
+      return window.localStorage.getItem(name)
     } catch {
       return null
     }
   },
   setItem: (name, value) => {
-    if (typeof localStorage === 'undefined') return
+    if (typeof window === 'undefined') return
     try {
-      localStorage.setItem(name, value)
+      window.localStorage.setItem(name, value)
     } catch {
       // no-op: fallback cookie is handled by store actions
     }
   },
   removeItem: (name) => {
-    if (typeof localStorage === 'undefined') return
+    if (typeof window === 'undefined') return
     try {
-      localStorage.removeItem(name)
+      window.localStorage.removeItem(name)
     } catch {
       // no-op
     }

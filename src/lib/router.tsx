@@ -3,14 +3,19 @@ import { useRouter } from 'next/router'
 import { useCallback, useEffect, useMemo } from 'react'
 
 const fallbackRouter = () => ({
-  pathname: window.location.pathname,
-  asPath: window.location.pathname + window.location.search,
+  pathname: typeof window === 'undefined' ? '/' : window.location.pathname,
+  asPath:
+    typeof window === 'undefined'
+      ? '/'
+      : window.location.pathname + window.location.search,
   push: (destination) => {
+    if (typeof window === 'undefined') return Promise.resolve(true)
     window.history.pushState({}, '', destination)
     window.dispatchEvent(new PopStateEvent('popstate'))
     return Promise.resolve(true)
   },
   replace: (destination) => {
+    if (typeof window === 'undefined') return Promise.resolve(true)
     window.history.replaceState({}, '', destination)
     window.dispatchEvent(new PopStateEvent('popstate'))
     return Promise.resolve(true)
@@ -50,7 +55,10 @@ export const NavLink = ({ to, end, className, children, ...props }) => {
 export const useLocation = () => {
   const router = useSafeRouter()
   return useMemo(
-    () => ({ pathname: router.pathname, search: window.location.search }),
+    () => ({
+      pathname: router.pathname,
+      search: router.asPath?.split('?')[1] ? `?${router.asPath.split('?')[1]}` : ''
+    }),
     [router.pathname, router.asPath]
   )
 }
@@ -74,12 +82,12 @@ export const Navigate = ({ to, replace = false }) => {
 export const useSearchParams = (): [URLSearchParams, (next: URLSearchParams | ((current: URLSearchParams) => URLSearchParams), options?: { replace?: boolean }) => void] => {
   const router = useSafeRouter()
   const params = useMemo(
-    () => new URLSearchParams(window.location.search),
+    () => new URLSearchParams(router.asPath?.split('?')[1] || ''),
     [router.asPath]
   )
   const setSearchParams = useCallback(
     (next, options: { replace?: boolean } = {}) => {
-      const current = new URLSearchParams(window.location.search)
+      const current = new URLSearchParams(router.asPath?.split('?')[1] || '')
       const resolved = typeof next === 'function' ? next(current) : next
       const query = resolved.toString()
       const destination = `${router.pathname}${query ? `?${query}` : ''}`

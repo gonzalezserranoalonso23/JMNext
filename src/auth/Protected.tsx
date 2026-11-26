@@ -1,17 +1,31 @@
 import { Navigate, useLocation } from '@/lib/router'
+import { useEffect } from 'react'
 import type { PropsWithChildren } from 'react'
 import { canVisit, sessionRole } from '@/auth/access'
 import { useGetCurrentUser } from '@/features/users.features'
 import { useAuthStore } from '@/store/auth'
 
-const Protected = ({ children }: PropsWithChildren) => {
+const Protected = ({
+  children,
+  initialToken = '',
+  initialIsAdmin
+}: PropsWithChildren<{ initialToken?: string; initialIsAdmin?: boolean }>) => {
   const auth = useAuthStore((state) => state.auth)
+  const setAuth = useAuthStore((state) => state.setAuth)
   const isAdmin = useAuthStore((state) => state.isAdmin)
   const { pathname } = useLocation()
-  const { data: me, isLoading } = useGetCurrentUser(Boolean(auth))
-  const admin = sessionRole(isAdmin, me)
+  const effectiveAuth = auth || initialToken
+  const { data: me, isLoading } = useGetCurrentUser(
+    Boolean(effectiveAuth) && typeof window !== 'undefined'
+  )
+  const effectiveIsAdmin = !auth && initialToken ? initialIsAdmin : isAdmin
+  const admin = sessionRole(effectiveIsAdmin, me)
 
-  if (!auth) {
+  useEffect(() => {
+    if (!auth && initialToken) setAuth(initialToken)
+  }, [auth, initialToken, setAuth])
+
+  if (!effectiveAuth) {
     return <Navigate to="/" replace />
   }
 

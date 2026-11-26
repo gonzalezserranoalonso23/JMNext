@@ -7,7 +7,13 @@ import ProtectedLayout from '@/components/templates/ProtectedLayout'
 import useNetworkToasts from './hooks/useNetworkToasts'
 import useServiceWorkerUpdate from './hooks/useServiceWorkerUpdate'
 
-const App = () => {
+const App = ({
+  serverToken = '',
+  serverIsAdmin
+}: {
+  serverToken?: string
+  serverIsAdmin?: boolean
+}) => {
   const router = useRouter()
   useNetworkToasts()
   useServiceWorkerUpdate()
@@ -27,7 +33,7 @@ const App = () => {
       />
       {router.pathname === '/' && <Login />}
       {RouteComponent && (
-        <Protected>
+        <Protected initialToken={serverToken} initialIsAdmin={serverIsAdmin}>
           <ProtectedLayout>
             <RouteComponent />
           </ProtectedLayout>
