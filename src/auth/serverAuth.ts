@@ -1,5 +1,6 @@
 import type { GetServerSidePropsContext, GetServerSidePropsResult } from 'next'
 import jwt from 'jsonwebtoken'
+import { getDehydratedRouteState } from '@/lib/serverPrefetch'
 
 const AUTH_COOKIES = ['jm-auth', 'jm-auth-backup']
 
@@ -41,12 +42,19 @@ export const getServerAdmin = (token: string) => {
 
 export const getProtectedServerSideProps = async (
   context: GetServerSidePropsContext
-): Promise<GetServerSidePropsResult<{ serverToken: string; serverIsAdmin: boolean }>> => {
+): Promise<GetServerSidePropsResult<{
+  serverToken: string
+  serverIsAdmin: boolean
+  dehydratedState: unknown
+}>> => {
   const serverToken = getServerToken(context)
   if (!serverToken) {
     return {
       redirect: { destination: '/', permanent: false }
     }
   }
-  return { props: { serverToken, serverIsAdmin: getServerAdmin(serverToken) } }
+  const dehydratedState = await getDehydratedRouteState(context, serverToken)
+  return {
+    props: { serverToken, serverIsAdmin: getServerAdmin(serverToken), dehydratedState }
+  }
 }

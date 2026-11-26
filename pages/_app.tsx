@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import Head from 'next/head'
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client'
+import { HydrationBoundary } from '@tanstack/react-query'
 import { queryClient, persistOptions } from '@/lib/queryClient'
 import { TooltipProvider } from '@/components/atoms/tooltip'
 import { applyTheme, getTheme } from '@/ui/theme'
@@ -23,7 +24,9 @@ export default function App({ Component, pageProps }) {
       <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
         <TooltipProvider delayDuration={400} skipDelayDuration={0}>
           <ClientViewport />
-          <Component {...pageProps} />
+          <HydrationBoundary state={pageProps.dehydratedState}>
+            <Component {...pageProps} />
+          </HydrationBoundary>
         </TooltipProvider>
       </PersistQueryClientProvider>
     </>
