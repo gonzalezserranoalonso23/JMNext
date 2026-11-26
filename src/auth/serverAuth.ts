@@ -49,8 +49,17 @@ export const getProtectedServerSideProps = async (
 }>> => {
   const serverToken = getServerToken(context)
   if (!serverToken) {
+    // The browser may still have a valid session in localStorage. Redirecting
+    // here would send `/home` to `/`, where the client immediately sends it
+    // back to `/home`, creating a replaceState loop (and a blank screen).
+    // Protected performs the authoritative client-side redirect when there is
+    // no session, while a session cookie still enables SSR prefetching below.
     return {
-      redirect: { destination: '/', permanent: false }
+      props: {
+        serverToken: '',
+        serverIsAdmin: false,
+        dehydratedState: null
+      }
     }
   }
   const dehydratedState = await getDehydratedRouteState(context, serverToken)

@@ -72,10 +72,14 @@ export const useNavigate = () => {
 }
 
 export const Navigate = ({ to, replace = false }) => {
+  const { pathname } = useLocation()
   const navigate = useNavigate()
+
   useEffect(() => {
+    const destination = to === '..' || to === '../home' ? '/home' : to
+    if (pathname === destination) return
     navigate(to, { replace })
-  }, [navigate, replace, to])
+  }, [navigate, pathname, replace, to])
   return null
 }
 
