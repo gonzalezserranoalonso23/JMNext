@@ -21,6 +21,15 @@ const sendUserError = (res, error, fallback) => {
   })
 }
 
+const setAuthCookie = (res, token, maxAge) => {
+  if (typeof res.setHeader !== 'function') return
+  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : ''
+  res.setHeader(
+    'Set-Cookie',
+    `jm-auth=${encodeURIComponent(token)}; Path=/; Max-Age=${maxAge}; HttpOnly; SameSite=Lax${secure}`
+  )
+}
+
 const getAssignableUsers = async (req, res) => {
   try {
     const users = await listAssignableUsers()
@@ -99,6 +108,7 @@ const getUser = async (req, res) => {
 const loginUser = async (req, res) => {
   try {
     const result = await authenticateUser(req.body || {})
+    setAuthCookie(res, result.token, 60 * 60 * 24 * 7)
     res.status(200).json(result)
   } catch (error) {
     sendUserError(res, error, 'Error al iniciar sesión')
@@ -196,6 +206,7 @@ const logoutUser = async (req, res) => {
       { _id: req.userId },
       { $inc: { tokenVersion: 1 } }
     )
+    setAuthCookie(res, '', 0)
     res.status(200).json({ message: 'Sesión cerrada' })
   } catch (error) {
     console.error(error)

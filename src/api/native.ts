@@ -1,0 +1,253 @@
+import type { NextApiRequest, NextApiResponse } from 'next'
+import jwt from 'jsonwebtoken'
+import {
+  getMyAttendance,
+  getAttendanceDay,
+  checkIn,
+  checkOut
+} from './controllers/attendance.controller'
+import {
+  getCategory,
+  getCategories,
+  createCategory,
+  updateCategory,
+  deleteCategory
+} from './controllers/categories.controller'
+import {
+  getDailyInformation,
+  getDailyInformations,
+  createDailyInformation,
+  updateDailyInformation,
+  deleteDailyInformation
+} from './controllers/dailyInformation.controller'
+import {
+  getProduct,
+  getProducts,
+  createProduct,
+  updateProduct,
+  deleteProduct
+} from './controllers/products.controller'
+import {
+  getVapidKey,
+  subscribePush,
+  unsubscribePush
+} from './controllers/pushNotifications.controller'
+import {
+  getSupplier,
+  getSuppliers,
+  createSupplier,
+  updateSupplier,
+  deleteSupplier
+} from './controllers/suppliers.controller'
+import {
+  getTasks,
+  getTask,
+  createTask,
+  updateTask,
+  deleteTask,
+  getPendingTasks,
+  getCompletedTasks
+} from './controllers/tasks.controller'
+import {
+  loginUser,
+  getUsers,
+  getAssignableUsers,
+  getCurrentUser,
+  getUser,
+  registerUser,
+  updateUser,
+  deleteUser,
+  logoutUser,
+  revokeUserSessions
+} from './controllers/users.controller'
+import User from './models/users.model'
+import { RELEASE_VERSION } from './config/release'
+
+type NativeRequest = NextApiRequest & {
+  params: Record<string, string>
+  user?: Record<string, any>
+  userId?: string
+  isAdmin?: boolean
+}
+
+type SessionClaims = {
+  id: string
+  sv: string
+  tv?: number
+  isAdmin?: boolean
+}
+
+type Controller = (req: NativeRequest, res: NextApiResponse) => unknown
+
+type Route = {
+  method: string
+  pattern: RegExp
+  controller: Controller
+  auth?: boolean
+  admin?: boolean
+}
+
+const route = (
+  method: string,
+  pattern: string,
+  controller: Controller,
+  options: Pick<Route, 'auth' | 'admin'> = {}
+): Route => ({
+  method,
+  pattern: new RegExp(`^${pattern}$`),
+  controller,
+  ...options
+})
+
+// Static paths are deliberately registered before :id paths.
+const routes: Route[] = [
+  route('POST', 'users/login', loginUser),
+  route('POST', 'users/logout', logoutUser, { auth: true }),
+  route('POST', 'users/([^/]+)/logout', revokeUserSessions, {
+    auth: true,
+    admin: true
+  }),
+  route('POST', 'users/register', registerUser, { auth: true, admin: true }),
+  route('GET', 'users/assignable', getAssignableUsers, { auth: true }),
+  route('GET', 'users/me', getCurrentUser, { auth: true }),
+  route('GET', 'users', getUsers, { auth: true, admin: true }),
+  route('GET', 'users/([^/]+)', getUser, { auth: true, admin: true }),
+  route('PUT', 'users/([^/]+)', updateUser, { auth: true, admin: true }),
+  route('DELETE', 'users/([^/]+)', deleteUser, { auth: true, admin: true }),
+
+  route('GET', 'categories', getCategories, { auth: true }),
+  route('GET', 'categories/([^/]+)', getCategory, { auth: true }),
+  route('POST', 'categories', createCategory, { auth: true, admin: true }),
+  route('PUT', 'categories/([^/]+)', updateCategory, {
+    auth: true,
+    admin: true
+  }),
+  route('DELETE', 'categories/([^/]+)', deleteCategory, {
+    auth: true,
+    admin: true
+  }),
+
+  route('GET', 'suppliers', getSuppliers, { auth: true }),
+  route('GET', 'suppliers/([^/]+)', getSupplier, { auth: true }),
+  route('POST', 'suppliers', createSupplier, { auth: true, admin: true }),
+  route('PUT', 'suppliers/([^/]+)', updateSupplier, {
+    auth: true,
+    admin: true
+  }),
+  route('DELETE', 'suppliers/([^/]+)', deleteSupplier, {
+    auth: true,
+    admin: true
+  }),
+
+  route('GET', 'products', getProducts, { auth: true }),
+  route('GET', 'products/([^/]+)', getProduct, { auth: true }),
+  route('POST', 'products', createProduct, { auth: true, admin: true }),
+  route('PUT', 'products/([^/]+)', updateProduct, {
+    auth: true,
+    admin: true
+  }),
+  route('DELETE', 'products/([^/]+)', deleteProduct, {
+    auth: true,
+    admin: true
+  }),
+
+  route('GET', 'daily-information', getDailyInformations, { auth: true }),
+  route('GET', 'daily-information/([^/]+)', getDailyInformation, {
+    auth: true
+  }),
+  route('POST', 'daily-information', createDailyInformation, {
+    auth: true,
+    admin: true
+  }),
+  route('PUT', 'daily-information/([^/]+)', updateDailyInformation, {
+    auth: true,
+    admin: true
+  }),
+  route('DELETE', 'daily-information/([^/]+)', deleteDailyInformation, {
+    auth: true,
+    admin: true
+  }),
+
+  route('GET', 'tasks/pending', getPendingTasks, { auth: true }),
+  route('GET', 'tasks/completed', getCompletedTasks, { auth: true }),
+  route('GET', 'tasks', getTasks, { auth: true }),
+  route('GET', 'tasks/([^/]+)', getTask, { auth: true }),
+  route('POST', 'tasks', createTask, { auth: true }),
+  route('PUT', 'tasks/([^/]+)', updateTask, { auth: true }),
+  route('DELETE', 'tasks/([^/]+)', deleteTask, { auth: true }),
+
+  route('GET', 'attendance/me', getMyAttendance, { auth: true }),
+  route('GET', 'attendance', getAttendanceDay, { auth: true }),
+  route('POST', 'attendance/check-in', checkIn, { auth: true }),
+  route('POST', 'attendance/check-out', checkOut, { auth: true }),
+
+  route('GET', 'push/vapid-public-key', getVapidKey, { auth: true }),
+  route('POST', 'push/subscribe', subscribePush, { auth: true }),
+  route('DELETE', 'push/subscribe', unsubscribePush, { auth: true })
+]
+
+const pathFromRequest = (req: NextApiRequest) => {
+  const pathname = req.url?.split('?')[0] || ''
+  return pathname.replace(/^\/api\/?/, '').replace(/\/+$/, '')
+}
+
+const runAuth = async (req: NativeRequest, res: NextApiResponse, admin: boolean) => {
+  const authorization = Array.isArray(req.headers.authorization)
+    ? req.headers.authorization[0]
+    : req.headers.authorization
+  const [scheme, token] = (authorization || '').split(' ')
+  if (scheme !== 'Bearer' || !token) {
+    res.status(401).json({ message: 'Token requerido' })
+    return false
+  }
+
+  try {
+    const claims = jwt.verify(token, process.env.SECURITY_JM, {
+      algorithms: ['HS256']
+    }) as SessionClaims
+    if (!claims?.id || claims.sv !== RELEASE_VERSION) throw new Error('Invalid session')
+
+    const user = await User.findAuthState(claims.id)
+    if (!user || (user.tokenVersion ?? 0) !== (claims.tv ?? 0)) {
+      throw new Error('Invalid session')
+    }
+
+    req.user = claims
+    req.userId = claims.id
+    req.isAdmin = Boolean(user.isAdmin ?? claims.isAdmin)
+    if (admin && !req.isAdmin) {
+      res.status(403).json({ message: 'Acceso solo para administradores' })
+      return false
+    }
+    return true
+  } catch (error) {
+    if (error instanceof Error && error.message !== 'Invalid session') {
+      console.error('Session validation failed:', error)
+    }
+    res.status(401).json({ message: 'Token inválido o expirado' })
+    return false
+  }
+}
+
+export const dispatchNativeApi = async (
+  req: NextApiRequest,
+  res: NextApiResponse
+) => {
+  const path = pathFromRequest(req)
+  const match = routes.find((item) => item.method === req.method && item.pattern.test(path))
+
+  if (!match) {
+    return res.status(404).json({ message: 'Ruta no encontrada' })
+  }
+
+  const nativeReq = req as NativeRequest
+  nativeReq.params = {}
+  const parameterMatch = match.pattern.exec(path)
+  if (parameterMatch?.[1]) nativeReq.params.id = parameterMatch[1]
+
+  if (match.auth && !(await runAuth(nativeReq, res, Boolean(match.admin)))) {
+    return undefined
+  }
+
+  return match.controller(nativeReq, res)
+}

@@ -1,0 +1,37 @@
+import type { GetServerSidePropsContext, GetServerSidePropsResult } from 'next'
+import jwt from 'jsonwebtoken'
+
+const AUTH_COOKIES = ['jm-auth', 'jm-auth-backup']
+
+const readCookie = (header = '') => {
+  for (const cookieName of AUTH_COOKIES) {
+    const item = header
+      .split(';')
+      .map((value) => value.trim())
+      .find((value) => value.startsWith(`${cookieName}=`))
+    if (item) return decodeURIComponent(item.slice(cookieName.length + 1))
+  }
+  return ''
+}
+
+export const getServerToken = (context: GetServerSidePropsContext) => {
+  const token = readCookie(context.req.headers.cookie)
+  if (!token || !process.env.SECURITY_JM) return ''
+  try {
+    jwt.verify(token, process.env.SECURITY_JM, { algorithms: ['HS256'] })
+    return token
+  } catch {
+    return ''
+  }
+}
+
+export const getProtectedServerSideProps = async (
+  context: GetServerSidePropsContext
+): Promise<GetServerSidePropsResult<Record<string, never>>> => {
+  if (!getServerToken(context)) {
+    return {
+      redirect: { destination: '/', permanent: false }
+    }
+  }
+  return { props: {} }
+}

@@ -1,6 +1,6 @@
 # JM-Control
 
-Aplicación unificada de JM-Control con Next.js, TypeScript y Pages Router. El frontend y el backend se despliegan juntos; la API conserva las rutas existentes bajo `/api` y está expuesta mediante `pages/api/[...route].ts`.
+Aplicación unificada de JM-Control con Next.js, TypeScript y Pages Router. El frontend y el backend se despliegan juntos; la API conserva las rutas existentes bajo `/api` y está separada por dominio en `pages/api/*/[[...route]].ts`.
 
 ## Desarrollo
 
