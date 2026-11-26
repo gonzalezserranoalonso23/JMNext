@@ -107,7 +107,8 @@ html {
 
 html,
 body,
-#root {
+#root,
+#__next {
   height: 100%;
   height: -webkit-fill-available;
   height: 100dvh;
@@ -115,7 +116,8 @@ body,
   overflow: hidden;
 }
 
-#root {
+#root,
+#__next {
   display: flex;
   flex-direction: column;
 }

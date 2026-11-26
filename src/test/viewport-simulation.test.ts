@@ -118,6 +118,7 @@ describe('simulación de viewport PWA', () => {
     expect(html).toMatch(/apple-mobile-web-app-capable/)
     expect(css).toMatch(/height:\s*100dvh/)
     expect(css).not.toMatch(/height:\s*100vh/)
+    expect(css).toMatch(/#root,\s*#__next\s*\{[\s\S]*display:\s*flex/)
     expect(main).toMatch(/measureCssHeight\('100dvh'\)/)
     expect(main).toMatch(/visualViewport/)
     expect(manifest.display).toBe('standalone')
