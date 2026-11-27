@@ -20,8 +20,9 @@ export const getCurrentUser = async () => {
   return data
 }
 
-export const getUsersPage = async ({ page, limit, search }) => {
+export const getUsersPage = async ({ page, limit, search, signal }) => {
   const { data } = await axios.get('/api/users', {
+    signal,
     params: { page, limit, ...(search ? { search } : {}) }
   })
   return data

@@ -54,17 +54,18 @@ const SectionSuppliers = () => {
         aria-labelledby="suppliers-title"
         className="gap-4 p-4 sm:p-6"
       >
-        <header className="flex flex-wrap items-center justify-between gap-2">
-          <h1 id="suppliers-title" className="text-xl font-semibold">
+        <header className="page-section-header">
+          <h1 id="suppliers-title" className="page-section-title">
             Proveedores
           </h1>
           {fullAccess && (
-            <Button onClick={handleShow}>+ Crear Proveedor</Button>
+            <Button size="sm" onClick={handleShow}>+ Crear Proveedor</Button>
           )}
         </header>
         <FormFilter
           id="supplier-filter"
           label="Buscar proveedor"
+          placeholder="Nombre, contacto o teléfono..."
           value={dataFilter}
           onChange={setDataFilter}
         />

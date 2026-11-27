@@ -49,13 +49,14 @@ const ReportsSalesAndMovements = () => {
 
   return (
     <section aria-labelledby="reports-title" className="min-h-[28rem]">
-      <Card as="section" className="p-4 sm:p-6">
-        <header className="flex flex-wrap items-center justify-between gap-3">
-          <h1 id="reports-title" className="text-xl font-bold">
+      <Card as="section" className="gap-4 p-4 sm:p-6">
+        <header className="page-section-header">
+          <h1 id="reports-title" className="page-section-title">
             Ventas
           </h1>
           <Button
             type="button"
+            size="sm"
             variant="outline"
             onClick={handleExport}
             disabled={isLoading || isError || isExporting || total === 0}
@@ -95,6 +96,7 @@ const ReportsSalesAndMovements = () => {
             <Button
               type="button"
               variant="outline"
+              size="sm"
               disabled={!hasFilters}
               onClick={() => {
                 setFrom('')

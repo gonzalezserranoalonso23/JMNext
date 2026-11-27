@@ -26,7 +26,7 @@ const taskList = (query) => {
 
 // The push covers the app in the background. While the screen is open,
 // checking every 5 minutes is enough. Closing the tab stops the interval.
-export const useGetPendingTasks = () =>
+export const useGetPendingTasks = ({ enabled = true } = {}) =>
   taskList(
     useInfiniteQuery({
       queryKey: ['pendingTasks'],
@@ -35,6 +35,7 @@ export const useGetPendingTasks = () =>
       initialPageParam: 1,
       getNextPageParam: (lastPage) =>
         lastPage?.hasNextPage ? lastPage.page + 1 : undefined,
+      enabled,
       staleTime: FIVE_MINUTES,
       refetchInterval: FIVE_MINUTES,
       refetchIntervalInBackground: false

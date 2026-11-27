@@ -60,13 +60,13 @@ const SectionDailyInformation = () => {
 
   return (
     <section aria-labelledby="daily-information-title">
-      <Card as="section" className="p-4 sm:p-6">
-        <header className="flex flex-wrap items-center justify-between gap-4">
-          <h1 id="daily-information-title" className="text-2xl font-semibold">
+      <Card as="section" className="gap-4 p-4 sm:p-6">
+        <header className="page-section-header">
+          <h1 id="daily-information-title" className="page-section-title">
             Información diaria
           </h1>
           {fullAccess && (
-            <Button type="button" onClick={handleCreate}>
+            <Button type="button" size="sm" onClick={handleCreate}>
               + Nuevo registro
             </Button>
           )}

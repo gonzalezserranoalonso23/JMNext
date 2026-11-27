@@ -92,9 +92,9 @@ const Cash = () => {
     <PageShell>
       <section aria-labelledby="cash-title" className="mx-auto grid w-full max-w-5xl gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(16rem,0.8fr)]">
         <Card as="section" className="gap-3 p-4 sm:p-6">
-          <header className="flex flex-wrap items-center justify-between gap-3">
-            <h1 id="cash-title" className="text-xl font-semibold">Caja</h1>
-            <Button type="button" variant="outline" onClick={() => setQuantities({})}>
+          <header className="page-section-header">
+            <h1 id="cash-title" className="page-section-title">Caja</h1>
+            <Button type="button" size="sm" variant="outline" onClick={() => setQuantities({})}>
               <RotateCcw aria-hidden="true" /> Limpiar
             </Button>
           </header>
@@ -111,7 +111,7 @@ const Cash = () => {
             <div className="flex justify-between"><dt className="text-muted-foreground">Billetes</dt><dd>{breakdown.bills}</dd></div>
             <div className="flex justify-between"><dt className="text-muted-foreground">Monedas</dt><dd>{breakdown.coins}</dd></div>
           </dl>
-          <Button type="button" className="w-full" onClick={exportPdf} disabled={!breakdown.units || isDownloading}>
+          <Button type="button" size="sm" className="w-full" onClick={exportPdf} disabled={!breakdown.units || isDownloading}>
             <Download aria-hidden="true" /> {isDownloading ? 'Generando PDF...' : 'Exportar a PDF'}
           </Button>
         </Card>

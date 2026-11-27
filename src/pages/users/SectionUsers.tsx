@@ -76,16 +76,16 @@ const SectionUsers = () => {
       className="gap-4 p-4 sm:p-6"
     >
       {/* Header */}
-      <header className="flex flex-wrap items-center justify-between gap-2">
+      <header className="page-section-header">
         <div>
-          <h1 id="users-title" className="text-xl font-semibold">
+          <h1 id="users-title" className="page-section-title">
             Usuarios
           </h1>
           <p className="text-sm text-muted-foreground">
             Gestión de cuentas del sistema
           </p>
         </div>
-        <Button onClick={handleShowCreate}>+ Nuevo Usuario</Button>
+        <Button size="sm" onClick={handleShowCreate}>+ Nuevo Usuario</Button>
       </header>
 
       {/* Modal */}
@@ -107,6 +107,7 @@ const SectionUsers = () => {
       <FormFilter
         id="user-filter"
         label="Buscar usuario"
+        placeholder="Usuario o nombre completo..."
         value={search}
         onChange={setSearch}
       />

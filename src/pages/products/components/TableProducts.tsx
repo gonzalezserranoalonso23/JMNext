@@ -1,5 +1,5 @@
 import { formatQty } from '@/utils/commonFunctions'
-import { useRef } from 'react'
+import { useMemo, useRef } from 'react'
 import { Check, X } from 'lucide-react'
 import useIntersectionPagination from '@/hooks/useIntersectionPagination'
 import ActionIconButton from '@/components/molecules/ActionIconButton'
@@ -33,13 +33,16 @@ const TableProducts = ({
 }) => {
   const tableContainerRef = useRef(null)
   // Only the desktop table scrolls internally; on mobile the page scrolls.
-  const desktopRootRef = {
-    get current() {
-      return window.matchMedia('(min-width: 1280px)').matches
-        ? tableContainerRef.current
-        : null
-    }
-  }
+  const desktopRootRef = useMemo(
+    () => ({
+      get current() {
+        return window.matchMedia('(min-width: 1280px)').matches
+          ? tableContainerRef.current
+          : null
+      }
+    }),
+    []
+  )
   const { sentinelRef, supportsIntersectionObserver } =
     useIntersectionPagination(
       fetchNextPage,

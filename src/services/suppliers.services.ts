@@ -5,8 +5,9 @@ export const getSuppliers = async () => {
   return data
 }
 
-export const getSuppliersPage = async ({ page, limit, search }) => {
+export const getSuppliersPage = async ({ page, limit, search, signal }) => {
   const { data } = await axios.get('/api/suppliers', {
+    signal,
     params: { page, limit, search }
   })
   return data

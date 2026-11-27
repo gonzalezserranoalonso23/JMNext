@@ -1,2 +1,6 @@
-export { default } from '../src/NextApp'
-export { getProtectedServerSideProps as getServerSideProps } from '../src/auth/serverAuth'
+import Suppliers from '@/pages/suppliers/Suppliers'
+import ProtectedPage from '@/components/templates/ProtectedPage'
+
+export default function SuppliersPage() {
+  return <ProtectedPage><Suppliers /></ProtectedPage>
+}

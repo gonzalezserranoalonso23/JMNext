@@ -1,1 +1,1 @@
-export { default } from '../src/NextApp'
+export { default } from '../src/pages/Login'

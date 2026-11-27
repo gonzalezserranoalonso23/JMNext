@@ -11,7 +11,6 @@ import { notifyError } from '@/libs/handleErrors'
 import { todayLocal } from '@/utils/dateDisplay'
 import ModalProducts from './ModalProducts'
 import useFilterQuery from '@/hooks/useFilterQuery'
-import useDebouncedValue from '@/hooks/useDebouncedValue'
 import FormFilter from '@/components/molecules/FormFilter'
 import { Card } from '@/components/atoms/card'
 import { Button } from '@/components/atoms/button'
@@ -21,7 +20,7 @@ import { useIsAdmin } from '@/features/users.features'
 
 const SectionProducts = () => {
   const [dataFilter, setDataFilter] = useFilterQuery()
-  const search = useDebouncedValue(dataFilter.trim(), 200)
+  const search = dataFilter.trim()
   const {
     data: productPages,
     isLoading,
@@ -82,14 +81,15 @@ const SectionProducts = () => {
       className="gap-4 p-4 sm:p-6"
       aria-labelledby="products-title"
     >
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 id="products-title" className="text-xl font-semibold">
+      <header className="page-section-header">
+        <h1 id="products-title" className="page-section-title">
           Productos
         </h1>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="page-section-actions">
           <Button
             type="button"
             variant="outline"
+            size="sm"
             onClick={handleExport}
             disabled={
               isLoading || isError || isExporting || totalProducts === 0
@@ -97,15 +97,15 @@ const SectionProducts = () => {
           >
             {isExporting ? 'Exportando...' : 'Exportar a Excel'}
           </Button>
-          {fullAccess && <Button onClick={handleShow}>+ Crear Producto</Button>}
+          {fullAccess && <Button size="sm" onClick={handleShow}>+ Crear Producto</Button>}
         </div>
       </header>
-      <FormFilter
+        <FormFilter
         id="product-filter"
         label="Buscar producto"
+        placeholder="Nombre, marca o presentación..."
         value={dataFilter}
         onChange={setDataFilter}
-        delay={0}
       />
       {!update ? (
         <ModalProducts

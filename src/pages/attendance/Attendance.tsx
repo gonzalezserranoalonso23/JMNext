@@ -244,7 +244,7 @@ export const StaffClock = () => {
       aria-labelledby="attendance-title"
     >
       <header>
-        <h1 id="attendance-title" className="text-xl font-semibold">
+        <h1 id="attendance-title" className="page-section-title">
           Asistencia
         </h1>
       </header>
@@ -360,7 +360,7 @@ const AdminBoard = () => {
       aria-labelledby="attendance-board-title"
     >
       <header>
-        <h1 id="attendance-board-title" className="text-xl font-semibold">
+        <h1 id="attendance-board-title" className="page-section-title">
           Asistencias
         </h1>
       </header>

@@ -24,7 +24,11 @@ const useIntersectionPagination = (
         ([entry]) => {
           if (entry.isIntersecting && !requestInFlight.current) {
             requestInFlight.current = true
-            loadMoreRef.current?.()
+            Promise.resolve()
+              .then(() => loadMoreRef.current?.())
+              .finally(() => {
+                requestInFlight.current = false
+              })
           }
         },
         { root: rootRef?.current || null, rootMargin: '200px 0px' }

@@ -26,27 +26,6 @@ export const prefetchRoute = (path: string) => {
   loaders[path]?.().catch(() => {})
 }
 
-export const prefetchRoutes = (paths: string[]) => {
-  if (process.env.NODE_ENV === 'test') return
-    const pending = [...new Set(paths.filter((path) => loaders[path]))]
-  const run = () => {
-    const path = pending.shift()
-    if (!path) return
-    loaders[path]()
-      .catch(() => {})
-      .finally(() => {
-        const schedule =
-          window.requestIdleCallback ||
-          ((callback) => window.setTimeout(callback, 150))
-        schedule(run, { timeout: 1500 })
-      })
-  }
-  const schedule =
-    window.requestIdleCallback ||
-    ((callback) => window.setTimeout(callback, 400))
-  schedule(run, { timeout: 1500 })
-}
-
 export const appRoutes = routeRules.map((rule) => ({
   ...rule,
   Component: pages[rule.path]

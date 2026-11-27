@@ -16,7 +16,6 @@ import {
   NAV_ICONS,
   tabGridClass
 } from '@/components/organisms/navLinks'
-import { prefetchRoute } from '@/auth/appRoutes'
 
 const tabClass = (isActive) => {
   let tone = 'text-muted-foreground'
@@ -114,8 +113,6 @@ const MoreLink = ({
                   to={to}
                   end={end}
                   onClick={onNavigate}
-                  onPointerEnter={() => prefetchRoute(to)}
-                  onFocus={() => prefetchRoute(to)}
                   className={({ isActive }) => sheetLinkClass(isActive)}
                 >
                   {({ isActive }) => (
@@ -141,8 +138,6 @@ const MoreLink = ({
       to={link.to}
       end={link.end}
       onClick={onNavigate}
-      onPointerEnter={() => prefetchRoute(link.to)}
-      onFocus={() => prefetchRoute(link.to)}
       className={({ isActive }) => sheetRowClass(isActive)}
     >
       {({ isActive }) => (
@@ -274,8 +269,6 @@ const MobileTabBar = ({
                   to={to}
                   end={end}
                   onClick={() => setMoreOpen(false)}
-                  onPointerEnter={() => prefetchRoute(to)}
-                  onFocus={() => prefetchRoute(to)}
                   className={tabClass(active)}
                 >
                   <span

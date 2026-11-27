@@ -142,7 +142,7 @@ export const TaskBoard = () => {
   return (
     <Card as="section" className="min-w-0 overflow-hidden" aria-labelledby="tasks-title">
       <CardHeader className="min-w-0 px-4 pt-4 sm:px-6 sm:pt-6">
-        <h1 id="tasks-title" className="text-2xl font-semibold">
+        <h1 id="tasks-title" className="page-section-title">
           Pendientes
         </h1>
         <CardDescription>Gestiona los pendientes</CardDescription>
@@ -200,7 +200,7 @@ export const TaskBoard = () => {
                   ))}
                 </select>
               )}
-              <Button type="submit" disabled={createTask.isPending}>
+              <Button type="submit" size="sm" disabled={createTask.isPending}>
                 {createTask.isPending ? '...' : '+ Agregar'}
               </Button>
             </div>

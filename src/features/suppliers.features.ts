@@ -35,8 +35,8 @@ export const useGetSuppliers = ({ enabled = true } = {}) => {
 export const useGetSupplierPages = (search = '') =>
   useInfiniteQuery({
     queryKey: ['Suppliers', 'pages', search],
-    queryFn: ({ pageParam }) =>
-      getSuppliersPage({ page: pageParam, limit: 20, search }),
+    queryFn: ({ pageParam, signal }) =>
+      getSuppliersPage({ page: pageParam, limit: 20, search, signal }),
     initialPageParam: 1,
     placeholderData: keepPreviousData,
     getNextPageParam: (lastPage) =>

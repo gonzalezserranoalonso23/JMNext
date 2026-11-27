@@ -9,7 +9,7 @@ const StockDashboard = () => {
         <header className="mb-6">
           <h1
             id="dashboard-title"
-            className="text-xl font-bold text-foreground"
+            className="page-section-title text-foreground"
           >
             Dashboard
           </h1>

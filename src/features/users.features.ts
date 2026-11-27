@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import {
+  keepPreviousData,
   useInfiniteQuery,
   useMutation,
   useQuery,
@@ -75,8 +76,10 @@ export const useIsAdmin = () => {
 export const useGetUserPages = (search = '') =>
   useInfiniteQuery({
     queryKey: ['users', 'pages', search],
-    queryFn: ({ pageParam }) =>
-      getUsersPage({ page: pageParam, limit: 20, search }),
+    queryFn: ({ pageParam, signal }) =>
+      getUsersPage({ page: pageParam, limit: 20, search, signal }),
+    placeholderData: keepPreviousData,
+    staleTime: 30 * 1000,
     initialPageParam: 1,
     getNextPageParam: (lastPage) =>
       lastPage.hasNextPage ? lastPage.page + 1 : undefined

@@ -23,7 +23,6 @@ import {
   AdminLogoutButton,
   StaffLogoutButton
 } from '@/components/molecules/LogoutButton'
-import { prefetchRoute, prefetchRoutes } from '@/auth/appRoutes'
 import ProductLookup from '@/pages/home/components/ProductLookup'
 import AccountProfile from '@/components/organisms/AccountProfile'
 import useServiceWorkerUpdate from '@/hooks/useServiceWorkerUpdate'
@@ -127,8 +126,6 @@ const NavGroup = ({ label, items, icon: Icon }) => {
                 to={to}
                 end={end}
                 className={({ isActive }) => menuItemClass(isActive)}
-                onPointerEnter={() => prefetchRoute(to)}
-                onFocus={() => prefetchRoute(to)}
               >
                 <ItemIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{childLabel}</span>
@@ -181,8 +178,6 @@ const DesktopLink = ({ link, pendingCount }) => {
       to={link.to}
       end={link.end}
       className={({ isActive }) => navItemClass(isActive)}
-      onPointerEnter={() => prefetchRoute(link.to)}
-      onFocus={() => prefetchRoute(link.to)}
     >
       <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
       <span>{link.label}</span>
@@ -200,7 +195,10 @@ const Navigate = () => {
   const logOut = useAuthStore((state) => state.logOut)
   const isAdmin = useAuthStore((state) => state.isAdmin)
   const { data: me } = useGetCurrentUser()
-  const { tasks: pendingTasks, total: pendingCount } = useGetPendingTasks()
+  const shouldLoadPendingTasks = pathname === '/home' || pathname === '/todolist'
+  const { tasks: pendingTasks, total: pendingCount } = useGetPendingTasks({
+    enabled: shouldLoadPendingTasks
+  })
   const { showNotifications, requestPermission } =
     useTaskNotifications(pendingTasks)
   const { updateAvailable, applyUpdate } = useServiceWorkerUpdate()
@@ -211,13 +209,6 @@ const Navigate = () => {
   const notifyInHeader = showNotifications
   const { primary, moreLinks } = splitMobileTabs(links, admin)
   const Logout = fullAccess ? AdminLogoutButton : StaffLogoutButton
-
-  useEffect(() => {
-    const paths = getNavLinks(admin, me?.haveSchedule).flatMap((link) =>
-      link.children ? link.children.map((child) => child.to) : [link.to]
-    )
-    prefetchRoutes(paths)
-  }, [admin, me?.haveSchedule])
 
   const handleLogOut = async () => {
     await logout().catch(() => {})
