@@ -125,7 +125,7 @@ const updateProduct = async (req, res) => {
         category,
         isActive
       },
-      { returnDocument: 'after' }
+      { returnDocument: 'after', runValidators: true }
     ).lean()
     if (!data)
       return res.status(404).json({ message: 'Producto no encontrado' })

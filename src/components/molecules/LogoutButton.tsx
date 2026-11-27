@@ -6,7 +6,7 @@ export const StaffLogoutButton = ({ onLogout }) => (
     type="button"
     variant="destructive"
     size="icon-sm"
-    className="shrink-0"
+    className="size-11 shrink-0"
     aria-label="Cerrar sesión"
     onClick={onLogout}
   >

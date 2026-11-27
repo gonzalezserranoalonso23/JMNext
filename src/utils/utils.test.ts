@@ -4,6 +4,8 @@ import {
   formatDate,
   formatDateTime,
   isoDay,
+  mondayMexicoCity,
+  sundayMexicoCity,
   todayLocal,
   todayMexicoCity,
   yesterdayMexicoCity
@@ -65,6 +67,14 @@ describe('dateDisplay', () => {
     vi.setSystemTime(new Date('2026-11-15T05:00:00Z'))
     expect(todayMexicoCity()).toBe('2026-11-14')
     expect(yesterdayMexicoCity()).toBe('2026-11-13')
+    vi.useRealTimers()
+  })
+
+  it('calcula el lunes de la semana en Ciudad de México', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-11-27T18:00:00Z'))
+    expect(mondayMexicoCity()).toBe('2026-11-23')
+    expect(sundayMexicoCity()).toBe('2026-11-29')
     vi.useRealTimers()
   })
 

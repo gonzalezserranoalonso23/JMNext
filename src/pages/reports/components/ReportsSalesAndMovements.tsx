@@ -48,7 +48,7 @@ const ReportsSalesAndMovements = () => {
   }
 
   return (
-    <section aria-labelledby="reports-title">
+    <section aria-labelledby="reports-title" className="min-h-[28rem]">
       <Card as="section" className="p-4 sm:p-6">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <h1 id="reports-title" className="text-xl font-bold">
@@ -72,8 +72,7 @@ const ReportsSalesAndMovements = () => {
             <Input
               id="reports-from"
               type="date"
-              className="h-7 py-0 text-base"
-              style={{ height: '28px', minHeight: '28px' }}
+              className="h-11 text-base"
               value={from}
               aria-invalid={invalidRange}
               onChange={(event) => setFrom(event.target.value)}
@@ -86,8 +85,7 @@ const ReportsSalesAndMovements = () => {
             <Input
               id="reports-to"
               type="date"
-              className="h-7 py-0 text-base"
-              style={{ height: '28px', minHeight: '28px' }}
+              className="h-11 text-base"
               value={to}
               aria-invalid={invalidRange}
               onChange={(event) => setTo(event.target.value)}

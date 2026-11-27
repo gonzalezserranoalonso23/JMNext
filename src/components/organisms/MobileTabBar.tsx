@@ -24,7 +24,7 @@ const tabClass = (isActive) => {
     tone = 'rounded-lg bg-[#fff2f3] font-semibold text-primary dark:bg-transparent'
   }
   return cn(
-    'relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-md px-1 py-1.5 text-xs font-medium',
+    'relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-md px-1 py-1.5 text-xs font-medium focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
     tone
   )
 }
@@ -34,7 +34,7 @@ const sheetLinkClass = (isActive) => {
     'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
   if (isActive) tone = 'bg-accent text-primary'
   return cn(
-    'flex min-h-11 min-w-0 items-center gap-3 rounded-lg px-3 text-base font-medium transition-colors',
+    'flex min-h-11 min-w-0 items-center gap-3 rounded-lg px-3 text-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
     tone
   )
 }
@@ -44,7 +44,7 @@ const sheetRowClass = (isActive) => {
     'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
   if (isActive) tone = 'bg-accent text-primary'
   return cn(
-    'flex min-h-12 items-center justify-between gap-3 rounded-lg px-3 text-base font-medium transition-colors',
+    'flex min-h-12 items-center justify-between gap-3 rounded-lg px-3 text-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
     tone
   )
 }
@@ -80,7 +80,7 @@ const MoreLink = ({
         <button
           type="button"
           className={cn(
-            'flex min-h-12 w-full min-w-0 items-center justify-between gap-3 rounded-lg px-3 text-base font-medium transition-colors',
+            'flex min-h-12 w-full min-w-0 items-center justify-between gap-3 rounded-lg px-3 text-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
             groupTone
           )}
           aria-expanded={groupOpen}
@@ -300,7 +300,7 @@ const MobileTabBar = ({
               <button
                 type="button"
                 className={cn(
-                  'flex min-h-11 flex-col items-center justify-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium',
+                  'flex min-h-11 flex-col items-center justify-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
                   moreTone
                 )}
                 aria-controls="mobile-more-dialog"

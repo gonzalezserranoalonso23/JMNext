@@ -138,7 +138,7 @@ const updateDailyInformation = (req, res) => {
       totalSales,
       totalTransactions
     },
-    { returnDocument: 'after' }
+    { returnDocument: 'after', runValidators: true }
   )
     .lean()
     .then((data) => {

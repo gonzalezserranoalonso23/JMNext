@@ -76,7 +76,7 @@ export const useCreateSupplier = () => {
     mutationFn: createSupplier,
     onSuccess: () => {
       toast.success('Proveedor creado exitosamente!')
-      queryClient.invalidateQueries({ queryKey: ['Suppliers'] })
+      refreshSupplierUse(queryClient)
     },
     onError: (error) => {
       notifyError(error, 'Error al crear el proveedor')

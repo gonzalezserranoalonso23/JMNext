@@ -82,7 +82,7 @@ const updateCategory = async (req, res) => {
     const data = await CategoriesModel.findOneAndUpdate(
       { _id: id },
       { categories },
-      { returnDocument: 'after' }
+      { returnDocument: 'after', runValidators: true }
     ).lean()
     if (!data)
       return res.status(404).json({ message: 'Categoría no encontrada' })

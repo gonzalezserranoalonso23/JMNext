@@ -126,7 +126,7 @@ const updateSupplier = async (req, res) => {
         deliverOrder,
         isActive
       },
-      { returnDocument: 'after' }
+      { returnDocument: 'after', runValidators: true }
     ).lean()
     if (!data)
       return res.status(404).json({ message: 'Proveedor no encontrado' })

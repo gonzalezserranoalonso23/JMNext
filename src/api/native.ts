@@ -108,7 +108,10 @@ const routes: Route[] = [
     admin: true
   }),
   route('POST', 'users/register', registerUser, { auth: true, admin: true }),
-  route('GET', 'users/assignable', getAssignableUsers, { auth: true }),
+  route('GET', 'users/assignable', getAssignableUsers, {
+    auth: true,
+    admin: true
+  }),
   route('GET', 'users/me', getCurrentUser, { auth: true }),
   route('GET', 'users', getUsers, { auth: true, admin: true }),
   route('GET', 'users/([^/]+)', getUser, { auth: true, admin: true }),

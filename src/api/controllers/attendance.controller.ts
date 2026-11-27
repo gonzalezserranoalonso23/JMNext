@@ -42,6 +42,7 @@ const checkIn = async (req, res) => {
   try {
     const record = await checkInUser({
       userId: req.userId,
+      isAdmin: req.isAdmin,
       body: req.body || {}
     })
     res.status(201).json(record)
@@ -54,6 +55,7 @@ const checkOut = async (req, res) => {
   try {
     const record = await checkOutUser({
       userId: req.userId,
+      isAdmin: req.isAdmin,
       body: req.body || {}
     })
     res.status(200).json(record)

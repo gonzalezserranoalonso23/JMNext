@@ -124,6 +124,16 @@ export const canPunch = (isAdmin, user) => {
   throw error
 }
 
+const assertCanPunch = async (userId, isAdmin) => {
+  const user = await User.findById(userId).select('haveSchedule').lean()
+  if (!user) {
+    const error = new Error('Usuario no encontrado')
+    error.status = 404
+    throw error
+  }
+  canPunch(isAdmin, user)
+}
+
 export const readRecordPage = (query: any = {}) => {
   const { page: rawPage = 1, from: rawFrom = '', to: rawTo = '' } = query
   const page = Number(rawPage)
@@ -223,7 +233,8 @@ export const getAttendanceDayData = async (isAdmin, date) => {
   return { date, staff: working, records }
 }
 
-export const checkInUser = async ({ userId, body = {} }: any) => {
+export const checkInUser = async ({ userId, isAdmin, body = {} }: any) => {
+  await assertCanPunch(userId, isAdmin)
   await closeExpiredAttendance()
   const position = resolveWorkplacePosition(body, 'entrada')
   const open = await Attendance.findOne({
@@ -260,7 +271,8 @@ export const checkInUser = async ({ userId, body = {} }: any) => {
   }
 }
 
-export const checkOutUser = async ({ userId, body = {} }: any) => {
+export const checkOutUser = async ({ userId, isAdmin, body = {} }: any) => {
+  await assertCanPunch(userId, isAdmin)
   await closeExpiredAttendance()
   const open = await Attendance.findOne({
     user: userId,

@@ -105,6 +105,16 @@ export const addCalendarDays = (isoDay, offsetDays) => {
 
 export const yesterdayMexicoCity = () => addCalendarDays(todayMexicoCity(), -1)
 
+export const mondayMexicoCity = () => {
+  const today = todayMexicoCity()
+  const [year, month, day] = today.split('-').map(Number)
+  const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay()
+  const daysSinceMonday = (weekday + 6) % 7
+  return addCalendarDays(today, -daysSinceMonday)
+}
+
+export const sundayMexicoCity = () => addCalendarDays(mondayMexicoCity(), 6)
+
 // Today in the device time zone, not UTC.
 export const todayLocal = (offsetDays = 0) => {
   const date = new Date()

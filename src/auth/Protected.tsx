@@ -1,5 +1,5 @@
 import { Navigate, useLocation } from '@/lib/router'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import type { PropsWithChildren } from 'react'
 import { canVisit, sessionRole } from '@/auth/access'
 import { useGetCurrentUser } from '@/features/users.features'
@@ -14,7 +14,8 @@ const Protected = ({
   const setAuth = useAuthStore((state) => state.setAuth)
   const isAdmin = useAuthStore((state) => state.isAdmin)
   const { pathname } = useLocation()
-  const effectiveAuth = auth || initialToken
+  const initialTokenPending = useRef(Boolean(initialToken))
+  const effectiveAuth = auth || (initialTokenPending.current ? initialToken : '')
   const { data: me, isLoading } = useGetCurrentUser(
     Boolean(effectiveAuth) && typeof window !== 'undefined'
   )
@@ -22,6 +23,8 @@ const Protected = ({
   const admin = sessionRole(effectiveIsAdmin, me)
 
   useEffect(() => {
+    if (!initialTokenPending.current) return
+    initialTokenPending.current = false
     if (!auth && initialToken) setAuth(initialToken)
   }, [auth, initialToken, setAuth])
 

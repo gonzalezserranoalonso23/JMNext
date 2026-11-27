@@ -4,6 +4,7 @@ import { Banknote, Coins, Download, Minus, Plus, RotateCcw } from 'lucide-react'
 import { Button } from '@/components/atoms/button'
 import { Card } from '@/components/atoms/card'
 import { Input } from '@/components/atoms/input'
+import PageShell from '@/components/templates/PageShell'
 import {
   countedBreakdown,
   countedTotal,
@@ -21,12 +22,12 @@ const CashRow = ({ denomination, quantity, onChange, onStep }) => (
       </span>
       <strong className="truncate text-sm">{formatDenomination(denomination)}</strong>
     </div>
-    <div className="flex h-9 items-center justify-between rounded-md border border-input bg-input/30">
-      <button type="button" className="flex size-9 shrink-0 items-center justify-center text-muted-foreground" aria-label={`Quitar uno de ${formatDenomination(denomination)}`} disabled={!quantity} onClick={() => onStep(-1)}>
+    <div className="flex h-11 items-center justify-between rounded-md border border-input bg-input/30">
+      <button type="button" className="flex size-11 shrink-0 touch-manipulation items-center justify-center text-muted-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50" aria-label={`Quitar uno de ${formatDenomination(denomination)}`} disabled={!quantity} onClick={() => onStep(-1)}>
         <Minus className="size-4" aria-hidden="true" />
       </button>
-      <Input type="number" inputMode="numeric" min="0" step="1" className="h-8 min-w-0 border-0 bg-transparent px-0 text-center text-sm shadow-none focus-visible:ring-0" aria-label={`Cantidad de ${formatDenomination(denomination)}`} value={quantity} onChange={(event) => onChange(event.target.value)} />
-      <button type="button" className="flex size-9 shrink-0 items-center justify-center text-muted-foreground hover:text-primary" aria-label={`Agregar uno de ${formatDenomination(denomination)}`} onClick={() => onStep(1)}>
+      <Input type="number" inputMode="numeric" min="0" step="1" className="h-10 min-w-0 border-0 bg-transparent px-0 text-center text-sm shadow-none focus-visible:ring-0" aria-label={`Cantidad de ${formatDenomination(denomination)}`} value={quantity} onChange={(event) => onChange(event.target.value)} />
+      <button type="button" className="flex size-11 shrink-0 touch-manipulation items-center justify-center text-muted-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50" aria-label={`Agregar uno de ${formatDenomination(denomination)}`} onClick={() => onStep(1)}>
         <Plus className="size-4" aria-hidden="true" />
       </button>
     </div>
@@ -88,32 +89,34 @@ const Cash = () => {
   }
 
   return (
-    <section aria-labelledby="cash-title" className="mx-auto grid w-full max-w-5xl gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(16rem,0.8fr)]">
-      <Card as="section" className="gap-3 p-4 sm:p-6">
-        <header className="flex flex-wrap items-center justify-between gap-3">
-          <h1 id="cash-title" className="text-xl font-semibold">Caja</h1>
-          <Button type="button" variant="outline" onClick={() => setQuantities({})}>
-            <RotateCcw aria-hidden="true" /> Limpiar
+    <PageShell>
+      <section aria-labelledby="cash-title" className="mx-auto grid w-full max-w-5xl gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(16rem,0.8fr)]">
+        <Card as="section" className="gap-3 p-4 sm:p-6">
+          <header className="flex flex-wrap items-center justify-between gap-3">
+            <h1 id="cash-title" className="text-xl font-semibold">Caja</h1>
+            <Button type="button" variant="outline" onClick={() => setQuantities({})}>
+              <RotateCcw aria-hidden="true" /> Limpiar
+            </Button>
+          </header>
+          <div className="grid grid-cols-[minmax(0,1fr)_8rem_minmax(4.5rem,auto)] gap-2 border-y border-border py-2 text-[10px] font-semibold uppercase text-muted-foreground sm:grid-cols-[minmax(0,1fr)_9rem_minmax(5rem,auto)]">
+            <span>Denominación</span><span className="text-center">Cantidad</span><span className="text-right">Subtotal</span>
+          </div>
+          <div>{DENOMINATIONS.map((denomination) => <CashRow key={denomination} denomination={denomination} quantity={quantities[denomination] || ''} onChange={(value) => changeQuantity(denomination, value)} onStep={(difference) => stepQuantity(denomination, difference)} />)}</div>
+        </Card>
+        <Card as="section" className="gap-4 p-4 sm:p-6">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Total contado</h2>
+          <p className="text-3xl font-bold tabular-nums">{formatAmount(total)}</p>
+          <dl className="space-y-2 text-sm">
+            <div className="flex justify-between"><dt className="text-muted-foreground">Piezas</dt><dd>{breakdown.units}</dd></div>
+            <div className="flex justify-between"><dt className="text-muted-foreground">Billetes</dt><dd>{breakdown.bills}</dd></div>
+            <div className="flex justify-between"><dt className="text-muted-foreground">Monedas</dt><dd>{breakdown.coins}</dd></div>
+          </dl>
+          <Button type="button" className="w-full" onClick={exportPdf} disabled={!breakdown.units || isDownloading}>
+            <Download aria-hidden="true" /> {isDownloading ? 'Generando PDF...' : 'Exportar a PDF'}
           </Button>
-        </header>
-        <div className="grid grid-cols-[minmax(0,1fr)_8rem_minmax(4.5rem,auto)] gap-2 border-y border-border py-2 text-[10px] font-semibold uppercase text-muted-foreground sm:grid-cols-[minmax(0,1fr)_9rem_minmax(5rem,auto)]">
-          <span>Denominación</span><span className="text-center">Cantidad</span><span className="text-right">Subtotal</span>
-        </div>
-        <div>{DENOMINATIONS.map((denomination) => <CashRow key={denomination} denomination={denomination} quantity={quantities[denomination] || ''} onChange={(value) => changeQuantity(denomination, value)} onStep={(difference) => stepQuantity(denomination, difference)} />)}</div>
-      </Card>
-      <Card as="section" className="gap-4 p-4 sm:p-6">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Total contado</h2>
-        <p className="text-3xl font-bold tabular-nums">{formatAmount(total)}</p>
-        <dl className="space-y-2 text-sm">
-          <div className="flex justify-between"><dt className="text-muted-foreground">Piezas</dt><dd>{breakdown.units}</dd></div>
-          <div className="flex justify-between"><dt className="text-muted-foreground">Billetes</dt><dd>{breakdown.bills}</dd></div>
-          <div className="flex justify-between"><dt className="text-muted-foreground">Monedas</dt><dd>{breakdown.coins}</dd></div>
-        </dl>
-        <Button type="button" className="w-full" onClick={exportPdf} disabled={!breakdown.units || isDownloading}>
-          <Download aria-hidden="true" /> {isDownloading ? 'Generando PDF...' : 'Exportar a PDF'}
-        </Button>
-      </Card>
-    </section>
+        </Card>
+      </section>
+    </PageShell>
   )
 }
 

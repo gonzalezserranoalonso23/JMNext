@@ -285,6 +285,7 @@ export const TaskBoard = () => {
                               variant="outline"
                               size="icon"
                               className="text-emerald-400"
+                              aria-label="Marcar como completada"
                               onClick={() => handleCompleteTask(task._id)}
                               title="Marcar como completada"
                             >
@@ -293,6 +294,7 @@ export const TaskBoard = () => {
                             <Button
                               variant="destructive"
                               size="icon"
+                              aria-label="Eliminar pendiente"
                               onClick={() => handleDeleteTask(task._id)}
                               title="Eliminar"
                             >
@@ -385,6 +387,7 @@ export const TaskBoard = () => {
                             <Button
                               variant="outline"
                               size="icon"
+                              aria-label="Reactivar pendiente"
                               onClick={() => handleReactivateTask(task._id)}
                               title="Reactivar"
                             >
@@ -393,6 +396,7 @@ export const TaskBoard = () => {
                             <Button
                               variant="destructive"
                               size="icon"
+                              aria-label="Eliminar pendiente"
                               onClick={() => handleDeleteTask(task._id)}
                               title="Eliminar"
                             >

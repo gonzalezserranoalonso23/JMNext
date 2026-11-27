@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 // Register the service worker and expose when a new version is waiting.
 const useServiceWorkerUpdate = () => {
   const [updateWorker, setUpdateWorker] = useState(null)
+  const applyingUpdate = useRef(false)
 
   useEffect(() => {
     if (
@@ -14,7 +15,7 @@ const useServiceWorkerUpdate = () => {
     const sw = navigator.serviceWorker
     let reloading = false
     const onControllerChange = () => {
-      if (reloading) return
+      if (!applyingUpdate.current || reloading) return
       reloading = true
       window.location.reload()
     }
@@ -53,7 +54,9 @@ const useServiceWorkerUpdate = () => {
   }, [])
 
   const applyUpdate = () => {
-    updateWorker?.postMessage({ type: 'SKIP_WAITING' })
+    if (!updateWorker) return
+    applyingUpdate.current = true
+    updateWorker.postMessage({ type: 'SKIP_WAITING' })
   }
 
   return { updateAvailable: Boolean(updateWorker), applyUpdate }

@@ -149,7 +149,7 @@ const NotifyButton = ({ show, onRequest }) => {
         type="button"
         variant="outline"
         size="icon-sm"
-        className="shrink-0 2xl:hidden"
+        className="size-11 shrink-0 2xl:hidden"
         aria-label="Activar notificaciones"
         onClick={onRequest}
       >

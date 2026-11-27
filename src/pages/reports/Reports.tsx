@@ -9,7 +9,13 @@ const ReportsSalesAndMovements = lazy(
 const Reports = () => {
   return (
     <PageShell>
-      <Suspense fallback={<Loading fullScreen={false} />}>
+      <Suspense
+        fallback={
+          <div className="flex min-h-[28rem] items-center justify-center">
+            <Loading fullScreen={false} />
+          </div>
+        }
+      >
         <ReportsSalesAndMovements />
       </Suspense>
     </PageShell>
