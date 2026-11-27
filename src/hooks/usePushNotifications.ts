@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { preparePush, subscribeBrowserPush } from '@/services/push.services'
+import { subscribeBrowserPush } from '@/services/push.services'
 import { useAuthStore } from '@/store/auth'
 
 // Bind this device to the signed-in user so the push reaches that person.
@@ -19,12 +19,6 @@ const usePushNotifications = (permission) => {
       setReady(false)
       throw error
     }
-  }, [token])
-
-  useEffect(() => {
-    if (!token) return undefined
-    preparePush().catch(() => {})
-    return undefined
   }, [token])
 
   useEffect(() => {

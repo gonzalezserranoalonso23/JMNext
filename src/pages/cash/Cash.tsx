@@ -26,7 +26,7 @@ const CashRow = ({ denomination, quantity, onChange, onStep }) => (
       <button type="button" className="flex size-11 shrink-0 touch-manipulation items-center justify-center text-muted-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50" aria-label={`Quitar uno de ${formatDenomination(denomination)}`} disabled={!quantity} onClick={() => onStep(-1)}>
         <Minus className="size-4" aria-hidden="true" />
       </button>
-      <Input type="number" inputMode="numeric" min="0" step="1" className="h-10 min-w-0 border-0 bg-transparent px-0 text-center text-sm shadow-none focus-visible:ring-0" aria-label={`Cantidad de ${formatDenomination(denomination)}`} value={quantity} onChange={(event) => onChange(event.target.value)} />
+      <Input type="number" inputMode="numeric" min="0" step="1" placeholder="0" className="h-10 min-w-0 border-0 bg-transparent px-0 text-center text-sm shadow-none focus-visible:ring-0" aria-label={`Cantidad de ${formatDenomination(denomination)}`} value={quantity} onChange={(event) => onChange(event.target.value)} />
       <button type="button" className="flex size-11 shrink-0 touch-manipulation items-center justify-center text-muted-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50" aria-label={`Agregar uno de ${formatDenomination(denomination)}`} onClick={() => onStep(1)}>
         <Plus className="size-4" aria-hidden="true" />
       </button>

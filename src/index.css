@@ -128,6 +128,20 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Keep placeholders readable in mobile WebKit and embedded PWA browsers.
+   Some of them reduce Tailwind's muted color even when opacity is 1. */
+input::placeholder,
+textarea::placeholder {
+  color: #737373;
+  opacity: 1;
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #b3b3b3;
+  opacity: 1;
+}
+
 @media (min-width: 640px) {
   :root {
     --app-page-space-y: 1.5rem;

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from '@/lib/router'
 import { Bell, ChevronDown } from 'lucide-react'
 import { Button } from '@/components/atoms/button'
@@ -23,9 +23,10 @@ import {
   AdminLogoutButton,
   StaffLogoutButton
 } from '@/components/molecules/LogoutButton'
-import ProductLookup from '@/pages/home/components/ProductLookup'
-import AccountProfile from '@/components/organisms/AccountProfile'
 import useServiceWorkerUpdate from '@/hooks/useServiceWorkerUpdate'
+
+const ProductLookup = lazy(() => import('@/pages/home/components/ProductLookup'))
+const AccountProfile = lazy(() => import('@/components/organisms/AccountProfile'))
 
 const navItemClass = (active) => {
   let tone =
@@ -264,11 +265,13 @@ const Navigate = () => {
               </div>
 
               <div className="ml-auto flex shrink-0 items-center gap-1">
-                <ProductLookup />
-                <AccountProfile
-                  updateAvailable={updateAvailable}
-                  onUpdate={applyUpdate}
-                />
+                <Suspense fallback={null}>
+                  <ProductLookup />
+                  <AccountProfile
+                    updateAvailable={updateAvailable}
+                    onUpdate={applyUpdate}
+                  />
+                </Suspense>
                 <Logout onLogout={handleLogOut} />
                 <NotifyButton
                   show={notifyInHeader}

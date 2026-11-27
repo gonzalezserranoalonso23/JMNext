@@ -1,5 +1,5 @@
 import { formatQty } from '@/utils/commonFunctions'
-import { useMemo, useRef } from 'react'
+import { useMemo, useRef, useSyncExternalStore } from 'react'
 import { Check, X } from 'lucide-react'
 import useIntersectionPagination from '@/hooks/useIntersectionPagination'
 import ActionIconButton from '@/components/molecules/ActionIconButton'
@@ -18,6 +18,17 @@ import {
   TableCell
 } from '@/components/atoms/table'
 
+const useDesktopTable = () =>
+  useSyncExternalStore(
+    (onStoreChange) => {
+      const media = window.matchMedia('(min-width: 1280px)')
+      media.addEventListener('change', onStoreChange)
+      return () => media.removeEventListener('change', onStoreChange)
+    },
+    () => window.matchMedia('(min-width: 1280px)').matches,
+    () => false
+  )
+
 const TableProducts = ({
   products,
   total,
@@ -32,6 +43,7 @@ const TableProducts = ({
   canManage = true
 }) => {
   const tableContainerRef = useRef(null)
+  const isDesktopTable = useDesktopTable()
   // Only the desktop table scrolls internally; on mobile the page scrolls.
   const desktopRootRef = useMemo(
     () => ({
@@ -68,7 +80,7 @@ const TableProducts = ({
         </div>
       ) : (
         <>
-          <div className="space-y-3 xl:hidden">
+          {!isDesktopTable && <div className="space-y-3">
             {products.map((product) => (
               <Card as="article" key={product?._id} className="gap-3 py-4">
                 <CardContent className="space-y-3 px-4">
@@ -179,8 +191,8 @@ const TableProducts = ({
             <footer className="pb-2 text-center text-sm text-muted-foreground">
               Total: {total ?? products.length} productos
             </footer>
-          </div>
-          <Table className="hidden xl:table">
+          </div>}
+          {isDesktopTable && <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>Producto</TableHead>
@@ -325,7 +337,7 @@ const TableProducts = ({
             <caption className="mt-2 pb-2 text-sm text-muted-foreground">
               Total: {total ?? products.length} productos
             </caption>
-          </Table>
+          </Table>}
         </>
       )}
       {!isLoading &&
