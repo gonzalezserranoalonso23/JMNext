@@ -6,7 +6,6 @@ import mongoose from 'mongoose'
 import dotenv from 'dotenv'
 import { ensureAttendanceIndexes } from '../models/attendance.model'
 import { dropLegacyEmail, migrateUsers } from '../models/users.model'
-import { notifyUsersOfRelease } from '../utils/releaseNotification'
 
 dotenv.config({ quiet: true })
 
@@ -25,12 +24,11 @@ const connection = async () => {
 
   // These are maintenance tasks, not prerequisites for serving an API request.
   // Running them in the request path made every serverless cold start wait for
-  // index inspection, migrations, and push notifications.
+  // index inspection and migrations.
   Promise.all([
     ensureAttendanceIndexes(),
     migrateUsers(),
-    dropLegacyEmail(),
-    notifyUsersOfRelease()
+    dropLegacyEmail()
   ]).catch((error) => {
     console.error(`Mantenimiento de base de datos fallido: ${error.message}`)
   })

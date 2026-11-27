@@ -5,7 +5,6 @@ import { appRoutes } from './auth/appRoutes'
 import Login from './pages/Login'
 import ProtectedLayout from '@/components/templates/ProtectedLayout'
 import useNetworkToasts from './hooks/useNetworkToasts'
-import useServiceWorkerUpdate from './hooks/useServiceWorkerUpdate'
 
 const App = ({
   serverToken = '',
@@ -16,7 +15,6 @@ const App = ({
 }) => {
   const router = useRouter()
   useNetworkToasts()
-  useServiceWorkerUpdate()
   const route = appRoutes.find(({ path }) => path === router.pathname)
   const RouteComponent = route?.Component
 

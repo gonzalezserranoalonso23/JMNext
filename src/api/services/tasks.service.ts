@@ -174,8 +174,6 @@ export const updateTaskRecord = async ({ id, body, userId, isAdmin, req }: any) 
   }
 
   const { title, description, priority, status, assignedTo } = body
-  const previousAssigneeId = asId(task.assignedTo)
-  let nextAssigneeId = previousAssigneeId
 
   if (title) task.title = title
   if (description !== undefined) task.description = description
@@ -190,7 +188,6 @@ export const updateTaskRecord = async ({ id, body, userId, isAdmin, req }: any) 
     }
     assertSelfAssignment(assignee, userId, isAdmin)
     task.assignedTo = assignee
-    nextAssigneeId = asId(assignee)
   }
 
   if (status && status !== task.status) {
@@ -206,9 +203,6 @@ export const updateTaskRecord = async ({ id, body, userId, isAdmin, req }: any) 
 
   await task.save()
   const updatedTask = await withUsers(Task.findById(id)).lean()
-  if (nextAssigneeId && nextAssigneeId !== previousAssigneeId) {
-    notifyAssignee(nextAssigneeId, updatedTask)
-  }
   return updatedTask
 }
 

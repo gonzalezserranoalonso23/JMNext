@@ -26,6 +26,7 @@ import {
 import { prefetchRoute, prefetchRoutes } from '@/auth/appRoutes'
 import ProductLookup from '@/pages/home/components/ProductLookup'
 import AccountProfile from '@/components/organisms/AccountProfile'
+import useServiceWorkerUpdate from '@/hooks/useServiceWorkerUpdate'
 
 const navItemClass = (active) => {
   let tone =
@@ -202,6 +203,7 @@ const Navigate = () => {
   const { tasks: pendingTasks, total: pendingCount } = useGetPendingTasks()
   const { showNotifications, requestPermission } =
     useTaskNotifications(pendingTasks)
+  const { updateAvailable, applyUpdate } = useServiceWorkerUpdate()
   const navigate = useNavigate()
   const admin = sessionRole(isAdmin, me)
   const fullAccess = hasFullAccess(admin)
@@ -272,7 +274,10 @@ const Navigate = () => {
 
               <div className="ml-auto flex shrink-0 items-center gap-1">
                 <ProductLookup />
-                <AccountProfile />
+                <AccountProfile
+                  updateAvailable={updateAvailable}
+                  onUpdate={applyUpdate}
+                />
                 <Logout onLogout={handleLogOut} />
                 <NotifyButton
                   show={notifyInHeader}

@@ -91,7 +91,7 @@ describe('Mi información', () => {
     ).toBeNull()
   })
 
-  it('el manager no muestra horario ni checador', async () => {
+  it('el administrador con horario puede checar desde el avatar', async () => {
     profile.data = {
       username: 'admin',
       email: 'admin@jm.test',
@@ -104,10 +104,10 @@ describe('Mi información', () => {
     await openProfile()
 
     expect(screen.getByText('Administrador')).toBeTruthy()
-    expect(screen.queryByRole('heading', { name: 'Horario' })).toBeNull()
     expect(
-      screen.queryByRole('button', { name: 'Registrar entrada' })
-    ).toBeNull()
+      await screen.findByRole('button', { name: 'Registrar entrada' })
+    ).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Horario' })).toBeTruthy()
   })
 
   it('el supervisor registra su entrada desde el avatar', async () => {

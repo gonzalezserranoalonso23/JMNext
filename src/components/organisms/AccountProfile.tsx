@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react'
-import { CircleUser } from 'lucide-react'
+import { CircleUser, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/atoms/button'
 import {
   Dialog,
@@ -37,10 +37,10 @@ const Field = ({ label, children }) => (
 
 const accountType = (user) => (user?.isAdmin ? 'Administrador' : 'Usuario')
 
-const showsPunch = (user) => user?.isAdmin !== true
+const showsPunch = (user) => user?.isAdmin !== true || hasSchedule(user)
 
 const showsSchedule = (user) => {
-  return user?.isAdmin !== true && hasSchedule(user)
+  return hasSchedule(user)
 }
 
 const themeVariant = (theme, name) => {
@@ -73,7 +73,11 @@ const PermissionPrompts = ({ notifications, location }) => {
   )
 }
 
-const AccountProfile = ({ notifications = null }) => {
+const AccountProfile = ({
+  notifications = null,
+  updateAvailable = false,
+  onUpdate
+}) => {
   const [open, setOpen] = useState(false)
   const [theme, setThemeState] = useState(getTheme)
   const { data: user, isLoading, isError } = useGetCurrentUser(open)
@@ -118,6 +122,19 @@ const AccountProfile = ({ notifications = null }) => {
               notifications={notifications}
               location={location}
             />
+          )}
+          {updateAvailable && (
+            <section aria-labelledby="account-update">
+              <h2 id="account-update" className="text-sm font-semibold">
+                Actualización disponible
+              </h2>
+              <div className="mt-2">
+                <Button type="button" onClick={onUpdate}>
+                  <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                  Actualizar aplicación
+                </Button>
+              </div>
+            </section>
           )}
           {isLoading && (
             <p className="text-sm text-muted-foreground">Cargando...</p>
