@@ -10,10 +10,10 @@ import { cn } from '@/lib/utils'
 export const SalesCard = ({
   id,
   title,
-  aside,
+  aside = null,
   children,
   className = '',
-  headerClassName
+  headerClassName = ''
 }) => (
   <Card
     as="section"
