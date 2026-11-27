@@ -76,7 +76,7 @@ const PermissionPrompts = ({ notifications, location }) => {
 const AccountProfile = ({
   notifications = null,
   updateAvailable = false,
-  onUpdate
+  onUpdate = () => undefined
 }) => {
   const [open, setOpen] = useState(false)
   const [theme, setThemeState] = useState(getTheme)
