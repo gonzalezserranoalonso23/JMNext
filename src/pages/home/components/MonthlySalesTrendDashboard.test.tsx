@@ -1,0 +1,61 @@
+import { cleanup, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import MonthlySalesTrendDashboard, { monthlySalesTrend } from './MonthlySalesTrendDashboard'
+import { useGetAllDailyInformations } from '@/features/dailyInformation.features'
+
+vi.mock('@/features/dailyInformation.features', () => ({
+  useGetAllDailyInformations: vi.fn()
+}))
+
+const getAllMock = vi.mocked(useGetAllDailyInformations)
+
+describe('monthlySalesTrend', () => {
+  it('calcula crecimiento contra el promedio de los dos meses anteriores', () => {
+    expect(
+      monthlySalesTrend([
+        { date: '2026-10-01', totalSales: 250 },
+        { date: '2026-10-02', totalSales: 250 },
+        { date: '2026-11-01', totalSales: 500 },
+        { date: '2026-11-02', totalSales: 500 },
+        { date: '2026-12-01', totalSales: 1500 },
+        { date: '2026-12-02', totalSales: 500 }
+      ])
+    ).toMatchObject({
+      currentMonth: '2026-12',
+      priorMonth: '2026-11',
+      twoMonthsAgo: '2026-10',
+      currentTotal: 2000,
+      priorTotal: 1000,
+      twoMonthsAgoTotal: 500,
+      comparisonTotal: 750,
+      percentage: 166.66666666666666
+    })
+  })
+})
+
+describe('MonthlySalesTrendDashboard', () => {
+  afterEach(() => cleanup())
+
+  it('muestra crecimiento y los totales de ambos meses', () => {
+    getAllMock.mockReturnValue({
+      data: [
+        { date: '2026-10-01', totalSales: 250 },
+        { date: '2026-10-02', totalSales: 250 },
+        { date: '2026-11-01', totalSales: 500 },
+        { date: '2026-11-02', totalSales: 500 },
+        { date: '2026-12-01', totalSales: 2000 },
+        { date: '2026-12-02', totalSales: 0 }
+      ],
+      isLoading: false,
+      isError: false
+    } as any)
+
+    render(<MonthlySalesTrendDashboard />)
+
+    expect(screen.getByRole('heading', { name: 'Tendencia mensual' })).toBeTruthy()
+    expect(screen.getByText('Crecimiento')).toBeTruthy()
+    expect(screen.getByText('+166.67%')).toBeTruthy()
+    expect(screen.getByText('$2000.00')).toBeTruthy()
+    expect(screen.getByText('$750.00')).toBeTruthy()
+  })
+})

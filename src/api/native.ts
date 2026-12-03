@@ -20,6 +20,7 @@ import {
   updateDailyInformation,
   deleteDailyInformation
 } from './controllers/dailyInformation.controller'
+import getDailyInformationChart from './controllers/dailyInformationChart.controller'
 import {
   getProduct,
   getProducts,
@@ -155,6 +156,9 @@ const routes: Route[] = [
   }),
 
   route('GET', 'daily-information', getDailyInformations, { auth: true }),
+  route('GET', 'daily-information/chart', getDailyInformationChart, {
+    auth: true
+  }),
   route('GET', 'daily-information/([^/]+)', getDailyInformation, {
     auth: true
   }),

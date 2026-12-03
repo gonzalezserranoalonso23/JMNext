@@ -115,6 +115,35 @@ export const mondayMexicoCity = () => {
 
 export const sundayMexicoCity = () => addCalendarDays(mondayMexicoCity(), 6)
 
+const formatUtcDay = (date) => {
+  const pad = (value) => String(value).padStart(2, '0')
+  return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}`
+}
+
+export const currentMonthMexicoCity = () => todayMexicoCity().slice(0, 7)
+
+export const firstDayOfMonthMexicoCity = (month) => {
+  const [year, monthNumber] = String(month || '').split('-').map(Number)
+  if (!year || !monthNumber) return ''
+  return formatUtcDay(new Date(Date.UTC(year, monthNumber - 1, 1)))
+}
+
+export const lastDayOfMonthMexicoCity = (month) => {
+  const [year, monthNumber] = String(month || '').split('-').map(Number)
+  if (!year || !monthNumber) return ''
+  return formatUtcDay(new Date(Date.UTC(year, monthNumber, 0)))
+}
+
+export const firstDayOfPreviousMonthMexicoCity = () => {
+  const [year, month] = todayMexicoCity().split('-').map(Number)
+  return formatUtcDay(new Date(Date.UTC(year, month - 2, 1)))
+}
+
+export const lastDayOfPreviousMonthMexicoCity = () => {
+  const [year, month] = todayMexicoCity().split('-').map(Number)
+  return formatUtcDay(new Date(Date.UTC(year, month - 1, 0)))
+}
+
 // Today in the device time zone, not UTC.
 export const todayLocal = (offsetDays = 0) => {
   const date = new Date()

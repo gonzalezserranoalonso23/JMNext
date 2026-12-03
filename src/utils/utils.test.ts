@@ -1,10 +1,15 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
   addCalendarDays,
+  currentMonthMexicoCity,
+  firstDayOfMonthMexicoCity,
+  firstDayOfPreviousMonthMexicoCity,
   formatDate,
   formatDateTime,
   isoDay,
   mondayMexicoCity,
+  lastDayOfPreviousMonthMexicoCity,
+  lastDayOfMonthMexicoCity,
   sundayMexicoCity,
   todayLocal,
   todayMexicoCity,
@@ -76,6 +81,20 @@ describe('dateDisplay', () => {
     expect(mondayMexicoCity()).toBe('2026-11-23')
     expect(sundayMexicoCity()).toBe('2026-11-29')
     vi.useRealTimers()
+  })
+
+  it('calcula el mes calendario anterior completo', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-03T18:00:00Z'))
+    expect(firstDayOfPreviousMonthMexicoCity()).toBe('2026-11-01')
+    expect(lastDayOfPreviousMonthMexicoCity()).toBe('2026-11-30')
+    vi.useRealTimers()
+  })
+
+  it('calcula el rango del mes seleccionado', () => {
+    expect(currentMonthMexicoCity()).toMatch(/^\d{4}-\d{2}$/)
+    expect(firstDayOfMonthMexicoCity('2026-12')).toBe('2026-12-01')
+    expect(lastDayOfMonthMexicoCity('2026-12')).toBe('2026-12-31')
   })
 
   it('todayLocal tiene formato YYYY-MM-DD', () => {

@@ -9,6 +9,8 @@ import { toast } from 'react-hot-toast'
 import {
   createDailyInformation,
   deleteDailyInformation,
+  getAllDailyInformations,
+  getDailyInformationChart,
   getDailyInformationByDate,
   getDailyInformationsPage,
   updateDailyInformation
@@ -112,6 +114,23 @@ export const useGetDailyInformationPages = (
     enabled,
     getNextPageParam: (lastPage) =>
       lastPage.hasNextPage ? lastPage.page + 1 : undefined
+  })
+
+export const useGetDailyInformationChart = (
+  from = '',
+  to = '',
+  enabled = true
+) =>
+  useQuery({
+    queryKey: [...queryKey, 'chart', from, to],
+    queryFn: ({ signal }) => getDailyInformationChart({ from, to, signal }),
+    enabled: Boolean(enabled && from && to)
+  })
+
+export const useGetAllDailyInformations = () =>
+  useQuery({
+    queryKey: [...queryKey, 'historical'],
+    queryFn: () => getAllDailyInformations()
   })
 
 export const useCreateDailyInformation = () => {

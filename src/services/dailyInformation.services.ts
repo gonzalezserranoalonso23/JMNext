@@ -11,6 +11,14 @@ export const getDailyInformationByDate = async (
   return data
 }
 
+export const getDailyInformationChart = async ({ from, to, signal }) => {
+  const { data } = await axios.get('/api/daily-information/chart', {
+    signal,
+    params: { from, to }
+  })
+  return data
+}
+
 export const getDailyInformationsPage = async ({
   page,
   limit,
