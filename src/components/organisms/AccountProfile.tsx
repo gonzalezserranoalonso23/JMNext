@@ -161,6 +161,19 @@ const AccountProfile = ({
                   </Field>
                 )}
               </dl>
+              {!isError && user.payment && (
+                <section aria-labelledby="account-payment" className="min-w-0 rounded-xl border bg-muted/50 p-4">
+                  <h2 id="account-payment" className="text-sm font-semibold">
+                    {user.payment.isToday ? 'Tu pago de hoy' : 'Último pago'}
+                  </h2>
+                  <p className="mt-2 break-all text-2xl font-bold tabular-nums">
+                    {formatMoney(user.payment.amount)} <span className="text-sm font-normal">MXN</span>
+                  </p>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Fecha de pago: {user.payment.date.split('-').reverse().join('/')}
+                  </p>
+                </section>
+              )}
               {showSchedule && (
                 <section aria-labelledby="account-schedule">
                   <h2 id="account-schedule" className="text-sm font-semibold">

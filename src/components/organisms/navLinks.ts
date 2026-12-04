@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 
 export const NAV_ICONS = {
+  '/payment-history': Banknote,
   '/attendance': Clock3,
   '/products': Package,
   '/suppliers': Truck,
@@ -59,7 +60,8 @@ const ADMIN_LINKS = [
     icon: NAV_ICONS['/reports'],
     children: [
       { to: '/reports', label: 'Ventas' },
-      { to: '/attendance', label: 'Asistencias' }
+      { to: '/attendance', label: 'Asistencias' },
+      { to: '/payment-history', label: 'Historial de pagos' }
     ]
   }
 ]

@@ -1,0 +1,109 @@
+import { isValidObjectId } from 'mongoose'
+import TypeSalaryHour from '../models/typeSalaryHour.model'
+import PaymentHistory from '../models/paymentHistory.model'
+import User from '../models/users.model'
+import { createPaginatedResponse, getPagination } from '../utils/pagination'
+import { normalizeError } from '../middleware/handleErrors'
+
+const failure = (res, error) => {
+  const normalized = normalizeError(error)
+  if (normalized.status >= 500) console.error('Payroll request failed:', error)
+  return res.status(normalized.status).json({
+    message: normalized.status >= 500 ? 'No se pudo completar la operación' : normalized.message
+  })
+}
+
+const validNumber = (value, positive = false) =>
+  typeof value === 'number' && Number.isFinite(value) &&
+  (positive ? value > 0 : value >= 0)
+
+export const getHourTypes = async (_req, res) => {
+  try {
+    return res.json(await TypeSalaryHour.find().sort({ type: 1 }).lean())
+  } catch (error) { return failure(res, error) }
+}
+
+// Administración de tarifas pausada temporalmente. La consulta sigue activa para pagos.
+/*
+export const saveHourType = async (req, res) => {
+  const { id } = req.params
+  const { type, amout } = req.body || {}
+  if (id && !isValidObjectId(id)) return res.status(400).json({ message: 'ID inválido' })
+  if (typeof type !== 'string' || !type.trim() || !validNumber(amout)) {
+    return res.status(400).json({ message: 'Indica un tipo de hora y una tarifa válida no negativa' })
+  }
+  try {
+    const body = { type: type.trim(), amout }
+    const data = id
+      ? await TypeSalaryHour.findByIdAndUpdate(id, body, { returnDocument: 'after', runValidators: true })
+      : await TypeSalaryHour.create(body)
+    if (!data) return res.status(404).json({ message: 'Tipo de hora no encontrado' })
+    return res.status(id ? 200 : 201).json(data)
+  } catch (error) { return failure(res, error) }
+}
+
+*/
+
+export const getPayments = async (req, res) => {
+  const pagination = getPagination({ ...req.query, page: req.query?.page ?? 1 })
+  if (pagination.error) return res.status(400).json({ message: pagination.error })
+  try {
+    const [data, total] = await Promise.all([
+      PaymentHistory.find().sort({ paidAt: -1, _id: -1 })
+        .skip(pagination.skip).limit(pagination.limit)
+        .populate('user', 'username fullName')
+        .populate('type_salary_hour', 'type amout')
+        .populate('items.type_salary_hour', 'type amout').lean(),
+      PaymentHistory.countDocuments()
+    ])
+    return res.json(createPaginatedResponse(data, total, pagination))
+  } catch (error) { return failure(res, error) }
+}
+
+const validDay = (value) => typeof value === 'string' &&
+  /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) &&
+  new Date(value).toISOString().slice(0, 10) === value
+
+export const savePayment = async (req, res) => {
+  const { id } = req.params
+  const { user, items, periodStart, periodEnd, paidAt } = req.body || {}
+  if ((id && !isValidObjectId(id)) || typeof user !== 'string' ||
+    !isValidObjectId(user)) {
+    return res.status(400).json({ message: 'Selecciona un usuario válido' })
+  }
+  if (!validDay(periodStart) || !validDay(periodEnd) || periodEnd < periodStart) {
+    return res.status(400).json({ message: 'Indica un período válido: el día final no puede ser anterior al inicial' })
+  }
+  if (!Array.isArray(items) || !items.length || items.some((item) =>
+    !item || typeof item.type_salary_hour !== 'string' || !isValidObjectId(item.type_salary_hour) ||
+    !validNumber(item.hours, true) || !validNumber(item.amount))) {
+    return res.status(400).json({ message: 'Agrega horas mayores que cero, tipo de hora y monto no negativo en cada concepto' })
+  }
+  if (typeof paidAt !== 'string' || !paidAt.trim() || !Number.isFinite(Date.parse(paidAt))) {
+    return res.status(400).json({ message: 'Indica una fecha de pago válida' })
+  }
+  const normalizedItems = items.map((item) => ({
+    type_salary_hour: item.type_salary_hour,
+    hours: item.hours,
+    amount: Math.round((item.amount + Number.EPSILON) * 100) / 100
+  }))
+  const cents = normalizedItems.reduce((sum, item) => sum + Math.round(item.amount * 100), 0)
+  if (!Number.isSafeInteger(cents)) {
+    return res.status(400).json({ message: 'El monto total es demasiado grande' })
+  }
+  try {
+    const references = await Promise.all([
+      User.exists({ _id: user }),
+      ...[...new Set<string>(items.map((item) => item.type_salary_hour))].map((typeId) => TypeSalaryHour.exists({ _id: typeId }))
+    ])
+    if (references.some((reference) => !reference)) {
+      return res.status(400).json({ message: 'El usuario o tipo de hora ya no existe' })
+    }
+    const body = { user, periodStart, periodEnd, items: normalizedItems, amount: cents / 100, paidAt: new Date(paidAt) }
+    const data = id
+      ? await PaymentHistory.findByIdAndUpdate(id, { $set: body, $unset: { type_salary_hour: '', hours: '' } }, { returnDocument: 'after', runValidators: true })
+      : await PaymentHistory.create(body)
+    if (!data) return res.status(404).json({ message: 'Pago no encontrado' })
+    return res.status(id ? 200 : 201).json(data)
+  } catch (error) { return failure(res, error) }
+}

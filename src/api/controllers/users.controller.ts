@@ -13,6 +13,7 @@ import {
   normalizeSchedule,
 } from '../services/users.service'
 import { createPaginatedResponse, getPagination } from '../utils/pagination'
+import { getVisiblePayment } from '../services/paymentVisibility.service'
 
 const sendUserError = (res, error, fallback) => {
   if (!error.status) console.error(error)
@@ -81,7 +82,9 @@ const getCurrentUser = async (req, res) => {
       .select('-password -tokenVersion')
       .lean()
     if (!data) return res.status(404).json({ message: 'Usuario no encontrado' })
-    res.status(200).json(data)
+    const payment = await getVisiblePayment(req.userId)
+    res.setHeader('Cache-Control', 'private, no-store')
+    res.status(200).json({ ...data, payment })
   } catch (error) {
     console.error(error)
     res.status(500).json({ message: 'Error al cargar el perfil' })

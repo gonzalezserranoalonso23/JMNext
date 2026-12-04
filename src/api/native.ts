@@ -62,6 +62,8 @@ import {
   revokeUserSessions
 } from './controllers/users.controller'
 import User from './models/users.model'
+import { getHourTypes, getPayments, savePayment } from './controllers/payroll.controller'
+// import { saveHourType } from './controllers/payroll.controller'
 import { RELEASE_VERSION } from './config/release'
 
 type NativeRequest = NextApiRequest & {
@@ -102,6 +104,13 @@ const route = (
 
 // Static paths are deliberately registered before :id paths.
 const routes: Route[] = [
+  route('GET', 'hour-types', getHourTypes, { auth: true, admin: true }),
+  // Administración de tarifas pausada temporalmente.
+  // route('POST', 'hour-types', saveHourType, { auth: true, admin: true }),
+  // route('PUT', 'hour-types/([^/]+)', saveHourType, { auth: true, admin: true }),
+  route('GET', 'payment-history', getPayments, { auth: true, admin: true }),
+  route('POST', 'payment-history', savePayment, { auth: true, admin: true }),
+  route('PUT', 'payment-history/([^/]+)', savePayment, { auth: true, admin: true }),
   route('POST', 'users/login', loginUser),
   route('POST', 'users/logout', logoutUser, { auth: true }),
   route('POST', 'users/([^/]+)/logout', revokeUserSessions, {

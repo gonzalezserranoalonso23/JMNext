@@ -4,6 +4,8 @@ export const sessionRole = (storeIsAdmin, me) =>
   typeof me?.isAdmin === 'boolean' ? me.isAdmin : Boolean(storeIsAdmin)
 
 export const routeRules = [
+  // { path: '/hour-types', adminOnly: true }, // Catálogo pausado.
+  { path: '/payment-history', adminOnly: true },
   { path: '/home' },
   { path: '/products' },
   { path: '/suppliers' },

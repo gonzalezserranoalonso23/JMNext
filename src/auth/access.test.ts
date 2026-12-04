@@ -2,6 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { canVisit, routeRules } from './access'
 
 describe('acceso por rol', () => {
+  it('reserva los catálogos de pagos para administradores', () => {
+    expect(canVisit(true, '/hour-types')).toBe(false)
+    for (const path of ['/payment-history']) {
+      expect(canVisit(false, path)).toBe(false)
+      expect(canVisit(true, path)).toBe(true)
+    }
+  })
   it('un usuario no administrador entra al alcance operativo, pero no a administración', () => {
     expect(canVisit(false, '/home')).toBe(true)
     expect(canVisit(false, '/products')).toBe(true)

@@ -56,6 +56,20 @@ const openProfile = async () => {
 }
 
 describe('Mi información', () => {
+  it('shows the released payment in the avatar profile', async () => {
+    profile.data = { username: 'ana', isAdmin: true, payment: { amount: 325, date: '2026-12-03', isToday: true } }
+    await openProfile()
+    expect(screen.getByRole('heading', { name: 'Tu pago de hoy' })).toBeInTheDocument()
+    expect(screen.getByText(/\$325\.00/)).toBeInTheDocument()
+    expect(screen.getByText('Fecha de pago: 03/12/2026')).toBeInTheDocument()
+  })
+
+  it('does not show a payment section before release', async () => {
+    profile.data = { username: 'ana', isAdmin: true, payment: null }
+    await openProfile()
+    expect(screen.queryByRole('heading', { name: 'Tu pago de hoy' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Último pago' })).not.toBeInTheDocument()
+  })
   afterEach(() => {
     cleanup()
     profile.data = null

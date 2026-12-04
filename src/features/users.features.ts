@@ -55,6 +55,8 @@ export const useGetCurrentUser = (enabled = true) => {
     queryKey: ['users', 'me'],
     queryFn: getCurrentUser,
     enabled,
+    refetchOnMount: 'always',
+    refetchInterval: enabled ? 60_000 : false,
     staleTime: 30 * 1000
   })
   const isAdmin = query.data?.isAdmin

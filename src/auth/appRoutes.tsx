@@ -4,6 +4,8 @@ import { routeRules } from '@/auth/access'
 type RouteLoader = () => Promise<{ default: ComponentType<any> }>
 
 const loaders: Record<string, RouteLoader> = {
+  // '/hour-types': () => import('@/pages/payroll/PayrollCatalog'),
+  '/payment-history': () => import('@/pages/payroll/PaymentHistory'),
   '/home': () => import('@/pages/home/Home'),
   '/products': () => import('@/pages/products/Products'),
   '/suppliers': () => import('@/pages/suppliers/Suppliers'),
