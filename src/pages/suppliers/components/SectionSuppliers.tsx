@@ -101,7 +101,8 @@ const SectionSuppliers = () => {
             isFetchingNextPage={isFetchingNextPage}
             handleUpdate={handleUpdate}
             handleDelete={handleDelete}
-            canManage={fullAccess}
+            canManage
+            canDelete={fullAccess}
           />
         ) : (
           <Alert>No hay proveedores para mostrar</Alert>

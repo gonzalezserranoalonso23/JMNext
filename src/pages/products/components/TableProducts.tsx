@@ -40,7 +40,8 @@ const TableProducts = ({
   handleUpdate,
   handleDelete,
   handleToggleActive,
-  canManage = true
+  canManage = true,
+  canDelete = true
 }) => {
   const tableContainerRef = useRef(null)
   const isDesktopTable = useDesktopTable()
@@ -178,11 +179,11 @@ const TableProducts = ({
                         }
                         onClick={() => handleToggleActive(product)}
                       />
-                      <ActionIconButton
+                      {canDelete && <ActionIconButton
                         action="delete"
                         label="Eliminar"
                         onClick={() => handleDelete(product?._id)}
-                      />
+                      />}
                     </div>
                   )}
                 </CardContent>
@@ -323,11 +324,11 @@ const TableProducts = ({
                           }
                           onClick={() => handleToggleActive(product)}
                         />
-                        <ActionIconButton
+                        {canDelete && <ActionIconButton
                           action="delete"
                           label="Eliminar"
                           onClick={() => handleDelete(product?._id)}
-                        />
+                        />}
                       </div>
                     </TableCell>
                   )}

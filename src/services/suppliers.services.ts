@@ -1,5 +1,18 @@
 import axios from '@/libs/axios'
 
+export type ScheduledSupplier = {
+  _id: string
+  suppliersName: string
+  suppliersContact?: string
+  supplierPhone?: string
+  raiseOrder?: string
+  deliverOrder?: string
+}
+
+export const getTodaySuppliers = async (): Promise<{
+  day: string; orders: ScheduledSupplier[]; deliveries: ScheduledSupplier[]
+}> => (await axios.get('/api/suppliers/today')).data
+
 export const getSuppliers = async () => {
   const { data } = await axios.get('/api/suppliers')
   return data

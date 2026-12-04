@@ -1,4 +1,5 @@
 import PageShell from '@/components/templates/PageShell'
+import TodaySuppliers from './TodaySuppliers'
 import DailyInformationDashboard from './DailyInformationDashboard'
 import HistoricalAveragesDashboard from './HistoricalAveragesDashboard'
 import MonthlySalesDashboard from './MonthlySalesDashboard'
@@ -19,6 +20,7 @@ const StockDashboard = () => {
         </header>
 
         <div className="mb-6 flex flex-col gap-4">
+          <TodaySuppliers />
           <DailyInformationDashboard />
           <MonthlySalesDashboard />
           <MonthlySalesTrendDashboard />

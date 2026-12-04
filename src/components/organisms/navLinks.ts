@@ -31,11 +31,8 @@ export const NAV_ICONS = {
 const STAFF_LINKS = [
   { to: '/home', label: 'Inicio', end: true },
   { to: '/todolist', label: 'Pendientes', badge: true },
-  { to: '/daily-information', label: 'Información' },
-  { to: '/attendance', label: 'Asistencias' },
   { to: '/products', label: 'Productos' },
-  { to: '/suppliers', label: 'Proveedores' },
-  { to: '/cash', label: 'Caja' }
+  { to: '/suppliers', label: 'Proveedores' }
 ]
 
 const LIMITED_LINKS = STAFF_LINKS
@@ -43,7 +40,7 @@ const LIMITED_LINKS = STAFF_LINKS
 const LIMITED_PRIMARY = [
   '/home',
   '/todolist',
-  '/daily-information',
+  '/suppliers',
   '/products'
 ]
 
@@ -54,11 +51,11 @@ const ADMIN_LINKS = [
   { to: '/products', label: 'Productos' },
   { to: '/suppliers', label: 'Proveedores' },
   { to: '/cash', label: 'Caja' },
-  { to: '/users', label: 'Usuarios' },
   {
     label: 'Reportes',
     icon: NAV_ICONS['/reports'],
     children: [
+      { to: '/users', label: 'Usuarios' },
       { to: '/reports', label: 'Ventas' },
       { to: '/attendance', label: 'Asistencias' },
       { to: '/payment-history', label: 'Historial de pagos' }

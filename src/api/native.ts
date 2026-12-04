@@ -62,6 +62,7 @@ import {
   revokeUserSessions
 } from './controllers/users.controller'
 import User from './models/users.model'
+import { getTodaySuppliers } from './controllers/supplierSchedule.controller'
 import { getHourTypes, getPayments, savePayment } from './controllers/payroll.controller'
 // import { saveHourType } from './controllers/payroll.controller'
 import { RELEASE_VERSION } from './config/release'
@@ -140,12 +141,12 @@ const routes: Route[] = [
     admin: true
   }),
 
+  route('GET', 'suppliers/today', getTodaySuppliers, { auth: true }),
   route('GET', 'suppliers', getSuppliers, { auth: true }),
   route('GET', 'suppliers/([^/]+)', getSupplier, { auth: true }),
   route('POST', 'suppliers', createSupplier, { auth: true, admin: true }),
   route('PUT', 'suppliers/([^/]+)', updateSupplier, {
-    auth: true,
-    admin: true
+    auth: true
   }),
   route('DELETE', 'suppliers/([^/]+)', deleteSupplier, {
     auth: true,
@@ -156,20 +157,19 @@ const routes: Route[] = [
   route('GET', 'products/([^/]+)', getProduct, { auth: true }),
   route('POST', 'products', createProduct, { auth: true, admin: true }),
   route('PUT', 'products/([^/]+)', updateProduct, {
-    auth: true,
-    admin: true
+    auth: true
   }),
   route('DELETE', 'products/([^/]+)', deleteProduct, {
     auth: true,
     admin: true
   }),
 
-  route('GET', 'daily-information', getDailyInformations, { auth: true }),
+  route('GET', 'daily-information', getDailyInformations, { auth: true, admin: true }),
   route('GET', 'daily-information/chart', getDailyInformationChart, {
-    auth: true
+    auth: true, admin: true
   }),
   route('GET', 'daily-information/([^/]+)', getDailyInformation, {
-    auth: true
+    auth: true, admin: true
   }),
   route('POST', 'daily-information', createDailyInformation, {
     auth: true,
@@ -193,7 +193,7 @@ const routes: Route[] = [
   route('DELETE', 'tasks/([^/]+)', deleteTask, { auth: true }),
 
   route('GET', 'attendance/me', getMyAttendance, { auth: true }),
-  route('GET', 'attendance', getAttendanceDay, { auth: true }),
+  route('GET', 'attendance', getAttendanceDay, { auth: true, admin: true }),
   route('POST', 'attendance/check-in', checkIn, { auth: true }),
   route('POST', 'attendance/check-out', checkOut, { auth: true }),
 

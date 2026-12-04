@@ -79,7 +79,6 @@ describe('Navigate de administrador', () => {
       'Productos',
       'Proveedores',
       'Caja',
-      'Usuarios',
       'Reportes'
     ])
   })
@@ -185,9 +184,9 @@ describe('Navigate de administrador', () => {
     expect(
       screen.getAllByRole('link', { name: 'Proveedores' })[0]
     ).toHaveAttribute('href', '/suppliers')
-    expect(
-      screen.getAllByRole('link', { name: 'Asistencias' })[0]
-    ).toHaveAttribute('href', '/attendance')
+    expect(screen.queryByRole('link', { name: 'Asistencias' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Información' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Caja' })).toBeNull()
   })
 
   it('oculta Asistencias a Staff sin horario', () => {

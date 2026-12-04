@@ -9,10 +9,10 @@ export const routeRules = [
   { path: '/home' },
   { path: '/products' },
   { path: '/suppliers' },
-  { path: '/cash' },
+  { path: '/cash', adminOnly: true },
   { path: '/reports', adminOnly: true },
-  { path: '/attendance' },
-  { path: '/daily-information' },
+  { path: '/attendance', adminOnly: true },
+  { path: '/daily-information', adminOnly: true },
   { path: '/todolist' },
   { path: '/users', adminOnly: true }
 ]

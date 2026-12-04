@@ -137,7 +137,8 @@ const SectionProducts = () => {
         handleUpdate={handleUpdate}
         handleDelete={handleDelete}
         handleToggleActive={handleToggleActive}
-        canManage={fullAccess}
+        canManage
+        canDelete={fullAccess}
       />
     </Card>
   )

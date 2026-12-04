@@ -13,6 +13,10 @@ vi.mock('@/features/users.features', () => ({
   useIsAdmin: () => false
 }))
 
+vi.mock('./components/TodaySuppliers', () => ({
+  default: () => <><h2>Levantar pedido hoy</h2><h2>Entregan hoy</h2></>
+}))
+
 vi.mock('@/features/tasks.features', () => ({
   useGetPendingTasks: () => pendingTasks
 }))
@@ -32,6 +36,8 @@ describe('Inicio de Staff', () => {
     render(<Home />)
 
     expect(await screen.findByText('Checador')).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Levantar pedido hoy' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Entregan hoy' })).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'Pendientes' })).toBeTruthy()
     expect(screen.getByText('1 por atender')).toBeTruthy()
     expect(

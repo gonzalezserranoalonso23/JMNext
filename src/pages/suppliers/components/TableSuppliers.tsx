@@ -13,7 +13,8 @@ const TableSuppliers = ({
   isFetchingNextPage,
   handleUpdate,
   handleDelete,
-  canManage = true
+  canManage = true,
+  canDelete = true
 }) => (
   <DataList
     rows={suppliers}
@@ -48,11 +49,11 @@ const TableSuppliers = ({
               label="Editar"
               onClick={() => handleUpdate(supplier)}
             />
-            <ActionIconButton
+            {canDelete && <ActionIconButton
               action="delete"
               label="Eliminar"
               onClick={() => handleDelete(supplier?._id)}
-            />
+            />}
           </>
         )}
       </Column>

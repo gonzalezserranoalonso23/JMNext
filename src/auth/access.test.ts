@@ -17,14 +17,16 @@ describe('acceso por rol', () => {
     expect(canVisit(false, '/users')).toBe(false)
   })
 
-  it('staff entra a información, asistencia, productos y proveedores', () => {
+  it('staff solo entra a inicio, pendientes, productos y proveedores', () => {
     expect(canVisit(false, '/products')).toBe(true)
     expect(canVisit(false, '/suppliers')).toBe(true)
-    expect(canVisit(false, '/attendance')).toBe(true)
-    expect(canVisit(false, '/daily-information')).toBe(true)
+    expect(canVisit(false, '/home')).toBe(true)
+    expect(canVisit(false, '/todolist')).toBe(true)
+    expect(canVisit(false, '/attendance')).toBe(false)
+    expect(canVisit(false, '/daily-information')).toBe(false)
     expect(canVisit(false, '/reports')).toBe(false)
     expect(canVisit(false, '/entries')).toBe(false)
-    expect(canVisit(false, '/cash')).toBe(true)
+    expect(canVisit(false, '/cash')).toBe(false)
   })
 
   it('no registra las rutas retiradas de promociones ni órdenes', () => {
@@ -41,7 +43,7 @@ describe('acceso por rol', () => {
   it('los dos tipos de cuenta respetan el acceso', () => {
     expect(canVisit(true, '/reports')).toBe(true)
     expect(canVisit(true, '/daily-information')).toBe(true)
-    expect(canVisit(false, '/attendance')).toBe(true)
+    expect(canVisit(false, '/attendance')).toBe(false)
     expect(canVisit('Legacy', '/ruta-desconocida')).toBe(false)
     expect(canVisit('', '/daily-information')).toBe(false)
     expect(canVisit(false, '/users')).toBe(false)

@@ -9,6 +9,7 @@ import { Button } from '@/components/atoms/button'
 import { Card } from '@/components/atoms/card'
 import Skeleton from '@/components/atoms/skeleton'
 import StockDashboard from './components/StockDashboard'
+import TodaySuppliers from './components/TodaySuppliers'
 
 const StaffClock = lazy(() =>
   import('@/pages/attendance/Attendance').then((module) => ({
@@ -38,6 +39,7 @@ const StaffHome = () => {
   return (
     <PageShell>
       <div className="mx-auto grid w-full max-w-xl gap-4 md:max-w-5xl md:grid-cols-2">
+        <div className="min-w-0 md:col-span-2"><TodaySuppliers /></div>
         <Card as="section" className="gap-4 p-4 sm:p-6">
           <div>
             <h1 className="text-lg font-semibold">Registrar entrada</h1>
