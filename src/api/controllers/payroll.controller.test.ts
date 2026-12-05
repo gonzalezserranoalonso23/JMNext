@@ -49,7 +49,7 @@ describe('payment validation and persistence', () => {
     const create = vi.spyOn(PaymentHistory, 'create').mockResolvedValue({ _id: 'payment' } as any)
     const items = [line, { type_salary_hour: '507f1f77bcf86cd799439013', hours: 2, amount: 200 }]
     await savePayment({ params: {}, body: { ...valid, items, amount: 999 } }, response())
-    expect(create).toHaveBeenCalledWith({ ...valid, items, amount: 325, paidAt: new Date(valid.paidAt) })
+    expect(create).toHaveBeenCalledWith({ ...valid, items, amount: 325, paidAt: new Date(valid.paidAt), status: 'pendiente' })
     expect(TypeSalaryHour.exists).toHaveBeenCalledWith({ _id: items[1].type_salary_hour })
   })
 

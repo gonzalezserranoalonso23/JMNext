@@ -6,11 +6,11 @@ import { dispatchNativeApi } from './native'
 
 vi.mock('./controllers/payroll.controller', () => {
   const handler = (_req, res) => res.status(200).json({ ok: true })
-  return { getHourTypes: handler, saveHourType: handler, getPayments: handler, savePayment: handler }
+  return { getHourTypes: handler, saveHourType: handler, getPayments: handler, savePayment: handler, markPaymentPaid: handler }
 })
 
 const routes = [['GET', 'hour-types'], ...['payment-history'].flatMap((path) => [
-  ['GET', path], ['POST', path], ['PUT', `${path}/507f1f77bcf86cd799439011`]
+  ['GET', path], ['POST', path], ['PATCH', `${path}/507f1f77bcf86cd799439011/paid`], ['PUT', `${path}/507f1f77bcf86cd799439011`]
 ])]
 
 describe('payroll API permissions', () => {

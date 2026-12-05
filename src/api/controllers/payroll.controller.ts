@@ -1,6 +1,7 @@
 import { isValidObjectId } from 'mongoose'
 import TypeSalaryHour from '../models/typeSalaryHour.model'
 import PaymentHistory from '../models/paymentHistory.model'
+import PaymentStatusMigration from '../models/paymentStatusMigration.model'
 import User from '../models/users.model'
 import { createPaginatedResponse, getPagination } from '../utils/pagination'
 import { normalizeError } from '../middleware/handleErrors'
@@ -16,6 +17,29 @@ const failure = (res, error) => {
 const validNumber = (value, positive = false) =>
   typeof value === 'number' && Number.isFinite(value) &&
   (positive ? value > 0 : value >= 0)
+
+let paymentStatusMigrationPromise
+const ensurePaymentsStartPending = async () => {
+  if (!paymentStatusMigrationPromise) {
+    paymentStatusMigrationPromise = (async () => {
+      const key = 'payment-status-pending-v1'
+      const alreadyMigrated = await PaymentStatusMigration.exists({ key })
+      if (alreadyMigrated) return
+
+      await PaymentHistory.updateMany({}, { $set: { status: 'pendiente' } })
+      try {
+        await PaymentStatusMigration.create({ key })
+      } catch (error) {
+        // Another server instance may have completed the same one-time migration.
+        if (error?.code !== 11000) throw error
+      }
+    })().catch((error) => {
+      paymentStatusMigrationPromise = undefined
+      throw error
+    })
+  }
+  await paymentStatusMigrationPromise
+}
 
 export const getHourTypes = async (_req, res) => {
   try {
@@ -48,6 +72,7 @@ export const getPayments = async (req, res) => {
   const pagination = getPagination({ ...req.query, page: req.query?.page ?? 1 })
   if (pagination.error) return res.status(400).json({ message: pagination.error })
   try {
+    await ensurePaymentsStartPending()
     const [payments, total] = await Promise.all([
       PaymentHistory.find().sort({ paidAt: -1, _id: -1 })
         .skip(pagination.skip).limit(pagination.limit)
@@ -103,7 +128,7 @@ export const savePayment = async (req, res) => {
     const body = { user, periodStart, periodEnd, items: normalizedItems, amount: cents / 100, paidAt: new Date(paidAt) }
     const data = id
       ? await PaymentHistory.findByIdAndUpdate(id, { $set: body, $unset: { type_salary_hour: '', hours: '' } }, { returnDocument: 'after', runValidators: true })
-      : await PaymentHistory.create(body)
+      : await PaymentHistory.create({ ...body, status: 'pendiente' })
     if (!data) return res.status(404).json({ message: 'Pago no encontrado' })
     return res.status(id ? 200 : 201).json(data)
   } catch (error) { return failure(res, error) }

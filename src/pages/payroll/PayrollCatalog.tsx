@@ -149,6 +149,7 @@ function CatalogModal({ paymentMode, item, types, users, close }: {
 export default function PayrollCatalog({ paymentMode = false }: { paymentMode?: boolean }) {
   const [page, setPage] = useState(1)
   const [modal, setModal] = useState<{ item: HourType | Payment | null } | null>(null)
+  const queryClient = useQueryClient()
   const typesQuery = useQuery({ queryKey: ['payroll', 'types'], queryFn: getHourTypes })
   const usersQuery = useQuery<PayrollUser[]>({ queryKey: ['payroll', 'users'], queryFn: getAssignableUsers, enabled: paymentMode })
   const paymentsQuery = useQuery({ queryKey: ['payroll', 'payments', page], queryFn: () => getPayments(page), enabled: paymentMode })

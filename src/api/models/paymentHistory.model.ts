@@ -57,6 +57,8 @@ if (cachedModel && (
   !cachedModel.schema.path('periodStart') ||
   !cachedModel.schema.path('periodEnd') ||
   !cachedModel.schema.path('status') ||
+  cachedModel.schema.path('status')?.defaultValue !== 'pendiente' ||
+  !cachedModel.schema.path('status')?.enumValues?.includes('pendiente') ||
   cachedModel.schema.path('type_salary_hour')?.isRequired
 )) {
   mongoose.deleteModel('PaymentHistory')
