@@ -11,7 +11,7 @@ export type Payment = {
   type_salary_hour?: HourType | null
   hours?: number
   amount: number
-  status: 'pagado'
+  status: 'pendiente' | 'pagado'
   paidAt: string
 }
 export type PaymentInput = {
@@ -33,3 +33,6 @@ export const saveHourType = async (body: Omit<HourType, '_id'>, id?: string) =>
 
 export const savePayment = async (body: PaymentInput, id?: string) =>
   (id ? await axios.put(`/api/payment-history/${id}`, body) : await axios.post('/api/payment-history', body)).data
+
+export const markPaymentPaid = async (id: string) =>
+  (await axios.patch(`/api/payment-history/${id}/paid`)).data

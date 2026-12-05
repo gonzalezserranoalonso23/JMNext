@@ -63,7 +63,7 @@ import {
 } from './controllers/users.controller'
 import User from './models/users.model'
 import { getTodaySuppliers } from './controllers/supplierSchedule.controller'
-import { getHourTypes, getPayments, savePayment } from './controllers/payroll.controller'
+import { getHourTypes, getPayments, savePayment, markPaymentPaid } from './controllers/payroll.controller'
 // import { saveHourType } from './controllers/payroll.controller'
 import { RELEASE_VERSION } from './config/release'
 
@@ -111,6 +111,7 @@ const routes: Route[] = [
   // route('PUT', 'hour-types/([^/]+)', saveHourType, { auth: true, admin: true }),
   route('GET', 'payment-history', getPayments, { auth: true, admin: true }),
   route('POST', 'payment-history', savePayment, { auth: true, admin: true }),
+  route('PATCH', 'payment-history/([^/]+)/paid', markPaymentPaid, { auth: true, admin: true }),
   route('PUT', 'payment-history/([^/]+)', savePayment, { auth: true, admin: true }),
   route('POST', 'users/login', loginUser),
   route('POST', 'users/logout', logoutUser, { auth: true }),

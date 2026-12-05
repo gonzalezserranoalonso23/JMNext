@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { savePayment } from './payroll.controller'
+import { markPaymentPaid, savePayment } from './payroll.controller'
 // import { saveHourType } from './payroll.controller'
 import User from '../models/users.model'
 import TypeSalaryHour from '../models/typeSalaryHour.model'
@@ -49,7 +49,7 @@ describe('payment validation and persistence', () => {
     const create = vi.spyOn(PaymentHistory, 'create').mockResolvedValue({ _id: 'payment' } as any)
     const items = [line, { type_salary_hour: '507f1f77bcf86cd799439013', hours: 2, amount: 200 }]
     await savePayment({ params: {}, body: { ...valid, items, amount: 999 } }, response())
-    expect(create).toHaveBeenCalledWith({ ...valid, items, amount: 325, status: 'pagado', paidAt: new Date(valid.paidAt) })
+    expect(create).toHaveBeenCalledWith({ ...valid, items, amount: 325, paidAt: new Date(valid.paidAt) })
     expect(TypeSalaryHour.exists).toHaveBeenCalledWith({ _id: items[1].type_salary_hour })
   })
 
@@ -67,7 +67,15 @@ describe('payment validation and persistence', () => {
     const update = vi.spyOn(PaymentHistory, 'findByIdAndUpdate').mockResolvedValue({} as any)
     const items = [{ ...line, amount: 0.1 }, { ...line, amount: 0.2 }]
     await savePayment({ params: { id: valid.user }, body: { ...valid, items } }, response())
-    expect(update).toHaveBeenCalledWith(valid.user, { $set: { ...valid, items, amount: 0.3, status: 'pagado', paidAt: new Date(valid.paidAt) }, $unset: { type_salary_hour: '', hours: '' } }, expect.anything())
+    expect(update).toHaveBeenCalledWith(valid.user, { $set: { ...valid, items, amount: 0.3, paidAt: new Date(valid.paidAt) }, $unset: { type_salary_hour: '', hours: '' } }, expect.anything())
+  })
+
+  it('marks a payment as paid', async () => {
+    const update = vi.spyOn(PaymentHistory, 'findByIdAndUpdate').mockReturnValue({ lean: vi.fn().mockResolvedValue({ _id: valid.user, status: 'pagado' }) } as any)
+    const res = response()
+    await markPaymentPaid({ params: { id: valid.user } }, res)
+    expect(update).toHaveBeenCalledWith(valid.user, { $set: { status: 'pagado' } }, expect.anything())
+    expect(res.status).toHaveBeenCalledWith(200)
   })
 
   /* Administración de tarifas pausada junto con su controlador.

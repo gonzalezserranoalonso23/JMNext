@@ -56,7 +56,7 @@ export const getPayments = async (req, res) => {
         .populate('items.type_salary_hour', 'type amout').lean(),
       PaymentHistory.countDocuments()
     ])
-    const data = payments.map((payment) => ({ ...payment, status: payment.status || 'pagado' }))
+    const data = payments.map((payment) => ({ ...payment, status: payment.status || 'pendiente' }))
     return res.json(createPaginatedResponse(data, total, pagination))
   } catch (error) { return failure(res, error) }
 }
@@ -100,11 +100,25 @@ export const savePayment = async (req, res) => {
     if (references.some((reference) => !reference)) {
       return res.status(400).json({ message: 'El usuario o tipo de hora ya no existe' })
     }
-    const body = { user, periodStart, periodEnd, items: normalizedItems, amount: cents / 100, status: 'pagado', paidAt: new Date(paidAt) }
+    const body = { user, periodStart, periodEnd, items: normalizedItems, amount: cents / 100, paidAt: new Date(paidAt) }
     const data = id
       ? await PaymentHistory.findByIdAndUpdate(id, { $set: body, $unset: { type_salary_hour: '', hours: '' } }, { returnDocument: 'after', runValidators: true })
       : await PaymentHistory.create(body)
     if (!data) return res.status(404).json({ message: 'Pago no encontrado' })
     return res.status(id ? 200 : 201).json(data)
+  } catch (error) { return failure(res, error) }
+}
+
+export const markPaymentPaid = async (req, res) => {
+  const { id } = req.params
+  if (!isValidObjectId(id)) return res.status(400).json({ message: 'ID inválido' })
+  try {
+    const data = await PaymentHistory.findByIdAndUpdate(
+      id,
+      { $set: { status: 'pagado' } },
+      { returnDocument: 'after', runValidators: true }
+    ).lean()
+    if (!data) return res.status(404).json({ message: 'Pago no encontrado' })
+    return res.status(200).json(data)
   } catch (error) { return failure(res, error) }
 }

@@ -36,8 +36,8 @@ const paymentHistorySchema = createSchema({
   },
   status: {
     type: String,
-    enum: ['pagado'],
-    default: 'pagado',
+    enum: ['pendiente', 'pagado'],
+    default: 'pendiente',
     required: true
   },
   paidAt: {

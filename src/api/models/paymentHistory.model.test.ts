@@ -20,8 +20,7 @@ describe('payment model reload', () => {
         { type_salary_hour: new mongoose.Types.ObjectId(), hours: 8, amount: 400 },
         { type_salary_hour: new mongoose.Types.ObjectId(), hours: 2, amount: 200 }
       ],
-      amount: 600,
-      status: 'pagado'
+      amount: 600
     }
     await expect(new oldModel(body).validate()).rejects.toMatchObject({
       errors: { type_salary_hour: { message: 'El tipo de hora es requerido' } }
@@ -32,7 +31,7 @@ describe('payment model reload', () => {
     await expect(payment.validate()).resolves.toBeUndefined()
     expect(payment.items).toHaveLength(2)
     expect(payment.amount).toBe(600)
-    expect(payment.status).toBe('pagado')
+    expect(payment.status).toBe('pendiente')
     expect(payment.type_salary_hour).toBeUndefined()
     expect(PaymentHistory.collection.name).toBe(oldModel.collection.name)
 
