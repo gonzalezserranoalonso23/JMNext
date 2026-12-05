@@ -8,7 +8,7 @@ import { getAssignableUsers } from '@/services/users.services'
 import { getNavLinks } from '@/components/organisms/navLinks'
 
 vi.mock('@/services/payroll.services', () => ({
-  getHourTypes: vi.fn(), getPayments: vi.fn(), savePayment: vi.fn(), saveHourType: vi.fn()
+  getHourTypes: vi.fn(), getPayments: vi.fn(), savePayment: vi.fn(), saveHourType: vi.fn(), markPaymentPaid: vi.fn()
 }))
 vi.mock('@/services/users.services', () => ({ getAssignableUsers: vi.fn() }))
 

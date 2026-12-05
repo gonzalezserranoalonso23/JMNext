@@ -19,6 +19,7 @@ import { isoDay } from '@/utils/dateDisplay'
 
 const queryKey = ['DailyInformation']
 const PAGE = 20
+const REFRESH_INTERVAL = 30_000
 
 const asPages = (current) =>
   Array.isArray(current?.pages) ? current.pages : null
@@ -89,7 +90,9 @@ export const useGetDailyInformation = (date) =>
   useQuery({
     queryKey: dayKey(date),
     queryFn: ({ signal }) => getDailyInformationByDate(date, signal),
-    enabled: Boolean(date)
+    enabled: Boolean(date),
+    refetchInterval: REFRESH_INTERVAL,
+    refetchIntervalInBackground: false
   })
 
 export const useGetDailyInformationPages = (
@@ -112,6 +115,8 @@ export const useGetDailyInformationPages = (
     placeholderData: keepPreviousData,
     initialPageParam: 1,
     enabled,
+    refetchInterval: REFRESH_INTERVAL,
+    refetchIntervalInBackground: false,
     getNextPageParam: (lastPage) =>
       lastPage.hasNextPage ? lastPage.page + 1 : undefined
   })
@@ -124,13 +129,18 @@ export const useGetDailyInformationChart = (
   useQuery({
     queryKey: [...queryKey, 'chart', from, to],
     queryFn: ({ signal }) => getDailyInformationChart({ from, to, signal }),
-    enabled: Boolean(enabled && from && to)
+    enabled: Boolean(enabled && from && to),
+    refetchInterval: REFRESH_INTERVAL,
+    refetchIntervalInBackground: false
   })
 
 export const useGetAllDailyInformations = () =>
   useQuery({
     queryKey: [...queryKey, 'historical'],
-    queryFn: () => getAllDailyInformations()
+    queryFn: () => getAllDailyInformations(),
+    // Keep the dashboard aligned when a newer daily record is created elsewhere.
+    refetchInterval: REFRESH_INTERVAL,
+    refetchIntervalInBackground: false
   })
 
 export const useCreateDailyInformation = () => {

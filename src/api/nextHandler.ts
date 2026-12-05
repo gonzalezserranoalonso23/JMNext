@@ -1,9 +1,11 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 import connection from './config/connection'
 import { dispatchNativeApi } from './native'
+import { startShiftReminders } from './utils/shiftReminder'
 
 type Runtime = typeof globalThis & {
   jmDatabasePromise?: Promise<void>
+  jmShiftReminderStop?: () => void
 }
 
 const runtime = globalThis as Runtime
@@ -39,6 +41,7 @@ export const nextApiHandler = async (
       throw error
     })
     await runtime.jmDatabasePromise
+    runtime.jmShiftReminderStop ||= startShiftReminders()
     return dispatchNativeApi(req, res)
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)

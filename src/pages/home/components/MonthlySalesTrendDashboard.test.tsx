@@ -11,8 +11,7 @@ const getAllMock = vi.mocked(useGetAllDailyInformations)
 
 describe('monthlySalesTrend', () => {
   it('calcula crecimiento contra el promedio de los dos meses anteriores', () => {
-    expect(
-      monthlySalesTrend([
+    const trend = monthlySalesTrend([
         { date: '2026-10-01', totalSales: 250 },
         { date: '2026-10-02', totalSales: 250 },
         { date: '2026-11-01', totalSales: 500 },
@@ -20,7 +19,7 @@ describe('monthlySalesTrend', () => {
         { date: '2026-12-01', totalSales: 1500 },
         { date: '2026-12-02', totalSales: 500 }
       ])
-    ).toMatchObject({
+    expect(trend).toMatchObject({
       currentMonth: '2026-12',
       priorMonth: '2026-11',
       twoMonthsAgo: '2026-10',
@@ -28,7 +27,7 @@ describe('monthlySalesTrend', () => {
       priorTotal: 1000,
       twoMonthsAgoTotal: 500,
       comparisonTotal: 750,
-      percentage: 166.66666666666666
+      percentage: expect.closeTo(166.66666666666666, 12)
     })
   })
 })

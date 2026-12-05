@@ -37,7 +37,7 @@ const getDailyInformations = async (req, res) => {
     if (query.date) {
       const row = await DailyInformation.findOne({
         date: { $in: dateKeys(query.date) }
-      }).lean()
+      }).sort({ _id: -1 }).lean()
       return res.status(200).json(row)
     }
 
@@ -59,7 +59,8 @@ const getDailyInformations = async (req, res) => {
         ...(to ? { $lte: to } : {})
       }
     }
-    const listed = () => DailyInformation.find(filter).sort({ date: -1 })
+    const listed = () =>
+      DailyInformation.find(filter).sort({ date: -1, _id: -1 })
 
     if (!pagination.requested) {
       // Safety cap for unpaginated listing on a growing collection.

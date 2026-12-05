@@ -1,22 +1,27 @@
 import { useState } from 'react'
+import {
+  useGetAllDailyInformations,
+  useGetDailyInformation
+} from '@/features/dailyInformation.features'
 import { Input } from '@/components/atoms/input'
-import { useGetDailyInformation } from '@/features/dailyInformation.features'
 import { formatMoney } from '@/utils/commonFunctions'
-import { yesterdayMexicoCity } from '@/utils/dateDisplay'
+import { latestSalesDate } from '@/utils/dateDisplay'
 import { SalesCard, SalesFigures } from './SalesCard'
 
-const START_DATE = '2026-10-01'
-
 const DailyInformationDashboard = () => {
-  const yesterday = yesterdayMexicoCity()
-  const [date, setDate] = useState(yesterday)
-  const selected = date > yesterday ? yesterday : date
-  const { data: record, isLoading, isError } = useGetDailyInformation(selected)
+  const [selectedDate, setSelectedDate] = useState('')
+  const { data: records = [], isLoading, isError } = useGetAllDailyInformations()
+  const dailyRecords = Array.isArray(records) ? records : []
+  const selected = selectedDate || latestSalesDate(dailyRecords)
+  const dailyQuery = useGetDailyInformation(selected)
+  const record = dailyQuery.data
+  const recordLoading = isLoading || dailyQuery.isLoading
+  const recordError = isError || dailyQuery.isError
 
   return (
     <SalesCard
       id="daily-summary-title"
-      title="Ventas anteriores"
+      title="Ventas por día"
       headerClassName="w-full flex-row items-center justify-between gap-3"
       aside={
         <div className="w-48 shrink-0">
@@ -26,26 +31,24 @@ const DailyInformationDashboard = () => {
             className="h-7 py-0 text-sm"
             style={{ height: '28px', minHeight: '28px' }}
             type="date"
-            min={START_DATE}
-            max={yesterday}
             value={selected}
-            onChange={(event) => setDate(event.target.value)}
+            onChange={(event) => setSelectedDate(event.target.value)}
           />
         </div>
       }
     >
-      {isError && (
+      {recordError && (
         <p className="mb-4 text-sm text-destructive">
           No se pudieron cargar las ventas anteriores.
         </p>
       )}
-      {!isLoading && !isError && !record && (
+      {!recordLoading && !recordError && !record && (
         <p className="mb-4 text-sm text-muted-foreground">
           No hay ventas anteriores para esta fecha.
         </p>
       )}
       <SalesFigures
-        loading={isLoading}
+        loading={recordLoading}
         items={[
           {
             label: 'Ventas totales',

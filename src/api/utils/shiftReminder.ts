@@ -1,6 +1,6 @@
 /**
- * Notify 10 minutes before a scheduled shift. Mexico City time.
- * One notice per person per day, only if push was accepted and they are not checked in.
+ * Notify 5 minutes before scheduled check-in and check-out. Mexico City time.
+ * Only users with an enabled schedule and an active push subscription are notified.
  */
 import Attendance from '../models/attendance.model'
 import ShiftReminder from '../models/shiftReminder.model'
@@ -13,7 +13,8 @@ import {
   mexicoCityWeekday
 } from '../services/attendance.service'
 
-const LEAD_MINUTES = 10
+const LEAD_MINUTES = 5
+const LATE_AFTER_MINUTES = 15
 const MINUTE = 60 * 1000
 const CLOCK = /^([01]\d|2[0-3]):([0-5]\d)$/
 
@@ -38,6 +39,20 @@ export const isShiftReminderDue = (
   return nowMinutes >= reminderAt && nowMinutes < startMinutes
 }
 
+export const isLateReminderDue = (
+  nowMinutes,
+  startMinutes,
+  delay = LATE_AFTER_MINUTES
+) => {
+  if (!Number.isInteger(nowMinutes) || !Number.isInteger(startMinutes)) {
+    return false
+  }
+  if (startMinutes < 0 || startMinutes >= 24 * 60) return false
+  if (nowMinutes < 0 || nowMinutes >= 24 * 60) return false
+  const reminderAt = startMinutes + delay
+  return nowMinutes >= reminderAt && nowMinutes < reminderAt + 1
+}
+
 const mexicoCityMinutes = (instant) => {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: 'America/Mexico_City',
@@ -53,10 +68,22 @@ const mexicoCityMinutes = (instant) => {
   return hour * 60 + minute
 }
 
-const reminderBody = (remaining) => {
+const reminderBody = (remaining, type) => {
   const minutes = remaining === 1 ? '1 minuto' : `${remaining} minutos`
-  return `En ${minutes} empieza tu turno. Registra tu entrada.`
+  return type === 'checkOut'
+    ? `En ${minutes} termina tu turno. Registra tu salida.`
+    : `En ${minutes} empieza tu turno. Registra tu entrada.`
 }
+
+const reserveReminder = async (userId, date, field) =>
+  ShiftReminder.findOneAndUpdate(
+    { user: userId, date, [field]: { $ne: true } },
+    { $set: { [field]: true }, $setOnInsert: { user: userId, date } },
+    { upsert: true, returnDocument: 'after' }
+  )
+
+const releaseReminder = (userId, date, field) =>
+  ShiftReminder.updateOne({ user: userId, date }, { $set: { [field]: false } })
 
 export const remindDueShifts = async (instant = new Date()) => {
   const nowMinutes = mexicoCityMinutes(instant)
@@ -71,37 +98,82 @@ export const remindDueShifts = async (instant = new Date()) => {
     const shift = user.schedule?.[weekday]
     if (!shift?.enabled) continue
     const startMinutes = minutesFromClock(shift.start)
-    if (!isShiftReminderDue(nowMinutes, startMinutes)) continue
-    const remaining = startMinutes - nowMinutes
-    if (remaining <= 0) continue
-
-    const already = await Attendance.exists({
-      user: user._id,
-      $or: [{ date }, { checkOutAt: null, closedAt: null }]
-    })
-    if (already) continue
+    const endMinutes = minutesFromClock(shift.end)
+    const entryDue = isShiftReminderDue(nowMinutes, startMinutes)
+    const exitDue = isShiftReminderDue(nowMinutes, endMinutes)
+    const lateDue = isLateReminderDue(nowMinutes, startMinutes)
+    if (!entryDue && !exitDue && !lateDue) continue
 
     const subscribed = await PushSubscription.exists({ user: user._id })
     if (!subscribed) continue
 
-    try {
-      await ShiftReminder.create({ user: user._id, date })
-    } catch (error) {
-      if (error?.code === 11000) continue
-      console.error(`No se pudo reservar el aviso de entrada: ${error.message}`)
-      continue
+    if (entryDue) {
+      const hasAttendanceToday = await Attendance.exists({
+        user: user._id,
+        $or: [{ date }, { checkOutAt: null, closedAt: null }]
+      })
+      if (hasAttendanceToday) continue
+      const remaining = startMinutes - nowMinutes
+      try {
+        const reserved = await reserveReminder(user._id, date, 'checkInSent')
+        if (!reserved) continue
+        await sendPushToUser(String(user._id), {
+          title: 'Tu entrada',
+          body: reminderBody(remaining, 'checkIn'),
+          url: '/home',
+          tag: `shift-check-in-${date}`
+        })
+      } catch (error) {
+        await releaseReminder(user._id, date, 'checkInSent')
+        console.error(`No se pudo avisar la entrada: ${error.message}`)
+      }
     }
 
-    try {
-      await sendPushToUser(String(user._id), {
-        title: 'Tu entrada',
-        body: reminderBody(remaining),
-        url: '/home',
-        tag: `shift-reminder-${date}`
+    if (lateDue) {
+      const hasAttendanceToday = await Attendance.exists({
+        user: user._id,
+        $or: [{ date }, { checkOutAt: null, closedAt: null }]
       })
-    } catch (error) {
-      await ShiftReminder.deleteOne({ user: user._id, date })
-      console.error(`No se pudo avisar la entrada: ${error.message}`)
+      if (!hasAttendanceToday) {
+        try {
+          const reserved = await reserveReminder(user._id, date, 'lateSent')
+          if (reserved) {
+            await sendPushToUser(String(user._id), {
+              title: 'Tardanza pendiente',
+              body: 'No has registrado tu entrada. Comunícate con Miguel Herrera para desbloquear la tardanza.',
+              url: '/home',
+              tag: `shift-late-${date}`
+            })
+          }
+        } catch (error) {
+          await releaseReminder(user._id, date, 'lateSent')
+          console.error(`No se pudo avisar la tardanza: ${error.message}`)
+        }
+      }
+    }
+
+    if (exitDue) {
+      const openAttendance = await Attendance.exists({
+        user: user._id,
+        date,
+        checkOutAt: null,
+        closedAt: null
+      })
+      if (!openAttendance) continue
+      const checkoutRemaining = endMinutes - nowMinutes
+      try {
+        const reserved = await reserveReminder(user._id, date, 'checkOutSent')
+        if (!reserved) continue
+        await sendPushToUser(String(user._id), {
+          title: 'Tu salida',
+          body: reminderBody(checkoutRemaining, 'checkOut'),
+          url: '/home',
+          tag: `shift-check-out-${date}`
+        })
+      } catch (error) {
+        await releaseReminder(user._id, date, 'checkOutSent')
+        console.error(`No se pudo avisar la salida: ${error.message}`)
+      }
     }
   }
 }

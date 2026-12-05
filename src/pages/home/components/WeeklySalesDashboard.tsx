@@ -16,7 +16,7 @@ export const weeklySalesReducer = (totals, record) => {
     cardSales: totals.cardSales + numberOf(record.cardSales),
     totalTransactions:
       totals.totalTransactions + numberOf(record.totalTransactions),
-    registeredDays: totals.registeredDays + 1
+    registeredDays: (Number(totals.registeredDays) || 0) + 1
   }
 }
 

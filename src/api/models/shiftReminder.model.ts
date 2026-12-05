@@ -1,7 +1,7 @@
 import mongoose from 'mongoose'
 import { createSchema } from '../config/createSchema'
 
-// One notice per person per day.
+// One entry/exit reminder record per person per day.
 const shiftReminderSchema = createSchema({
   user: {
     type: mongoose.Schema.Types.ObjectId,
@@ -11,6 +11,18 @@ const shiftReminderSchema = createSchema({
   date: {
     type: String,
     required: true
+  },
+  checkInSent: {
+    type: Boolean,
+    default: false
+  },
+  checkOutSent: {
+    type: Boolean,
+    default: false
+  },
+  lateSent: {
+    type: Boolean,
+    default: false
   }
 })
 

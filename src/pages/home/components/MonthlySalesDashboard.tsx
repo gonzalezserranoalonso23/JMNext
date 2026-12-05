@@ -6,8 +6,7 @@ import {
 import {
   addCalendarDays,
   formatDate,
-  isoDay,
-  todayMexicoCity
+  latestSalesDate
 } from '@/utils/dateDisplay'
 import { formatMoney } from '@/utils/commonFunctions'
 import { Alert } from '@/components/atoms/alert'
@@ -40,12 +39,7 @@ const MonthlySalesDashboard = () => {
   const latestQuery = useGetDailyInformationPages('', true, '', '')
   const latestRecords =
     latestQuery.data?.pages?.flatMap((page) => page.data || []) || []
-  const latestRecordDate = latestRecords
-    .map((record) => isoDay(record.date))
-    .filter(Boolean)
-    .sort()
-    .at(-1)
-  const to = latestRecordDate || (latestQuery.data ? todayMexicoCity() : '')
+  const to = latestSalesDate(latestRecords)
   const [days, setDays] = useState(7)
   const from = to ? addCalendarDays(to, -(days - 1)) : ''
   const {

@@ -105,6 +105,17 @@ export const addCalendarDays = (isoDay, offsetDays) => {
 
 export const yesterdayMexicoCity = () => addCalendarDays(todayMexicoCity(), -1)
 
+export const latestSalesDate = (records = []) => {
+  const dates = records
+    .map((record) => isoDay(record?.date))
+    .filter(Boolean)
+  const today = todayMexicoCity()
+  const yesterday = yesterdayMexicoCity()
+  if (dates.includes(today)) return today
+  if (dates.includes(yesterday)) return yesterday
+  return dates.sort().at(-1) || ''
+}
+
 export const mondayMexicoCity = () => {
   const today = todayMexicoCity()
   const [year, month, day] = today.split('-').map(Number)

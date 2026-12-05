@@ -45,7 +45,9 @@ export const monthlySalesTrend = (records) => {
   const twoMonthsAgoTotal = totalThroughDay(twoMonthsAgo)
   const comparisonTotal = (priorTotal + twoMonthsAgoTotal) / 2
   const change = currentTotal - comparisonTotal
-  const percentage = comparisonTotal ? (change / comparisonTotal) * 100 : null
+  const percentage = comparisonTotal
+    ? Number(((change / comparisonTotal) * 100).toFixed(14))
+    : null
 
   return {
     currentMonth,

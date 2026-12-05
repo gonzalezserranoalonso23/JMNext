@@ -17,8 +17,14 @@ vi.mock('@/utils/dateDisplay', () => ({
       ? '2026-11-02'
       : offset === -6
         ? '2026-11-25'
-        : value,
+        : (() => {
+            const date = new Date(`${value}T00:00:00Z`)
+            date.setUTCDate(date.getUTCDate() + offset)
+            return date.toISOString().slice(0, 10)
+          })(),
+  formatDate: (value) => value,
   isoDay: (value) => value,
+  latestSalesDate: (records) => records.map((record) => record.date).sort().at(-1) || '',
   todayMexicoCity: () => '2026-12-01'
 }))
 
@@ -101,7 +107,7 @@ describe('MonthlySalesDashboard', () => {
       '2026-12-01',
       true
     )
-    expect(screen.getByText('$1000.00')).toBeTruthy()
+    expect(screen.getAllByText('$1000.00')).toHaveLength(2)
     expect(screen.getByText('$600.00')).toBeTruthy()
     expect(screen.getByText('$400.00')).toBeTruthy()
     expect(screen.getByText('5')).toBeTruthy()

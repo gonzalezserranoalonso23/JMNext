@@ -65,7 +65,7 @@ describe('WeeklySalesDashboard', () => {
     ).toBeTruthy()
     expect(screen.getByText('Promedios')).toBeTruthy()
     expect(screen.getByText('$1000.00')).toBeTruthy()
-    expect(screen.getByText('$500.00')).toBeTruthy()
+    expect(screen.getAllByText('$500.00')).toHaveLength(2)
     expect(screen.getByText('$250.00')).toBeTruthy()
     expect(screen.getByText('5')).toBeTruthy()
     expect(screen.getByText('2.50')).toBeTruthy()

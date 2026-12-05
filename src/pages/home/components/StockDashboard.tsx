@@ -20,8 +20,8 @@ const StockDashboard = () => {
         </header>
 
         <div className="mb-6 flex flex-col gap-4">
-          <TodaySuppliers />
           <DailyInformationDashboard />
+          <TodaySuppliers />
           <MonthlySalesDashboard />
           <MonthlySalesTrendDashboard />
           <WeekdaySalesAveragesDashboard />
