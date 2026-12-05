@@ -34,6 +34,12 @@ const paymentHistorySchema = createSchema({
     required: [true, 'El monto pagado es requerido'],
     min: [0, 'El monto pagado no puede ser negativo']
   },
+  status: {
+    type: String,
+    enum: ['pagado'],
+    default: 'pagado',
+    required: true
+  },
   paidAt: {
     type: Date,
     default: Date.now,
@@ -50,6 +56,7 @@ if (cachedModel && (
   !cachedModel.schema.path('items') ||
   !cachedModel.schema.path('periodStart') ||
   !cachedModel.schema.path('periodEnd') ||
+  !cachedModel.schema.path('status') ||
   cachedModel.schema.path('type_salary_hour')?.isRequired
 )) {
   mongoose.deleteModel('PaymentHistory')

@@ -187,6 +187,7 @@ export default function PayrollCatalog({ paymentMode = false }: { paymentMode?: 
               </ul>
               <dl className="mt-4 space-y-3 border-t pt-3">
                 <div className="flex flex-wrap items-baseline justify-between gap-2"><dt className="text-sm font-medium">Total pagado</dt><dd className="break-all text-xl font-semibold tabular-nums">{money(entry.amount)}</dd></div>
+                <div className="flex flex-wrap items-baseline justify-between gap-2"><dt className="text-sm text-muted-foreground">Estado</dt><dd className="text-sm font-medium capitalize">{entry.status}</dd></div>
                 <div><dt className="text-sm text-muted-foreground">Fecha de pago</dt><dd className="mt-1 text-sm">{new Date(entry.paidAt).toLocaleString('es-MX')}</dd></div>
               </dl>
               <Button className="mt-4 min-h-11 w-full" variant="outline" disabled={!ready} onClick={() => setModal({ item: entry })}>Editar pago</Button>
@@ -196,16 +197,16 @@ export default function PayrollCatalog({ paymentMode = false }: { paymentMode?: 
           <div className={`${paymentMode ? 'hidden md:block ' : ''}overflow-x-auto rounded-lg border`}>
             <table className="w-full text-left text-sm">
               <caption className="sr-only">{title}</caption>
-              <thead className="bg-muted"><tr>{(paymentMode ? ['Usuario', 'Período', 'Desglose de horas', 'Total pagado', 'Fecha de pago', 'Acciones'] : ['Tipo de hora', 'Tarifa por hora', 'Acciones']).map((label) => <th scope="col" key={label} className="whitespace-nowrap p-3">{label}</th>)}</tr></thead>
+              <thead className="bg-muted"><tr>{(paymentMode ? ['Usuario', 'Período', 'Desglose de horas', 'Total pagado', 'Estado', 'Fecha de pago', 'Acciones'] : ['Tipo de hora', 'Tarifa por hora', 'Acciones']).map((label) => <th scope="col" key={label} className="whitespace-nowrap p-3">{label}</th>)}</tr></thead>
               <tbody>
                 {paymentMode ? paymentsQuery.data?.data.map((entry) => <tr key={entry._id} className="border-t">
                   <td className="p-3">{entry.user?.fullName || entry.user?.username || 'Usuario eliminado'}</td>
                   <td className="whitespace-nowrap p-3">{entry.periodStart && entry.periodEnd ? `${displayDay(entry.periodStart)} – ${displayDay(entry.periodEnd)}` : 'Sin período registrado'}</td>
                   <td className="p-3"><ul className="space-y-1">{paymentItems(entry).map((line, index) => <li key={index}>{line.type_salary_hour?.type || 'Tipo eliminado'}: {line.hours} h · {money(line.amount)}</li>)}</ul></td><td className="whitespace-nowrap p-3">{money(entry.amount)}</td>
-                  <td className="whitespace-nowrap p-3">{new Date(entry.paidAt).toLocaleString('es-MX')}</td>
+                  <td className="whitespace-nowrap p-3 capitalize">{entry.status}</td><td className="whitespace-nowrap p-3">{new Date(entry.paidAt).toLocaleString('es-MX')}</td>
                   <td className="p-3"><Button variant="outline" disabled={!ready} onClick={() => setModal({ item: entry })}>Editar</Button></td>
                 </tr>) : types.map((entry) => <tr key={entry._id} className="border-t"><td className="p-3">{entry.type}</td><td className="p-3">{money(entry.amout)}</td><td className="p-3"><Button variant="outline" onClick={() => setModal({ item: entry })}>Editar</Button></td></tr>)}
-                {(paymentMode ? !paymentsQuery.data?.data.length : !types.length) && <tr><td colSpan={paymentMode ? 6 : 3} className="p-6 text-center text-muted-foreground">{paymentMode ? 'No hay pagos registrados.' : 'No hay tipos de hora registrados.'}</td></tr>}
+                {(paymentMode ? !paymentsQuery.data?.data.length : !types.length) && <tr><td colSpan={paymentMode ? 7 : 3} className="p-6 text-center text-muted-foreground">{paymentMode ? 'No hay pagos registrados.' : 'No hay tipos de hora registrados.'}</td></tr>}
               </tbody>
             </table>
           </div>

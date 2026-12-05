@@ -11,6 +11,7 @@ export type Payment = {
   type_salary_hour?: HourType | null
   hours?: number
   amount: number
+  status: 'pagado'
   paidAt: string
 }
 export type PaymentInput = {

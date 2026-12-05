@@ -48,7 +48,7 @@ export const getPayments = async (req, res) => {
   const pagination = getPagination({ ...req.query, page: req.query?.page ?? 1 })
   if (pagination.error) return res.status(400).json({ message: pagination.error })
   try {
-    const [data, total] = await Promise.all([
+    const [payments, total] = await Promise.all([
       PaymentHistory.find().sort({ paidAt: -1, _id: -1 })
         .skip(pagination.skip).limit(pagination.limit)
         .populate('user', 'username fullName')
@@ -56,6 +56,7 @@ export const getPayments = async (req, res) => {
         .populate('items.type_salary_hour', 'type amout').lean(),
       PaymentHistory.countDocuments()
     ])
+    const data = payments.map((payment) => ({ ...payment, status: payment.status || 'pagado' }))
     return res.json(createPaginatedResponse(data, total, pagination))
   } catch (error) { return failure(res, error) }
 }
@@ -99,7 +100,7 @@ export const savePayment = async (req, res) => {
     if (references.some((reference) => !reference)) {
       return res.status(400).json({ message: 'El usuario o tipo de hora ya no existe' })
     }
-    const body = { user, periodStart, periodEnd, items: normalizedItems, amount: cents / 100, paidAt: new Date(paidAt) }
+    const body = { user, periodStart, periodEnd, items: normalizedItems, amount: cents / 100, status: 'pagado', paidAt: new Date(paidAt) }
     const data = id
       ? await PaymentHistory.findByIdAndUpdate(id, { $set: body, $unset: { type_salary_hour: '', hours: '' } }, { returnDocument: 'after', runValidators: true })
       : await PaymentHistory.create(body)

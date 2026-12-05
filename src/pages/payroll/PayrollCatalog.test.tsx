@@ -66,7 +66,7 @@ describe('payroll catalogs', () => {
   })
 
   it('preserves an existing paid amount when editing and keeps the modal open after an error', async () => {
-    vi.mocked(getPayments).mockResolvedValue({ data: [{ _id: 'payment1', user: { _id: 'user1', username: 'ana' }, type_salary_hour: { _id: 'type1', type: 'Hora normal', amout: 50 }, hours: 2, amount: 80, paidAt: '2026-12-03T12:00:00.000Z' }], total: 1, hasNextPage: false })
+    vi.mocked(getPayments).mockResolvedValue({ data: [{ _id: 'payment1', user: { _id: 'user1', username: 'ana' }, type_salary_hour: { _id: 'type1', type: 'Hora normal', amout: 50 }, hours: 2, amount: 80, status: 'pagado', paidAt: '2026-12-03T12:00:00.000Z' }], total: 1, hasNextPage: false })
     vi.mocked(savePayment).mockRejectedValue({ response: { data: { message: 'No se pudo guardar el pago' } } })
     const user = userEvent.setup()
     renderCatalog()
