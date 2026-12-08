@@ -1,3 +1,9 @@
+import { useEffect, useMemo, useState } from 'react'
+import { defineChart, barY } from '@tanstack/charts'
+import { Chart } from '@tanstack/charts/react'
+import { scaleBand } from '@tanstack/charts/scales/band'
+import { scaleLinear } from '@tanstack/charts/scales/linear'
+import { tooltip } from '@tanstack/charts/tooltip'
 import { formatMoney } from '@/utils/commonFunctions'
 import { isoDay } from '@/utils/dateDisplay'
 
@@ -19,7 +25,9 @@ const weekdayOf = (value) => {
 }
 
 export const averageByWeekday = (records, field) => {
-  const totals = new Map(WEEKDAYS.map(({ index }) => [index, { total: 0, count: 0 }]))
+  const totals = new Map(
+    WEEKDAYS.map(({ index }) => [index, { total: 0, count: 0 }])
+  )
 
   records.forEach((record) => {
     const weekday = weekdayOf(record.date)
@@ -43,95 +51,69 @@ export const averageSalesByWeekday = (records) =>
   averageByWeekday(records, 'totalSales')
 
 const WeekdaySalesAverageChart = ({ records, loading, metric = 'sales' }) => {
-  if (loading) {
-    return <div className="h-64 w-full animate-pulse rounded-md bg-muted" />
-  }
-
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
   const isTransactions = metric === 'transactions'
-  const days = averageByWeekday(
-    records,
-    isTransactions ? 'totalTransactions' : 'totalSales'
-  )
-  const width = 720
-  const height = 260
-  const padding = { top: 16, right: 16, bottom: 34, left: 64 }
-  const chartWidth = width - padding.left - padding.right
-  const chartHeight = height - padding.top - padding.bottom
-  const maxValue = Math.max(...days.map((day) => day.average), 1)
-  const barWidth = chartWidth / days.length
-  const formatAverage = (value) =>
-    isTransactions
-      ? value.toLocaleString('es-MX', {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2
+  const definition = useMemo(() => {
+    const days = averageByWeekday(
+      records,
+      isTransactions ? 'totalTransactions' : 'totalSales'
+    )
+    const formatAverage = (value: number) =>
+      isTransactions
+        ? value.toLocaleString('es-MX', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          })
+        : formatMoney(value)
+    return defineChart({
+      marks: [
+        barY(days, {
+          x: 'short',
+          y: 'average',
+          fill: (day) => (day.count ? 'var(--primary)' : 'var(--muted)'),
+          radius: 2
         })
-      : formatMoney(value)
+      ],
+      scales: {
+        x: { scale: () => scaleBand<string>().padding(0.28) },
+        y: {
+          scale: scaleLinear().domain([
+            Math.min(0, ...days.map((day) => day.average)),
+            Math.max(1, ...days.map((day) => day.average))
+          ]),
+          nice: true,
+          grid: true,
+          axis: { ticks: { count: 3, format: formatAverage } }
+        }
+      },
+      theme: {
+        foreground: 'var(--muted-foreground)',
+        grid: 'var(--border)',
+        background: 'var(--background)'
+      },
+      tooltip: {
+        use: tooltip,
+        format: (point) =>
+          `${point.datum.label}: ${formatAverage(point.datum.average)} ${isTransactions ? 'transacciones promedio' : 'promedio'}`
+      }
+    })
+  }, [records, isTransactions])
+
+  if (loading || !mounted)
+    return <div className="h-64 w-full animate-pulse rounded-md bg-muted" />
 
   return (
     <figure
       aria-label={`Promedio de ${isTransactions ? 'transacciones' : 'ventas'} por día de la semana`}
     >
-      <svg
-        className="h-64 w-full overflow-visible text-muted-foreground"
-        viewBox={`0 0 ${width} ${height}`}
-        role="img"
-        aria-label={`Gráfica del promedio de ${isTransactions ? 'transacciones' : 'ventas'} por día de la semana`}
-      >
-        {[0, 0.5, 1].map((tick) => {
-          const y = padding.top + chartHeight * (1 - tick)
-          return (
-            <g key={tick}>
-              <line
-                x1={padding.left}
-                x2={width - padding.right}
-                y1={y}
-                y2={y}
-                className="stroke-border"
-              />
-              <text
-                x={padding.left - 8}
-                y={y + 4}
-                textAnchor="end"
-                className="fill-muted-foreground text-[11px]"
-              >
-                {formatAverage(maxValue * tick)}
-              </text>
-            </g>
-          )
-        })}
-        {days.map((day, index) => {
-          const barHeight = (day.average / maxValue) * chartHeight
-          const visibleBarHeight = day.average ? Math.max(2, barHeight) : 2
-          const x = padding.left + index * barWidth + barWidth * 0.14
-          const y = padding.top + chartHeight - visibleBarHeight
-
-          return (
-            <g key={day.index}>
-              <title>
-                {day.label}: {isTransactions
-                  ? `${formatAverage(day.average)} transacciones promedio`
-                  : `${formatAverage(day.average)} promedio`}
-              </title>
-              <rect
-                x={x}
-                y={y}
-                width={barWidth * 0.72}
-                height={visibleBarHeight}
-                rx="2"
-                className={day.count ? 'fill-primary' : 'fill-muted'}
-              />
-              <text
-                x={x + barWidth * 0.36}
-                y={height - 4}
-                textAnchor="middle"
-                className="fill-muted-foreground text-[11px]"
-              >
-                {day.short}
-              </text>
-            </g>
-          )
-        })}
-      </svg>
+      <Chart
+        definition={definition}
+        height={256}
+        initialWidth={720}
+        className="w-full text-muted-foreground"
+        ariaLabel={`Gráfica del promedio de ${isTransactions ? 'transacciones' : 'ventas'} por día de la semana`}
+      />
     </figure>
   )
 }

@@ -1,4 +1,10 @@
-import { addCalendarDays, formatDate, isoDay } from '@/utils/dateDisplay'
+import { useEffect, useMemo, useState } from 'react'
+import { defineChart, barY } from '@tanstack/charts'
+import { Chart } from '@tanstack/charts/react'
+import { scaleBand } from '@tanstack/charts/scales/band'
+import { scaleLinear } from '@tanstack/charts/scales/linear'
+import { tooltip } from '@tanstack/charts/tooltip'
+import { addCalendarDays, isoDay } from '@/utils/dateDisplay'
 import { formatMoney } from '@/utils/commonFunctions'
 import Skeleton from '@/components/atoms/skeleton'
 
@@ -7,12 +13,36 @@ const numberOf = (value) => {
   return Number.isFinite(number) ? number : 0
 }
 
+const MONTH_NAMES = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'septiembre',
+  'octubre',
+  'noviembre',
+  'diciembre'
+]
+
+const formatChartDate = (value) => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ''))
+  if (!match) return ''
+  return `${Number(match[3])} de ${MONTH_NAMES[Number(match[2]) - 1]} de ${match[1]}`
+}
+
 export const dailySalesFromRecords = (records, from, to) => {
   const totalsByDay = new Map()
   records.forEach((record) => {
     const date = isoDay(record.date)
     if (!date) return
-    totalsByDay.set(date, (totalsByDay.get(date) || 0) + numberOf(record.totalSales))
+    totalsByDay.set(
+      date,
+      (totalsByDay.get(date) || 0) + numberOf(record.totalSales)
+    )
   })
   const days = []
 
@@ -25,90 +55,64 @@ export const dailySalesFromRecords = (records, from, to) => {
 }
 
 const SalesByDayChart = ({ records, from, to, loading }) => {
-  if (loading) return <Skeleton className="h-64 w-full" />
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+  const days = useMemo(
+    () => dailySalesFromRecords(records, from, to),
+    [records, from, to]
+  )
+  const definition = useMemo(
+    () =>
+      defineChart({
+        marks: [
+          barY(days, {
+            x: 'date',
+            y: 'totalSales',
+            fill: 'var(--primary)',
+            radius: 2
+          })
+        ],
+        scales: {
+          x: {
+            scale: () => scaleBand<string>().padding(0.28),
+            axis: { ticks: { count: 7, format: (value) => value.slice(8, 10) } }
+          },
+          y: {
+            scale: scaleLinear().domain([
+              Math.min(0, ...days.map((day) => day.totalSales)),
+              Math.max(1, ...days.map((day) => day.totalSales))
+            ]),
+            nice: true,
+            grid: true,
+            axis: { ticks: { count: 3, format: formatMoney } }
+          }
+        },
+        theme: {
+          foreground: 'var(--muted-foreground)',
+          grid: 'var(--border)',
+          background: 'var(--background)'
+        },
+        tooltip: {
+          use: tooltip,
+          format: (point) =>
+            `${formatChartDate(point.datum.date)} — ${formatMoney(point.datum.totalSales)}`
+        }
+      }),
+    [days]
+  )
 
-  const days = dailySalesFromRecords(records, from, to)
+  if (loading || !mounted) return <Skeleton className="h-64 w-full" />
   if (!days.length) return null
-
-  const width = 720
-  const height = 260
-  const padding = { top: 16, right: 16, bottom: 16, left: 64 }
-  const chartWidth = width - padding.left - padding.right
-  const chartHeight = height - padding.top - padding.bottom
-  const maxValue = Math.max(...days.map((day) => day.totalSales), 1)
-  const barWidth = chartWidth / days.length
-  const labelStep = Math.max(1, Math.ceil(days.length / 7))
-  const yTicks = [0, 0.5, 1]
 
   return (
     <figure aria-label="Ventas totales por día">
-      <svg
-        className="h-64 w-full overflow-visible text-muted-foreground"
-        viewBox={`0 0 ${width} ${height}`}
-        role="img"
-        aria-label="Gráfica de ventas totales por día"
-      >
-        {yTicks.map((tick) => {
-          const y = padding.top + chartHeight * (1 - tick)
-          return (
-            <g key={tick}>
-              <line
-                x1={padding.left}
-                x2={width - padding.right}
-                y1={y}
-                y2={y}
-                className="stroke-border"
-              />
-              <text
-                x={padding.left - 8}
-                y={y + 4}
-                textAnchor="end"
-                className="fill-muted-foreground text-[11px]"
-              >
-                {formatMoney(maxValue * tick)}
-              </text>
-            </g>
-          )
-        })}
-        {days.map((day, index) => {
-          const barHeight = (day.totalSales / maxValue) * chartHeight
-          const visibleBarHeight = day.totalSales ? Math.max(2, barHeight) : 2
-          const x = padding.left + index * barWidth + barWidth * 0.14
-          const y = padding.top + chartHeight - visibleBarHeight
-          const showLabel = index % labelStep === 0 || index === days.length - 1
-
-          return (
-            <g key={day.date}>
-              <title>
-                {formatDate(day.date, 'es-MX', {
-                  day: 'numeric',
-                  month: 'long',
-                  year: 'numeric'
-                })}{' '}
-                — {formatMoney(day.totalSales)}
-              </title>
-              <rect
-                x={x}
-                y={y}
-                width={Math.max(2, barWidth * 0.72)}
-                height={visibleBarHeight}
-                rx="2"
-                className={day.totalSales ? 'fill-primary' : 'fill-muted'}
-              />
-              {showLabel && (
-                <text
-                  x={x + barWidth * 0.36}
-                  y={height - 2}
-                  textAnchor="middle"
-                  className="fill-muted-foreground text-[11px]"
-                >
-                  {day.date.slice(8, 10)}
-                </text>
-              )}
-            </g>
-          )
-        })}
-      </svg>
+      <Chart
+        definition={definition}
+        height={256}
+        initialWidth={720}
+        className="w-full text-muted-foreground"
+        ariaLabel="Gráfica de ventas totales por día"
+      />
     </figure>
   )
 }

@@ -23,7 +23,7 @@ vi.mock('@/features/suppliers.features', () => ({
 const action = () => ({ mutate: vi.fn(), isPending: false })
 
 describe('modales de captura', () => {
-  it('daily information transforma los importes y envía el registro', () => {
+  it('daily information envía los importes para que el controlador calcule el total', () => {
     const api = action()
     render(
       <ModalDailyInformation
@@ -49,7 +49,6 @@ describe('modales de captura', () => {
       expect.objectContaining({
         cashSales: 100,
         cardSales: 50,
-        totalSales: 150,
         totalTransactions: 3
       }),
       expect.any(Object)

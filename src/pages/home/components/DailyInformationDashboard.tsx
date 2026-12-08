@@ -13,10 +13,12 @@ const DailyInformationDashboard = () => {
   const { data: records = [], isLoading, isError } = useGetAllDailyInformations()
   const dailyRecords = Array.isArray(records) ? records : []
   const selected = selectedDate || latestSalesDate(dailyRecords)
-  const dailyQuery = useGetDailyInformation(selected)
-  const record = dailyQuery.data
-  const recordLoading = isLoading || dailyQuery.isLoading
-  const recordError = isError || dailyQuery.isError
+  const dailyQuery = useGetDailyInformation(selectedDate)
+  const record = selectedDate
+    ? dailyQuery.data
+    : dailyRecords.find((item) => item.date === selected)
+  const recordLoading = isLoading || Boolean(selectedDate && dailyQuery.isLoading)
+  const recordError = isError || Boolean(selectedDate && dailyQuery.isError)
 
   return (
     <SalesCard

@@ -9,7 +9,7 @@ const FormFilter = ({
   placeholder = 'Buscar...',
   value = '',
   onChange,
-  delay = 250,
+  delay = 150,
   children
 }: PropsWithChildren<{
   id?: string

@@ -39,7 +39,8 @@ describe('WeekdaySalesAveragesDashboard', () => {
     expect(select.className).toContain('w-full')
     expect(select.className).toContain('min-w-0')
     expect(select).toHaveStyle({ height: '28px', minHeight: '28px' })
-    expect(chart).toHaveAttribute('class', expect.stringContaining('w-full'))
+    expect(chart.closest('.w-full')).not.toBeNull()
+    expect(chart).toHaveClass('ts-chart')
 
     fireEvent.change(select, { target: { value: 'transactions' } })
 

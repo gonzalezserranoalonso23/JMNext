@@ -106,3 +106,34 @@ export const exportDailyInformationToExcel = async (
     fileName
   )
 }
+
+const toCashRegisterRow = (record) => {
+  const totals = (record?.movements || []).reduce(
+    (result, movement) => {
+      result[movement?.type === 'in' ? 'cashIn' : 'cashOut'] += Number(movement?.amount || 0)
+      return result
+    },
+    { cashIn: 0, cashOut: 0 }
+  )
+  return [
+    textCell(isoDay(record?.date)),
+    textCell(record?.openedBy?.fullName || record?.openedBy?.username),
+    textCell(record?.closedBy?.fullName || record?.closedBy?.username),
+    moneyCell(record?.openingTotal),
+    moneyCell(record?.cashSales),
+    moneyCell(totals.cashIn || record?.cashIn),
+    moneyCell(totals.cashOut || record?.cashOut),
+    moneyCell(record?.closingTotal),
+    moneyCell(record?.difference)
+  ]
+}
+
+export const exportCashRegistersToExcel = async (records, fileName) => {
+  const rows = await mapInChunks(records, toCashRegisterRow)
+  await writeSheet(
+    ['Fecha', 'Abrió', 'Cerró', 'Fondo inicial', 'Ventas efectivo', 'Entradas', 'Salidas', 'Contado final', 'Diferencia'],
+    rows,
+    [{ width: 12 }, { width: 22 }, { width: 22 }, { width: 16 }, { width: 18 }, { width: 14 }, { width: 14 }, { width: 16 }, { width: 14 }],
+    fileName
+  )
+}

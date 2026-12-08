@@ -55,9 +55,10 @@ export const useGetCurrentUser = (enabled = true) => {
     queryKey: ['users', 'me'],
     queryFn: getCurrentUser,
     enabled,
-    refetchOnMount: 'always',
+    refetchOnMount: false,
     refetchInterval: enabled ? 60_000 : false,
-    staleTime: 30 * 1000
+    refetchIntervalInBackground: false,
+    staleTime: 60 * 1000
   })
   const isAdmin = query.data?.isAdmin
 
@@ -82,6 +83,7 @@ export const useGetUserPages = (search = '') =>
       getUsersPage({ page: pageParam, limit: 20, search, signal }),
     placeholderData: keepPreviousData,
     staleTime: 30 * 1000,
+    refetchOnWindowFocus: false,
     initialPageParam: 1,
     getNextPageParam: (lastPage) =>
       lastPage.hasNextPage ? lastPage.page + 1 : undefined

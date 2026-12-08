@@ -1,5 +1,5 @@
 import { Navigate, useLocation } from '@/lib/router'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { PropsWithChildren } from 'react'
 import { canVisit, sessionRole } from '@/auth/access'
 import { useGetCurrentUser } from '@/features/users.features'
@@ -14,6 +14,11 @@ const Protected = ({
   const setAuth = useAuthStore((state) => state.setAuth)
   const isAdmin = useAuthStore((state) => state.isAdmin)
   const { pathname } = useLocation()
+  const [authHydrated, setAuthHydrated] = useState(() =>
+    typeof window === 'undefined' ||
+    typeof useAuthStore.persist?.hasHydrated !== 'function' ||
+    useAuthStore.persist.hasHydrated()
+  )
   const initialTokenPending = useRef(Boolean(initialToken))
   const effectiveAuth = auth || (initialTokenPending.current ? initialToken : '')
   const { data: me, isLoading } = useGetCurrentUser(
@@ -23,10 +28,19 @@ const Protected = ({
   const admin = sessionRole(effectiveIsAdmin, me)
 
   useEffect(() => {
+    const persist = useAuthStore.persist
+    if (!persist) return undefined
+    setAuthHydrated(persist.hasHydrated())
+    return persist.onFinishHydration(() => setAuthHydrated(true))
+  }, [])
+
+  useEffect(() => {
     if (!initialTokenPending.current) return
     initialTokenPending.current = false
     if (!auth && initialToken) setAuth(initialToken)
   }, [auth, initialToken, setAuth])
+
+  if (typeof window !== 'undefined' && !authHydrated) return null
 
   if (!effectiveAuth) {
     return <Navigate to="/" replace />

@@ -24,6 +24,7 @@ export const NAV_ICONS = {
   '/low-stock': PackageSearch,
   '/catalogs': Tags,
   '/cash': Banknote,
+  '/cash-history': Banknote,
   '/todolist': ListTodo,
   '/users': UsersRound
 }
@@ -32,7 +33,8 @@ const STAFF_LINKS = [
   { to: '/home', label: 'Inicio', end: true },
   { to: '/todolist', label: 'Pendientes', badge: true },
   { to: '/products', label: 'Productos' },
-  { to: '/suppliers', label: 'Proveedores' }
+  { to: '/suppliers', label: 'Proveedores' },
+  { to: '/cash', label: 'Caja' }
 ]
 
 const LIMITED_LINKS = STAFF_LINKS
@@ -57,6 +59,7 @@ const ADMIN_LINKS = [
     children: [
       { to: '/users', label: 'Usuarios' },
       { to: '/reports', label: 'Ventas' },
+      { to: '/cash-history', label: 'Historial de caja' },
       { to: '/attendance', label: 'Asistencias' },
       { to: '/payment-history', label: 'Historial de pagos' }
     ]

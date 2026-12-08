@@ -17,7 +17,7 @@ describe('acceso por rol', () => {
     expect(canVisit(false, '/users')).toBe(false)
   })
 
-  it('staff solo entra a inicio, pendientes, productos y proveedores', () => {
+  it('staff también puede operar la caja, pero no ver su historial', () => {
     expect(canVisit(false, '/products')).toBe(true)
     expect(canVisit(false, '/suppliers')).toBe(true)
     expect(canVisit(false, '/home')).toBe(true)
@@ -26,7 +26,8 @@ describe('acceso por rol', () => {
     expect(canVisit(false, '/daily-information')).toBe(false)
     expect(canVisit(false, '/reports')).toBe(false)
     expect(canVisit(false, '/entries')).toBe(false)
-    expect(canVisit(false, '/cash')).toBe(false)
+    expect(canVisit(false, '/cash')).toBe(true)
+    expect(canVisit(false, '/cash-history')).toBe(false)
   })
 
   it('no registra las rutas retiradas de promociones ni órdenes', () => {
@@ -38,6 +39,7 @@ describe('acceso por rol', () => {
     expect(canVisit(true, '/reports')).toBe(true)
     expect(canVisit(true, '/attendance')).toBe(true)
     expect(canVisit(true, '/daily-information')).toBe(true)
+    expect(canVisit(true, '/cash-history')).toBe(true)
   })
 
   it('los dos tipos de cuenta respetan el acceso', () => {

@@ -3,6 +3,32 @@ import { createSchema } from '../config/createSchema'
 import './users.model'
 import './typeSalaryHour.model'
 
+type PaymentStatus = 'pendiente' | 'pagado'
+
+interface PaymentHistoryItem {
+  type_salary_hour: mongoose.Types.ObjectId
+  hours: number
+  amount: number
+}
+
+interface PaymentHistoryDocument extends mongoose.Document {
+  user: mongoose.Types.ObjectId
+  periodStart: string
+  periodEnd: string
+  items: PaymentHistoryItem[]
+  type_salary_hour?: mongoose.Types.ObjectId
+  hours?: number
+  amount: number
+  status: PaymentStatus
+  paidAt: Date
+}
+
+interface CachedSchemaPath {
+  defaultValue?: unknown
+  enumValues?: unknown[]
+  isRequired?: boolean
+}
+
 const paymentHistorySchema = createSchema({
   user: {
     type: mongoose.Schema.Types.ObjectId,
@@ -52,17 +78,24 @@ paymentHistorySchema.index({ user: 1, paidAt: -1 })
 // Next.js can reload this module without clearing Mongoose's model registry.
 // Replace only the obsolete single-hour schema, not the collection or its data.
 const cachedModel = mongoose.models.PaymentHistory
+const cachedStatusPath = cachedModel?.schema.path('status') as
+  | CachedSchemaPath
+  | undefined
+const cachedLegacyTypePath = cachedModel?.schema.path('type_salary_hour') as
+  | CachedSchemaPath
+  | undefined
+
 if (cachedModel && (
   !cachedModel.schema.path('items') ||
   !cachedModel.schema.path('periodStart') ||
   !cachedModel.schema.path('periodEnd') ||
-  !cachedModel.schema.path('status') ||
-  cachedModel.schema.path('status')?.defaultValue !== 'pendiente' ||
-  !cachedModel.schema.path('status')?.enumValues?.includes('pendiente') ||
-  cachedModel.schema.path('type_salary_hour')?.isRequired
+  !cachedStatusPath ||
+  cachedStatusPath.defaultValue !== 'pendiente' ||
+  !cachedStatusPath.enumValues?.includes('pendiente') ||
+  cachedLegacyTypePath?.isRequired
 )) {
   mongoose.deleteModel('PaymentHistory')
 }
 
 export default (mongoose.models.PaymentHistory ||
-  mongoose.model('PaymentHistory', paymentHistorySchema)) as mongoose.Model<any>
+  mongoose.model<PaymentHistoryDocument>('PaymentHistory', paymentHistorySchema)) as mongoose.Model<PaymentHistoryDocument>

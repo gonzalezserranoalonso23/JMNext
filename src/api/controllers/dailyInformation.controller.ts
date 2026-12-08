@@ -18,6 +18,33 @@ import {
 
 const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})$/
 
+interface DailyInformationInput {
+  date?: unknown
+  cashSales?: unknown
+  cardSales?: unknown
+  totalTransactions?: unknown
+}
+
+const normalizeDailyPayload = (body: DailyInformationInput = {}) => {
+  const cashSales = Number(body.cashSales)
+  const cardSales = Number(body.cardSales)
+  const totalTransactions = Number(body.totalTransactions)
+  if (![cashSales, cardSales, totalTransactions].every(Number.isFinite) ||
+    cashSales < 0 || cardSales < 0 || totalTransactions < 0 ||
+    !Number.isInteger(totalTransactions)) {
+    const error = new Error('Las ventas y transacciones deben ser valores válidos no negativos')
+    error.status = 400
+    throw error
+  }
+  return {
+    date: body.date,
+    cashSales,
+    cardSales,
+    totalSales: Math.round((cashSales + cardSales) * 100) / 100,
+    totalTransactions
+  }
+}
+
 const dateKeys = (value) => {
   const iso = String(value || '').trim()
   const match = ISO_DAY.exec(iso)
@@ -104,57 +131,36 @@ const getDailyInformation = (req, res) => {
     })
 }
 
-const createDailyInformation = (req, res) => {
-  const { date, cashSales, cardSales, totalSales, totalTransactions } = req.body
-
-  const newDailyInformation = new DailyInformation({
-    date,
-    cashSales,
-    cardSales,
-    totalSales,
-    totalTransactions
-  })
-  newDailyInformation
-    .save()
-    .then((data) => res.status(201).json(data))
-    .catch((error) => {
-      console.error(error)
-      res.status(500).json({
-        message: 'Ha ocurrido un error al crear la información diaria '
-      })
+const createDailyInformation = async (req, res) => {
+  try {
+    const data = await DailyInformation.create(normalizeDailyPayload(req.body))
+    return res.status(201).json(data)
+  } catch (error) {
+    console.error(error)
+    return res.status(error.status || 500).json({
+      message: error.status ? error.message : 'Ha ocurrido un error al crear la información diaria '
     })
+  }
 }
 
-const updateDailyInformation = (req, res) => {
+const updateDailyInformation = async (req, res) => {
   const { id } = req.params
-  const { date, cashSales, cardSales, totalSales, totalTransactions } = req.body
   if (!isValidObjectId(id))
     return res.status(400).json({ message: 'ID inválido' })
-  DailyInformation.findOneAndUpdate(
-    { _id: id },
-    {
-      date,
-      cashSales,
-      cardSales,
-      totalSales,
-      totalTransactions
-    },
-    { returnDocument: 'after', runValidators: true }
-  )
-    .lean()
-    .then((data) => {
-      if (!data)
-        return res
-          .status(404)
-          .json({ message: 'Información diaria no encontrada' })
-      res.status(200).json(data)
+  try {
+    const data = await DailyInformation.findOneAndUpdate(
+      { _id: id },
+      normalizeDailyPayload(req.body),
+      { returnDocument: 'after', runValidators: true }
+    ).lean()
+    if (!data) return res.status(404).json({ message: 'Información diaria no encontrada' })
+    return res.status(200).json(data)
+  } catch (error) {
+    console.error(error)
+    return res.status(error.status || 500).json({
+      message: error.status ? error.message : 'Ha ocurrido un error al actualizar la información diaria'
     })
-    .catch((error) => {
-      console.error(error)
-      res.status(500).json({
-        message: 'Ha ocurrido un error al actualizar la información diaria'
-      })
-    })
+  }
 }
 
 const deleteDailyInformation = (req, res) => {

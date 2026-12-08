@@ -62,8 +62,13 @@ export const getProtectedServerSideProps = async (
       }
     }
   }
-  const dehydratedState = await getDehydratedRouteState(context, serverToken)
+  const serverIsAdmin = getServerAdmin(serverToken)
+  const dehydratedState = await getDehydratedRouteState(
+    context,
+    serverToken,
+    serverIsAdmin
+  )
   return {
-    props: { serverToken, serverIsAdmin: getServerAdmin(serverToken), dehydratedState }
+    props: { serverToken, serverIsAdmin, dehydratedState }
   }
 }

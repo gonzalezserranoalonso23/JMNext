@@ -1,0 +1,67 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { toast } from 'react-hot-toast'
+import { notifyError } from '@/libs/handleErrors'
+import {
+  closeCashRegister,
+  addCashMovement,
+  getCashHistory,
+  getCurrentCashRegister,
+  openCashRegister
+} from '@/services/cash.services'
+
+const queryKey = ['CashRegister', 'current']
+
+export const useCurrentCashRegister = () =>
+  useQuery({
+    queryKey,
+    queryFn: getCurrentCashRegister,
+    staleTime: 30_000,
+    refetchInterval: 30_000,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: false
+  })
+
+export const useCashHistory = ({ from = '', to = '' } = {}) =>
+  useQuery({
+    queryKey: ['CashRegister', 'history', from, to],
+    queryFn: () => getCashHistory({ from, to }),
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false
+  })
+
+export const useOpenCashRegister = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: openCashRegister,
+    onSuccess: (data) => {
+      toast.success('Caja abierta')
+      queryClient.setQueryData(queryKey, { register: data })
+    },
+    onError: (error) => notifyError(error, 'No se pudo abrir la caja')
+  })
+}
+
+export const useCloseCashRegister = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: closeCashRegister,
+    onSuccess: (data) => {
+      toast.success('Caja cerrada')
+      queryClient.setQueryData(queryKey, { register: null, lastClosed: data })
+    },
+    onError: (error) => notifyError(error, 'No se pudo cerrar la caja')
+  })
+}
+
+export const useAddCashMovement = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: addCashMovement,
+    onSuccess: (data) => {
+      toast.success('Movimiento registrado')
+      queryClient.setQueryData(queryKey, { register: data })
+      queryClient.invalidateQueries({ queryKey: ['CashRegister', 'history'] })
+    },
+    onError: (error) => notifyError(error, 'No se pudo registrar el movimiento')
+  })
+}

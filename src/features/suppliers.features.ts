@@ -39,6 +39,8 @@ export const useGetSupplierPages = (search = '') =>
       getSuppliersPage({ page: pageParam, limit: 20, search, signal }),
     initialPageParam: 1,
     placeholderData: keepPreviousData,
+    staleTime: 30 * 1000,
+    refetchOnWindowFocus: false,
     getNextPageParam: (lastPage) =>
       lastPage.hasNextPage ? lastPage.page + 1 : undefined
   })

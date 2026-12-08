@@ -1,8 +1,8 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import Head from 'next/head'
-import { QueryClientProvider } from '@tanstack/react-query'
+import { HydrationBoundary, QueryClientProvider } from '@tanstack/react-query'
 import { Toaster } from 'react-hot-toast'
-import { queryClient } from '@/lib/queryClient'
+import { createQueryClient, queryClient } from '@/lib/queryClient'
 import { TooltipProvider } from '@/components/atoms/tooltip'
 import { applyTheme, getTheme } from '@/ui/theme'
 import ClientViewport from '@/components/ClientViewport'
@@ -10,6 +10,10 @@ import useNetworkToasts from '@/hooks/useNetworkToasts'
 import '../src/index.css'
 
 export default function App({ Component, pageProps }) {
+  // SSR requests must never share cached query data.
+  const [appQueryClient] = useState(() =>
+    typeof window === 'undefined' ? createQueryClient() : queryClient
+  )
   useNetworkToasts()
 
   useEffect(() => {
@@ -24,7 +28,7 @@ export default function App({ Component, pageProps }) {
           content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content"
         />
       </Head>
-      <QueryClientProvider client={queryClient}>
+      <QueryClientProvider client={appQueryClient}>
         <TooltipProvider delayDuration={400} skipDelayDuration={0}>
           <ClientViewport />
           <Toaster
@@ -36,7 +40,9 @@ export default function App({ Component, pageProps }) {
               top: 'calc(var(--app-nav-height) + 0.5rem)'
             }}
           />
-          <Component {...pageProps} />
+          <HydrationBoundary state={pageProps.dehydratedState}>
+            <Component {...pageProps} />
+          </HydrationBoundary>
         </TooltipProvider>
       </QueryClientProvider>
     </>

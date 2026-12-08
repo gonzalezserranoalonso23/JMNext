@@ -26,24 +26,27 @@ const reportQueryError = (error, query) => {
   })
 }
 
-export const queryClient = new QueryClient({
-  queryCache: new QueryCache({ onError: reportQueryError }),
-  mutationCache: new MutationCache({
-    onError: (error, _variables, _context, mutation) => {
-      if (mutation.options.onError) return
-      notifyError(error, 'No se pudo completar la operación')
+export const createQueryClient = () =>
+  new QueryClient({
+    queryCache: new QueryCache({ onError: reportQueryError }),
+    mutationCache: new MutationCache({
+      onError: (error, _variables, _context, mutation) => {
+        if (mutation.options.onError) return
+        notifyError(error, 'No se pudo completar la operación')
+      }
+    }),
+    defaultOptions: {
+      queries: {
+        staleTime: 60 * 1000,
+        gcTime: 10 * 60 * 1000,
+        retry: shouldRetryQuery,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: true
+      }
     }
-  }),
-  defaultOptions: {
-    queries: {
-      staleTime: 60 * 1000,
-      gcTime: 10 * 60 * 1000,
-      retry: shouldRetryQuery,
-      refetchOnWindowFocus: false,
-      refetchOnReconnect: true
-    }
-  }
-})
+  })
+
+export const queryClient = createQueryClient()
 
 export const clearQueryCache = () => {
   queryClient.clear()

@@ -17,7 +17,7 @@ export const SalesCard = ({
 }) => (
   <Card
     as="section"
-    className={cn('gap-4 p-4 sm:p-6', className)}
+    className={cn('min-w-0 gap-4 p-4 sm:p-6', className)}
     aria-labelledby={id}
   >
     <CardHeader
@@ -46,7 +46,7 @@ export const SalesFigures = ({ items, loading }) => (
         <dt className="text-sm font-medium text-muted-foreground">
           {figureLabel(item.label)}
         </dt>
-        <dd className="mt-1 text-lg font-bold text-foreground tabular-nums xl:text-2xl">
+        <dd className="mt-1 break-words text-lg font-bold text-foreground tabular-nums xl:text-2xl">
           {loading ? (
             <Skeleton className="h-7 w-24 xl:h-8 xl:w-28" />
           ) : (

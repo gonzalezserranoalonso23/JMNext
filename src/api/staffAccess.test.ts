@@ -33,9 +33,9 @@ it.each([
   expect(res.status).toHaveBeenCalledWith(status)
 })
 
-it('shows precisely four staff links and nests Users under admin Reports', () => {
+it('shows operational staff links and nests Users under admin Reports', () => {
   const links = getNavLinks(false, true)
-  expect(links.map((link) => link.to)).toEqual(['/home', '/todolist', '/products', '/suppliers'])
+  expect(links.map((link) => link.to)).toEqual(['/home', '/todolist', '/products', '/suppliers', '/cash'])
   expect(splitMobileTabs(links, false).primary).toHaveLength(4)
   const admin = getNavLinks(true)
   expect(admin.some((link) => link.to === '/users')).toBe(false)

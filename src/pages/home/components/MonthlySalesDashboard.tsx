@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import {
   useGetDailyInformationChart,
-  useGetDailyInformationPages
+  useGetAllDailyInformations
 } from '@/features/dailyInformation.features'
 import {
   addCalendarDays,
@@ -36,9 +36,8 @@ const EMPTY_TOTALS = {
 }
 
 const MonthlySalesDashboard = () => {
-  const latestQuery = useGetDailyInformationPages('', true, '', '')
-  const latestRecords =
-    latestQuery.data?.pages?.flatMap((page) => page.data || []) || []
+  const latestQuery = useGetAllDailyInformations()
+  const latestRecords = latestQuery.data || []
   const to = latestSalesDate(latestRecords)
   const [days, setDays] = useState(7)
   const from = to ? addCalendarDays(to, -(days - 1)) : ''
@@ -56,15 +55,15 @@ const MonthlySalesDashboard = () => {
     <SalesCard
       id="monthly-sales-title"
       title={`Ventas de los últimos ${days} días`}
-      headerClassName="w-full flex-row items-center justify-between gap-3"
+      headerClassName="w-full sm:flex-row sm:items-center sm:justify-between gap-3"
       aside={
-        <div className="flex items-center gap-3">
+        <div className="flex w-full min-w-0 items-center gap-3 sm:w-auto">
           <p className="hidden text-sm text-muted-foreground sm:block">
             {from && to
               ? `${formatDate(from)} – ${formatDate(to)}`
               : 'Cargando rango…'}
           </p>
-          <div className="w-48 shrink-0">
+          <div className="w-full min-w-0 sm:w-48 sm:shrink-0">
             <select
               id="sales-by-day-range"
               aria-label="Rango de ventas"
@@ -73,7 +72,7 @@ const MonthlySalesDashboard = () => {
               value={days}
               onChange={(event) => setDays(Number(event.target.value))}
             >
-            {[7, 15, 30, 60].map((option) => (
+              {[7, 15, 30, 60].map((option) => (
                 <option key={option} value={option}>
                   Últimos {option} días
                 </option>

@@ -5,7 +5,11 @@ import WeekdaySalesAverageChart from './WeekdaySalesAverageChart'
 
 const WeekdaySalesAveragesDashboard = () => {
   const [metric, setMetric] = useState('sales')
-  const { data: records = [], isLoading, isError } = useGetAllDailyInformations()
+  const {
+    data: records = [],
+    isLoading,
+    isError
+  } = useGetAllDailyInformations()
   const isTransactions = metric === 'transactions'
 
   return (
@@ -14,7 +18,7 @@ const WeekdaySalesAveragesDashboard = () => {
       className="min-w-0"
       title={`Promedio de ${isTransactions ? 'transacciones' : 'ventas'} por día de la semana`}
       aside={
-        <label className="flex w-48 flex-col gap-1 text-sm text-muted-foreground">
+        <label className="flex w-full min-w-0 flex-col gap-1 text-sm text-muted-foreground sm:w-48">
           <span className="sr-only">Tipo de promedio</span>
           <select
             aria-label="Tipo de promedio"

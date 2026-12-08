@@ -8,8 +8,9 @@ export default function TodaySuppliers() {
   const { data, isPending, isError, refetch } = useQuery({
     queryKey: ['Suppliers', 'today'],
     queryFn: getTodaySuppliers,
-    staleTime: 0,
-    refetchInterval: 60_000
+    staleTime: 60_000,
+    refetchInterval: 60_000,
+    refetchIntervalInBackground: false
   })
   return (
     <div className="grid w-full min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">

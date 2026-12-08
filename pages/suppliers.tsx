@@ -1,6 +1,9 @@
 import Suppliers from '@/pages/suppliers/Suppliers'
 import ProtectedPage from '@/components/templates/ProtectedPage'
+import { getProtectedServerSideProps } from '@/auth/serverAuth'
 
-export default function SuppliersPage() {
-  return <ProtectedPage><Suppliers /></ProtectedPage>
+export const getServerSideProps = getProtectedServerSideProps
+
+export default function SuppliersPage(pageProps) {
+  return <ProtectedPage {...pageProps}><Suppliers /></ProtectedPage>
 }

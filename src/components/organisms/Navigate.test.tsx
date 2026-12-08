@@ -166,7 +166,7 @@ describe('Navigate de administrador', () => {
     expect(trigger).toHaveFocus()
   })
 
-  it('staff ve sus opciones permitidas sin entradas ni salidas', () => {
+  it('staff ve sus opciones operativas sin reportes administrativos', () => {
     auth.isAdmin = false
     renderNav()
 
@@ -186,7 +186,10 @@ describe('Navigate de administrador', () => {
     ).toHaveAttribute('href', '/suppliers')
     expect(screen.queryByRole('link', { name: 'Asistencias' })).toBeNull()
     expect(screen.queryByRole('link', { name: 'Información' })).toBeNull()
-    expect(screen.queryByRole('link', { name: 'Caja' })).toBeNull()
+    expect(screen.getByRole('link', { name: 'Caja' })).toHaveAttribute(
+      'href',
+      '/cash'
+    )
   })
 
   it('oculta Asistencias a Staff sin horario', () => {

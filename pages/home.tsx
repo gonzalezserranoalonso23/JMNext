@@ -1,9 +1,12 @@
 import Home from '@/pages/home/Home'
 import ProtectedPage from '@/components/templates/ProtectedPage'
+import { getProtectedServerSideProps } from '@/auth/serverAuth'
 
-export default function HomePage() {
+export const getServerSideProps = getProtectedServerSideProps
+
+export default function HomePage(pageProps) {
   return (
-    <ProtectedPage>
+    <ProtectedPage {...pageProps}>
       <Home />
     </ProtectedPage>
   )

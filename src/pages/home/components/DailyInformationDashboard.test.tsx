@@ -49,21 +49,11 @@ describe('DailyInformationDashboard', () => {
       isLoading: false,
       isError: false
     } as any)
-    getDailyInformationMock.mockReturnValue({
-      data: {
-        date: '2026-12-04',
-        cashSales: 900,
-        cardSales: 0,
-        totalSales: 900,
-        totalTransactions: 1
-      },
-      isLoading: false,
-      isError: false
-    } as any)
+    getDailyInformationMock.mockReturnValue(undefined as any)
 
     render(<DailyInformationDashboard />)
 
-    expect(getDailyInformationMock).toHaveBeenCalledWith('2026-12-04')
+    expect(getDailyInformationMock).toHaveBeenCalledWith('')
     expect(screen.getByLabelText('Fecha')).toHaveValue('2026-12-04')
     expect(screen.getByLabelText('Fecha')).not.toHaveAttribute('min')
     expect(screen.getByLabelText('Fecha')).not.toHaveAttribute('max')
@@ -80,11 +70,7 @@ describe('DailyInformationDashboard', () => {
       isLoading: false,
       isError: false
     } as any)
-    getDailyInformationMock.mockReturnValue({
-      data: null,
-      isLoading: false,
-      isError: false
-    } as any)
+    getDailyInformationMock.mockReturnValue(undefined as any)
 
     render(<DailyInformationDashboard />)
 
@@ -116,17 +102,7 @@ describe('DailyInformationDashboard', () => {
       isLoading: false,
       isError: false
     } as any)
-    getDailyInformationMock.mockReturnValue({
-      data: {
-        date: '2026-12-04',
-        cashSales: 300,
-        cardSales: 0,
-        totalSales: 300,
-        totalTransactions: 1
-      },
-      isLoading: false,
-      isError: false
-    } as any)
+    getDailyInformationMock.mockReturnValue(undefined as any)
 
     render(<DailyInformationDashboard />)
 

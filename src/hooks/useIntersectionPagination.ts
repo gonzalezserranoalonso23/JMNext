@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 const useIntersectionPagination = (
   loadMore,
@@ -9,7 +9,12 @@ const useIntersectionPagination = (
   const loadMoreRef = useRef(loadMore)
   const requestInFlight = useRef(false)
   const ObserverConstructor = globalThis.IntersectionObserver
-  const supportsIntersectionObserver = Boolean(ObserverConstructor)
+  const [supportsIntersectionObserver, setSupportsIntersectionObserver] =
+    useState(false)
+
+  useEffect(() => {
+    setSupportsIntersectionObserver(Boolean(globalThis.IntersectionObserver))
+  }, [])
 
   useEffect(() => {
     loadMoreRef.current = loadMore

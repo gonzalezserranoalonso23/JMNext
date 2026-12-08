@@ -39,7 +39,6 @@ const ModalDailyInformation = ({ record, modalShow, handleClose, action }) => {
       date: formData.date,
       cashSales,
       cardSales,
-      totalSales: cashSales + cardSales,
       totalTransactions: Number(formData.totalTransactions)
     }
 

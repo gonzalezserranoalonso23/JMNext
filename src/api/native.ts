@@ -66,6 +66,13 @@ import { getTodaySuppliers } from './controllers/supplierSchedule.controller'
 import { getHourTypes, getPayments, savePayment, markPaymentPaid } from './controllers/payroll.controller'
 // import { saveHourType } from './controllers/payroll.controller'
 import { RELEASE_VERSION } from './config/release'
+import {
+  addCashMovement,
+  getCashHistory,
+  getCurrentCashRegister,
+  openCashRegister,
+  closeCashRegister
+} from './controllers/cash.controller'
 
 type NativeRequest = NextApiRequest & {
   params: Record<string, string>
@@ -105,6 +112,11 @@ const route = (
 
 // Static paths are deliberately registered before :id paths.
 const routes: Route[] = [
+  route('GET', 'cash/current', getCurrentCashRegister, { auth: true }),
+  route('GET', 'cash/history', getCashHistory, { auth: true, admin: true }),
+  route('POST', 'cash/movements', addCashMovement, { auth: true }),
+  route('POST', 'cash/open', openCashRegister, { auth: true }),
+  route('POST', 'cash/close/([^/]+)', closeCashRegister, { auth: true }),
   route('GET', 'hour-types', getHourTypes, { auth: true, admin: true }),
   // Administración de tarifas pausada temporalmente.
   // route('POST', 'hour-types', saveHourType, { auth: true, admin: true }),

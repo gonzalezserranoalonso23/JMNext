@@ -1,9 +1,12 @@
 import Products from '@/pages/products/Products'
 import ProtectedPage from '@/components/templates/ProtectedPage'
+import { getProtectedServerSideProps } from '@/auth/serverAuth'
 
-export default function ProductsPage() {
+export const getServerSideProps = getProtectedServerSideProps
+
+export default function ProductsPage(pageProps) {
   return (
-    <ProtectedPage>
+    <ProtectedPage {...pageProps}>
       <Products />
     </ProtectedPage>
   )

@@ -3,12 +3,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import MonthlySalesDashboard, { monthlySalesReducer } from './MonthlySalesDashboard'
 import {
   useGetDailyInformationChart,
-  useGetDailyInformationPages
+  useGetAllDailyInformations
 } from '@/features/dailyInformation.features'
 
 vi.mock('@/features/dailyInformation.features', () => ({
   useGetDailyInformationChart: vi.fn(),
-  useGetDailyInformationPages: vi.fn()
+  useGetAllDailyInformations: vi.fn()
 }))
 
 vi.mock('@/utils/dateDisplay', () => ({
@@ -28,7 +28,7 @@ vi.mock('@/utils/dateDisplay', () => ({
   todayMexicoCity: () => '2026-12-01'
 }))
 
-const getMonthlyMock = vi.mocked(useGetDailyInformationPages)
+const getMonthlyMock = vi.mocked(useGetAllDailyInformations)
 const getChartMock = vi.mocked(useGetDailyInformationChart)
 
 describe('MonthlySalesDashboard', () => {
@@ -65,21 +65,13 @@ describe('MonthlySalesDashboard', () => {
 
   it('consulta los últimos 7 días por defecto', () => {
     getMonthlyMock.mockReturnValue({
-      data: {
-        pages: [
-          {
-            data: [
-              {
-                date: '2026-12-01',
-                totalSales: 1000,
-                cashSales: 600,
-                cardSales: 400,
-                totalTransactions: 5
-              }
-            ]
-          }
-        ]
-      },
+      data: [{
+        date: '2026-12-01',
+        totalSales: 1000,
+        cashSales: 600,
+        cardSales: 400,
+        totalTransactions: 5
+      }],
       isLoading: false,
       isError: false
     } as any)

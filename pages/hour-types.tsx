@@ -1,6 +1,9 @@
 import PayrollCatalog from '@/pages/payroll/PayrollCatalog'
 import ProtectedPage from '@/components/templates/ProtectedPage'
+import { getProtectedServerSideProps } from '@/auth/serverAuth'
 
-export default function HourTypesPage() {
-  return <ProtectedPage><PayrollCatalog /></ProtectedPage>
+export const getServerSideProps = getProtectedServerSideProps
+
+export default function HourTypesPage(pageProps) {
+  return <ProtectedPage {...pageProps}><PayrollCatalog /></ProtectedPage>
 }

@@ -27,6 +27,7 @@ export const useGetProductPages = (search = '') =>
       getProductsPage({ page: pageParam, limit: 20, search, signal }),
     placeholderData: keepPreviousData,
     staleTime: 60 * 1000,
+    refetchOnWindowFocus: false,
     initialPageParam: 1,
     getNextPageParam: (lastPage) =>
       lastPage.hasNextPage ? lastPage.page + 1 : undefined
