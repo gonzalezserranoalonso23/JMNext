@@ -20,6 +20,23 @@ export default function App({ Component, pageProps }) {
     applyTheme(getTheme())
   }, [])
 
+  useEffect(() => {
+    const splash = document.getElementById('startup-splash')
+    if (!splash) return undefined
+
+    // Keep the splash visible for the first painted frame, then let the
+    // hydrated app take over without leaving a blank screen in between.
+    const frame = window.requestAnimationFrame(() => {
+      splash.classList.add('startup-splash--hidden')
+    })
+    const cleanup = window.setTimeout(() => splash.remove(), 450)
+
+    return () => {
+      window.cancelAnimationFrame(frame)
+      window.clearTimeout(cleanup)
+    }
+  }, [])
+
   return (
     <>
       <Head>

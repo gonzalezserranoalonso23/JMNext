@@ -20,7 +20,13 @@ export const getMongoUri = () => {
 }
 
 const connection = async () => {
-  await mongoose.connect(getMongoUri(), { serverSelectionTimeoutMS: 15000 })
+  if (mongoose.connection.readyState === 1) return
+
+  await mongoose.connect(getMongoUri(), {
+    serverSelectionTimeoutMS: 8000,
+    connectTimeoutMS: 8000,
+    maxPoolSize: 10
+  })
 
   // These are maintenance tasks, not prerequisites for serving an API request.
   // Running them in the request path made every serverless cold start wait for
