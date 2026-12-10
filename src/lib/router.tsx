@@ -1,6 +1,7 @@
 import NextLink from 'next/link'
 import { useRouter } from 'next/router'
 import { useCallback, useEffect, useMemo } from 'react'
+import type { MouseEvent } from 'react'
 
 const fallbackRouter = () => ({
   pathname: typeof window === 'undefined' ? '/' : window.location.pathname,
@@ -33,9 +34,63 @@ const useSafeRouter = () => {
 const pathMatches = (pathname, target, end = false) =>
   end ? pathname === target : pathname === target || pathname.startsWith(`${target}/`)
 
-export const Link = ({ to, href, ...props }: { to?: string; href?: string; [key: string]: any }) => (
-  <NextLink href={href || to} {...props} />
-)
+const isPwaMode = () =>
+  typeof window !== 'undefined' &&
+  (window.matchMedia?.(
+    '(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)'
+  ).matches ||
+    // iOS Safari exposes the standalone state outside matchMedia.
+    (window.navigator as any).standalone === true)
+
+const pwaDestination = (destination: string) => {
+  if (!isPwaMode() || !destination.startsWith('/')) return destination
+  const url = new URL(destination, window.location.origin)
+  if (!url.searchParams.has('source')) url.searchParams.set('source', 'pwa')
+  return `${url.pathname}${url.search}${url.hash}`
+}
+
+export const Link = ({
+  to,
+  href,
+  prefetch = false,
+  onClick,
+  ...props
+}: {
+  to?: string
+  href?: string
+  prefetch?: boolean
+  onClick?: (event: MouseEvent<HTMLAnchorElement>) => void
+  [key: string]: any
+}) => {
+  const router = useSafeRouter()
+  const destination = href || to || '/'
+
+  const handleClick = (event) => {
+    onClick?.(event)
+    if (
+      event.defaultPrevented ||
+      !isPwaMode() ||
+      !destination.startsWith('/') ||
+      props.target
+    ) {
+      return
+    }
+
+    const nextDestination = pwaDestination(destination)
+    if (nextDestination === destination) return
+    event.preventDefault()
+    void router.push(nextDestination)
+  }
+
+  return (
+    <NextLink
+      href={destination}
+      prefetch={prefetch}
+      onClick={handleClick}
+      {...props}
+    />
+  )
+}
 
 export const NavLink = ({ to, end, className, children, ...props }) => {
   const router = useSafeRouter()
@@ -46,7 +101,12 @@ export const NavLink = ({ to, end, className, children, ...props }) => {
     typeof children === 'function' ? children({ isActive }) : children
 
   return (
-    <Link to={to} className={resolvedClassName} {...props}>
+    <Link
+      to={to}
+      className={resolvedClassName}
+      aria-current={isActive ? 'page' : undefined}
+      {...props}
+    >
       {content}
     </Link>
   )

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Head from 'next/head'
+import { useRouter } from 'next/router'
 import { HydrationBoundary, QueryClientProvider } from '@tanstack/react-query'
 import { Toaster } from 'react-hot-toast'
 import { createQueryClient, queryClient } from '@/lib/queryClient'
@@ -10,6 +11,8 @@ import useNetworkToasts from '@/hooks/useNetworkToasts'
 import '../src/index.css'
 
 export default function App({ Component, pageProps }) {
+  const router = useRouter()
+  const [isNavigating, setIsNavigating] = useState(false)
   // SSR requests must never share cached query data.
   const [appQueryClient] = useState(() =>
     typeof window === 'undefined' ? createQueryClient() : queryClient
@@ -19,6 +22,19 @@ export default function App({ Component, pageProps }) {
   useEffect(() => {
     applyTheme(getTheme())
   }, [])
+
+  useEffect(() => {
+    const start = () => setIsNavigating(true)
+    const finish = () => setIsNavigating(false)
+    router.events.on('routeChangeStart', start)
+    router.events.on('routeChangeComplete', finish)
+    router.events.on('routeChangeError', finish)
+    return () => {
+      router.events.off('routeChangeStart', start)
+      router.events.off('routeChangeComplete', finish)
+      router.events.off('routeChangeError', finish)
+    }
+  }, [router.events])
 
   useEffect(() => {
     const splash = document.getElementById('startup-splash')
@@ -47,6 +63,14 @@ export default function App({ Component, pageProps }) {
       </Head>
       <QueryClientProvider client={appQueryClient}>
         <TooltipProvider delayDuration={400} skipDelayDuration={0}>
+          {isNavigating && (
+            <>
+              <div className="route-progress" aria-hidden="true" />
+              <div className="sr-only" role="status" aria-live="polite">
+                Cargando página…
+              </div>
+            </>
+          )}
           <ClientViewport />
           <Toaster
             position="top-center"
