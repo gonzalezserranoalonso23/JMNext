@@ -6,6 +6,7 @@ import { startShiftReminders } from './utils/shiftReminder'
 type Runtime = typeof globalThis & {
   jmDatabasePromise?: Promise<void>
   jmShiftReminderStop?: () => void
+  jmShiftReminderStartScheduled?: boolean
 }
 
 const runtime = globalThis as Runtime
@@ -41,7 +42,20 @@ export const nextApiHandler = async (
       throw error
     })
     await runtime.jmDatabasePromise
-    runtime.jmShiftReminderStop ||= startShiftReminders()
+    // Do not let the reminder's first database sweep compete with the first
+    // API response of a cold serverless instance.
+    if (
+      !runtime.jmShiftReminderStop &&
+      !runtime.jmShiftReminderStartScheduled
+    ) {
+      runtime.jmShiftReminderStartScheduled = true
+      setTimeout(() => {
+        runtime.jmShiftReminderStartScheduled = false
+        if (!runtime.jmShiftReminderStop) {
+          runtime.jmShiftReminderStop = startShiftReminders()
+        }
+      }, 0)
+    }
     return dispatchNativeApi(req, res)
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)

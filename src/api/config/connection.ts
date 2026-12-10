@@ -31,13 +31,18 @@ const connection = async () => {
   // These are maintenance tasks, not prerequisites for serving an API request.
   // Running them in the request path made every serverless cold start wait for
   // index inspection and migrations.
-  Promise.all([
-    ensureAttendanceIndexes(),
-    migrateUsers(),
-    dropLegacyEmail()
-  ]).catch((error) => {
-    console.error(`Mantenimiento de base de datos fallido: ${error.message}`)
-  })
+  // Maintenance is not part of serving the first request. Defer it so index
+  // inspection/migrations do not compete with the first authenticated query
+  // after a serverless cold start.
+  setTimeout(() => {
+    Promise.all([
+      ensureAttendanceIndexes(),
+      migrateUsers(),
+      dropLegacyEmail()
+    ]).catch((error) => {
+      console.error(`Mantenimiento de base de datos fallido: ${error.message}`)
+    })
+  }, 0)
 
   console.log(
     `Se ha conectado correctamente a la base de datos ${mongoose.connection.name}`

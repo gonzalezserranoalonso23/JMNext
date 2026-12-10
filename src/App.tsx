@@ -4,7 +4,6 @@ import Protected from './auth/Protected'
 import { appRoutes } from './auth/appRoutes'
 import Login from './pages/Login'
 import ProtectedLayout from '@/components/templates/ProtectedLayout'
-import useNetworkToasts from './hooks/useNetworkToasts'
 
 const App = ({
   serverToken = '',
@@ -14,7 +13,6 @@ const App = ({
   serverIsAdmin?: boolean
 }) => {
   const router = useRouter()
-  useNetworkToasts()
   const route = appRoutes.find(({ path }) => path === router.pathname)
   const RouteComponent = route?.Component
 
