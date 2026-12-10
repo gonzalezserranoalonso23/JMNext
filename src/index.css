@@ -333,6 +333,17 @@ body::-webkit-scrollbar {
   box-shadow: 0 4px 14px rgb(228 49 58 / 0.2);
 }
 
+.chart-surface {
+  overflow: hidden;
+  border-radius: calc(var(--radius) - 2px);
+  background-color: var(--card);
+}
+
+.chart-surface .ts-chart,
+.chart-surface svg {
+  background-color: var(--card);
+}
+
 .section-card,
 .calculator-summary-card,
 .dialog-card {

@@ -5,6 +5,11 @@ import { cn } from '@/lib/utils'
 const PICKER_TYPES = new Set(['date', 'time', 'datetime-local', 'month'])
 
 function Input({ className, type, ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
+  const isDateInput = type === 'date' && Boolean(props.placeholder)
+  const hasValue =
+    props.value !== undefined
+      ? String(props.value).length > 0
+      : Boolean(props.defaultValue)
   const field = (
     <input
       type={type}
@@ -27,6 +32,14 @@ function Input({ className, type, ...props }: React.InputHTMLAttributes<HTMLInpu
   return (
     <span className="relative block w-full min-w-0">
       {field}
+      {isDateInput && !hasValue && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 left-3 z-[1] -translate-y-1/2 text-sm text-muted-foreground"
+        >
+          {props.placeholder}
+        </span>
+      )}
       <Icon
         aria-hidden="true"
         className="pointer-events-none absolute top-1/2 right-3 z-10 size-4 -translate-y-1/2 text-muted-foreground"

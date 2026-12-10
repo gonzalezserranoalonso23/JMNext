@@ -87,6 +87,7 @@ const SectionDailyInformation = () => {
             <Input
               id="daily-information-from"
               type="date"
+              placeholder="dd/mm/aaaa"
               className="h-7 py-0"
               style={{ height: '28px', minHeight: '28px' }}
               value={from}
@@ -101,6 +102,7 @@ const SectionDailyInformation = () => {
             <Input
               id="daily-information-to"
               type="date"
+              placeholder="dd/mm/aaaa"
               className="h-7 py-0"
               style={{ height: '28px', minHeight: '28px' }}
               value={to}

@@ -73,6 +73,7 @@ const ReportsSalesAndMovements = () => {
             <Input
               id="reports-from"
               type="date"
+              placeholder="dd/mm/aaaa"
               className="h-11 text-base"
               value={from}
               aria-invalid={invalidRange}
@@ -86,6 +87,7 @@ const ReportsSalesAndMovements = () => {
             <Input
               id="reports-to"
               type="date"
+              placeholder="dd/mm/aaaa"
               className="h-11 text-base"
               value={to}
               aria-invalid={invalidRange}

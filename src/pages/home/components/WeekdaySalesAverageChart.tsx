@@ -90,7 +90,7 @@ const WeekdaySalesAverageChart = ({ records, loading, metric = 'sales' }) => {
       theme: {
         foreground: 'var(--muted-foreground)',
         grid: 'var(--border)',
-        background: 'var(--background)'
+        background: 'var(--card)'
       },
       tooltip: {
         use: tooltip,
@@ -105,6 +105,7 @@ const WeekdaySalesAverageChart = ({ records, loading, metric = 'sales' }) => {
 
   return (
     <figure
+      className="chart-surface"
       aria-label={`Promedio de ${isTransactions ? 'transacciones' : 'ventas'} por día de la semana`}
     >
       <Chart

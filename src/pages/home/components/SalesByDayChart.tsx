@@ -90,7 +90,7 @@ const SalesByDayChart = ({ records, from, to, loading }) => {
         theme: {
           foreground: 'var(--muted-foreground)',
           grid: 'var(--border)',
-          background: 'var(--background)'
+          background: 'var(--card)'
         },
         tooltip: {
           use: tooltip,
@@ -105,7 +105,7 @@ const SalesByDayChart = ({ records, from, to, loading }) => {
   if (!days.length) return null
 
   return (
-    <figure aria-label="Ventas totales por día">
+    <figure className="chart-surface" aria-label="Ventas totales por día">
       <Chart
         definition={definition}
         height={256}
