@@ -63,11 +63,13 @@ export const getProtectedServerSideProps = async (
     }
   }
   const serverIsAdmin = getServerAdmin(serverToken)
-  const dehydratedState = await getDehydratedRouteState(
-    context,
-    serverToken,
-    serverIsAdmin
-  )
+  // A PWA launch should receive the app shell immediately. Waiting for all
+  // dashboard prefetches here makes a cold serverless start block navigation;
+  // the hydrated client loads those queries in parallel afterward.
+  const isPwaLaunch = context.query.source === 'pwa'
+  const dehydratedState = isPwaLaunch
+    ? null
+    : await getDehydratedRouteState(context, serverToken, serverIsAdmin)
   return {
     props: { serverToken, serverIsAdmin, dehydratedState }
   }

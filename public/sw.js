@@ -1,6 +1,6 @@
 /* global self, caches */
 
-const CACHE = 'jm-shell-v10'
+const CACHE = 'jm-shell-v12'
 
 const fetchWithDeadline = (request, ms) => {
   const controller = new AbortController()
@@ -13,6 +13,7 @@ const SHELL = [
   '/offline.html',
   '/manifest.webmanifest',
   '/favicon.svg',
+  '/logo.svg',
   '/icon-192.png?v=2',
   '/icon-512.png?v=2',
   '/icon-maskable-192.png?v=2',
@@ -53,17 +54,11 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     event.respondWith(
       fetchWithDeadline(request, 4000)
-        .then((response) => {
-          if (response.ok) {
-            const copy = response.clone()
-            caches.open(CACHE).then((cache) => cache.put('/index.html', copy))
-          }
-          return response
-        })
+        // Authenticated Next HTML must not be stored in a shared cache: it can
+        // contain session props and user-specific dehydrated data.
+        .then((response) => response)
         .catch(async () => {
-          return (
-            (await caches.match('/index.html')) || caches.match('/offline.html')
-          )
+          return caches.match('/offline.html')
         })
     )
     return
@@ -78,7 +73,12 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
-  if (url.pathname.startsWith('/assets/')) {
+  // Next serves production JavaScript and CSS from /_next/static/.
+  // Hashed filenames make cache-first safe across deployments.
+  if (
+    url.pathname.startsWith('/_next/static/') ||
+    url.pathname.startsWith('/assets/')
+  ) {
     event.respondWith(
       caches.match(request).then(
         (cached) =>
