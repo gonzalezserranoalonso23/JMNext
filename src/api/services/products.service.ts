@@ -4,7 +4,9 @@ import SuppliersModel from '../models/suppliers.model'
 import CategoriesModel from '../models/categories.model'
 import {
   accentInsensitiveRegex,
-  createPaginatedResponse
+  assertUnpaginatedResultLimit,
+  createPaginatedResponse,
+  MAX_UNPAGINATED_RESULTS
 } from '../utils/pagination'
 import {
   productTokenMatch,
@@ -49,7 +51,13 @@ export const listProducts = async (queryParams: any = {}, pagination: any) => {
       .populate('supplier', SUPPLIER_FIELDS)
       .lean()
 
-    if (!pagination.requested) return query
+    if (!pagination.requested) {
+      const data = await query
+        .sort({ productName: 1 })
+        .limit(MAX_UNPAGINATED_RESULTS + 1)
+      assertUnpaginatedResultLimit(data)
+      return data
+    }
 
     const [data, total] = await Promise.all([
       query

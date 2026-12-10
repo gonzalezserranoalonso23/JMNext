@@ -2,7 +2,12 @@ import { isValidObjectId } from 'mongoose'
 import { USER_FIELDS } from '../utils/projections'
 import Task, { TASK_PRIORITY, TASK_STATUS } from '../models/tasks.model'
 import User from '../models/users.model'
-import { createPaginatedResponse, getPagination } from '../utils/pagination'
+import {
+  assertUnpaginatedResultLimit,
+  createPaginatedResponse,
+  getPagination,
+  MAX_UNPAGINATED_RESULTS
+} from '../utils/pagination'
 import { sendPushToUser } from '../utils/pushService'
 
 const asId = (value) => {
@@ -66,7 +71,11 @@ export const resolveAssignee = async (value) => {
 
 const pageOf = async (filter, sort, pagination) => {
   const listed = () => withUsers(Task.find(filter)).sort(sort).lean()
-  if (!pagination.requested) return listed()
+  if (!pagination.requested) {
+    const data = await listed().limit(MAX_UNPAGINATED_RESULTS + 1)
+    assertUnpaginatedResultLimit(data)
+    return data
+  }
 
   const [data, total] = await Promise.all([
     listed().skip(pagination.skip).limit(pagination.limit),

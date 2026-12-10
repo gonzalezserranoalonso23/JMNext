@@ -19,6 +19,9 @@ const getProducts = async (req, res) => {
     const result = await listProducts(req.query, pagination)
     return res.status(200).json(result)
   } catch (error) {
+    if (error.status) {
+      return res.status(error.status).json({ message: error.message })
+    }
     console.error(error)
     return res.status(500).json({ message: 'Error al cargar los productos' })
   }

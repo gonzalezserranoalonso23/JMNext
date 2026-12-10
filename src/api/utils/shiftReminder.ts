@@ -15,7 +15,6 @@ import {
 
 const LEAD_MINUTES = 5
 const LATE_AFTER_MINUTES = 15
-const MINUTE = 60 * 1000
 const CLOCK = /^([01]\d|2[0-3]):([0-5]\d)$/
 
 export const minutesFromClock = (value) => {
@@ -178,34 +177,19 @@ export const remindDueShifts = async (instant = new Date()) => {
   }
 }
 
-export const startShiftReminders = () => {
-  let running = false
-  const tick = async () => {
-    if (running) return
-    running = true
-    const instant = new Date()
-    try {
-      try {
-        await closeExpiredAttendance(instant)
-      } catch (error) {
-        console.error(
-          `No se pudieron cerrar las asistencias sin salida: ${error.message}`
-        )
-      }
-      try {
-        await remindDueShifts(instant)
-      } catch (error) {
-        console.error(
-          `No se pudieron revisar los avisos de entrada: ${error.message}`
-        )
-      }
-    } finally {
-      running = false
-    }
+export const runShiftReminderCycle = async (instant = new Date()) => {
+  const errors = []
+  try {
+    await closeExpiredAttendance(instant)
+  } catch (error) {
+    errors.push(error)
   }
-
-  const timer = setInterval(tick, MINUTE)
-  timer.unref?.()
-  tick()
-  return () => clearInterval(timer)
+  try {
+    await remindDueShifts(instant)
+  } catch (error) {
+    errors.push(error)
+  }
+  if (errors.length) {
+    throw new AggregateError(errors, 'No se pudo completar el ciclo de turnos')
+  }
 }

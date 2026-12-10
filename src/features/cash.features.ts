@@ -1,4 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient
+} from '@tanstack/react-query'
 import { toast } from 'react-hot-toast'
 import { notifyError } from '@/libs/handleErrors'
 import {
@@ -18,13 +24,18 @@ export const useCurrentCashRegister = () =>
     staleTime: 30_000,
     refetchInterval: 30_000,
     refetchIntervalInBackground: false,
-    refetchOnWindowFocus: false
+    refetchOnWindowFocus: true
   })
 
 export const useCashHistory = ({ from = '', to = '' } = {}) =>
-  useQuery({
+  useInfiniteQuery({
     queryKey: ['CashRegister', 'history', from, to],
-    queryFn: () => getCashHistory({ from, to }),
+    queryFn: ({ pageParam, signal }) =>
+      getCashHistory({ from, to, page: pageParam, limit: 20, signal }),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) =>
+      lastPage.hasNextPage ? lastPage.page + 1 : undefined,
+    placeholderData: keepPreviousData,
     staleTime: 5 * 60 * 1000,
     refetchOnWindowFocus: false
   })

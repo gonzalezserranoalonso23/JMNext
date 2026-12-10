@@ -10,9 +10,11 @@
 import SuppliersModel from '../models/suppliers.model'
 import { isValidObjectId } from 'mongoose'
 import {
+  assertUnpaginatedResultLimit,
   createPaginatedResponse,
   escapeRegex,
-  getPagination
+  getPagination,
+  MAX_UNPAGINATED_RESULTS
 } from '../utils/pagination'
 
 const getSuppliers = async (req, res) => {
@@ -34,7 +36,11 @@ const getSuppliers = async (req, res) => {
     }
     const base = () => SuppliersModel.find(filter)
     if (!pagination.requested) {
-      const data = await base().sort({ suppliersName: 1 }).lean()
+      const data = await base()
+        .sort({ suppliersName: 1 })
+        .limit(MAX_UNPAGINATED_RESULTS + 1)
+        .lean()
+      assertUnpaginatedResultLimit(data)
       return res.status(200).json(data)
     }
 
@@ -51,6 +57,9 @@ const getSuppliers = async (req, res) => {
       .status(200)
       .json(createPaginatedResponse(data, total, pagination))
   } catch (error) {
+    if (error.status) {
+      return res.status(error.status).json({ message: error.message })
+    }
     console.error(error)
     res.status(500).json({
       message: 'Error al cargar los proveedores'

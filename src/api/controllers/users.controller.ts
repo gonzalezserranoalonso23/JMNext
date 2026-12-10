@@ -12,7 +12,12 @@ import {
   normalizeSalary,
   normalizeSchedule,
 } from '../services/users.service'
-import { createPaginatedResponse, getPagination } from '../utils/pagination'
+import {
+  assertUnpaginatedResultLimit,
+  createPaginatedResponse,
+  getPagination,
+  MAX_UNPAGINATED_RESULTS
+} from '../utils/pagination'
 import { getVisiblePayment } from '../services/paymentVisibility.service'
 
 const sendUserError = (res, error, fallback) => {
@@ -36,6 +41,9 @@ const getAssignableUsers = async (req, res) => {
     const users = await listAssignableUsers()
     res.status(200).json(users)
   } catch (error) {
+    if (error.status) {
+      return res.status(error.status).json({ message: error.message })
+    }
     console.error(error)
     res.status(500).json({ message: 'Error al obtener usuarios' })
   }
@@ -54,7 +62,11 @@ const getUsers = async (req, res) => {
     const base = () => UserModel.find(filter).select('-password -tokenVersion')
 
     if (!pagination.requested) {
-      const data = await base().sort({ username: 1 }).lean()
+      const data = await base()
+        .sort({ username: 1 })
+        .limit(MAX_UNPAGINATED_RESULTS + 1)
+        .lean()
+      assertUnpaginatedResultLimit(data)
       return res.status(200).json(data)
     }
 
@@ -71,6 +83,9 @@ const getUsers = async (req, res) => {
       .status(200)
       .json(createPaginatedResponse(data, total, pagination))
   } catch (error) {
+    if (error.status) {
+      return res.status(error.status).json({ message: error.message })
+    }
     console.error(error)
     res.status(500).json({ message: 'Error al cargar los usuarios' })
   }

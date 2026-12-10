@@ -4,7 +4,11 @@ import jwt from 'jsonwebtoken'
 import UserModel from '../models/users.model'
 import { RELEASE_VERSION } from '../config/release'
 import { roundMoney } from '../utils/money'
-import { escapeRegex } from '../utils/pagination'
+import {
+  assertUnpaginatedResultLimit,
+  escapeRegex,
+  MAX_UNPAGINATED_RESULTS
+} from '../utils/pagination'
 import { USER_FIELDS } from '../utils/projections'
 
 const TOKEN_TTL = process.env.TOKEN_TTL || '7d'
@@ -20,10 +24,14 @@ export const buildUsersFilter = ({ search }: any = {}) => {
   return filter
 }
 
-export const listAssignableUsers = async () =>
-  UserModel.find({}, USER_FIELDS)
+export const listAssignableUsers = async () => {
+  const users = await UserModel.find({}, USER_FIELDS)
     .sort({ username: 1 })
+    .limit(MAX_UNPAGINATED_RESULTS + 1)
     .lean()
+  assertUnpaginatedResultLimit(users)
+  return users
+}
 
 export const asBoolean = (value) => {
   if (value === true || value === 'true') return true

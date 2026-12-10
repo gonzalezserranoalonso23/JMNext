@@ -1,7 +1,7 @@
 /**
  * Product categories. Base: /api/categories (token)
  *
- * GET    /      query { page, limit, search }. Without them, returns every row.
+ * GET    /      query { page, limit, search }. Unpaginated calls are capped.
  * GET    /:id   params { id }
  * POST   /      { categories }
  * PUT    /:id   params { id }, { categories }
@@ -9,7 +9,12 @@
  */
 import CategoriesModel from '../models/categories.model'
 import { isValidObjectId } from 'mongoose'
-import { createPaginatedResponse, getPagination } from '../utils/pagination'
+import {
+  assertUnpaginatedResultLimit,
+  createPaginatedResponse,
+  getPagination,
+  MAX_UNPAGINATED_RESULTS
+} from '../utils/pagination'
 
 const getCategories = async (req, res) => {
   const pagination = getPagination(req.query)
@@ -20,7 +25,10 @@ const getCategories = async (req, res) => {
   try {
     const query = CategoriesModel.find().lean()
     if (!pagination.requested) {
-      const data = await query.sort({ categories: 1 })
+      const data = await query
+        .sort({ categories: 1 })
+        .limit(MAX_UNPAGINATED_RESULTS + 1)
+      assertUnpaginatedResultLimit(data)
       return res.status(200).json(data)
     }
 
@@ -37,6 +45,9 @@ const getCategories = async (req, res) => {
       .status(200)
       .json(createPaginatedResponse(data, total, pagination))
   } catch (error) {
+    if (error.status) {
+      return res.status(error.status).json({ message: error.message })
+    }
     console.error(error)
     res.status(500).json({ message: 'Error al cargar las categorías' })
   }

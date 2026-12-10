@@ -1,8 +1,10 @@
 /* global self, caches */
 
-const CACHE = 'jm-shell-v12'
+const CACHE = 'jm-shell-v13'
+const CACHE_PREFIX = 'jm-shell-'
+const FETCH_TIMEOUT_MS = 5_000
 
-const fetchWithDeadline = (request, ms) => {
+const fetchWithDeadline = (request, ms = FETCH_TIMEOUT_MS) => {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), ms)
   return fetch(request, { signal: controller.signal }).finally(() =>
@@ -38,7 +40,9 @@ self.addEventListener('activate', (event) => {
       .keys()
       .then((keys) =>
         Promise.all(
-          keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))
+          keys
+            .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE)
+            .map((key) => caches.delete(key))
         )
       )
       .then(() => self.clients.claim())
@@ -53,7 +57,7 @@ self.addEventListener('fetch', (event) => {
 
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetchWithDeadline(request, 4000)
+      fetchWithDeadline(request)
         // Authenticated Next HTML must not be stored in a shared cache: it can
         // contain session props and user-specific dehydrated data.
         .then((response) => response)
@@ -68,7 +72,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       caches
         .match(request)
-        .then((cached) => cached || fetchWithDeadline(request, 4000))
+        .then((cached) => cached || fetchWithDeadline(request))
     )
     return
   }
@@ -79,17 +83,28 @@ self.addEventListener('fetch', (event) => {
     url.pathname.startsWith('/_next/static/') ||
     url.pathname.startsWith('/assets/')
   ) {
-    event.respondWith(
-      caches.match(request).then(
-        (cached) =>
-          cached ||
-          fetchWithDeadline(request, 4000).then((response) => {
-            const copy = response.clone()
-            caches.open(CACHE).then((cache) => cache.put(request, copy))
-            return response
-          })
-      )
+    const cachedResponse = caches.match(request)
+    let networkResponse
+    const fetchNetwork = () => {
+      if (!networkResponse) networkResponse = fetchWithDeadline(request)
+      return networkResponse
+    }
+    const cacheAsset = cachedResponse.then((cached) => {
+      if (cached) return undefined
+      return fetchNetwork().then((response) => {
+        if (!response.ok || response.type !== 'basic') return undefined
+        return caches
+          .open(CACHE)
+          .then((cache) => cache.put(request, response.clone()))
+      })
+    })
+
+    event.waitUntil(
+      cacheAsset.catch((error) => {
+        console.warn('[PWA] No se pudo guardar un recurso estático.', error)
+      })
     )
+    event.respondWith(cachedResponse.then((cached) => cached || fetchNetwork()))
   }
 })
 

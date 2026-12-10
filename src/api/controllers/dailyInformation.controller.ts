@@ -12,6 +12,7 @@ import DailyInformation from '../models/dailyInformation.model'
 import { isValidObjectId } from 'mongoose'
 import {
   accentInsensitiveRegex,
+  assertUnpaginatedResultLimit,
   createPaginatedResponse,
   getPagination
 } from '../utils/pagination'
@@ -90,8 +91,8 @@ const getDailyInformations = async (req, res) => {
       DailyInformation.find(filter).sort({ date: -1, _id: -1 })
 
     if (!pagination.requested) {
-      // Safety cap for unpaginated listing on a growing collection.
-      const data = await listed().limit(500).lean()
+      const data = await listed().limit(501).lean()
+      assertUnpaginatedResultLimit(data, 500)
       return res.status(200).json(data)
     }
 
@@ -103,6 +104,9 @@ const getDailyInformations = async (req, res) => {
       .status(200)
       .json(createPaginatedResponse(data, total, pagination))
   } catch (error) {
+    if (error.status) {
+      return res.status(error.status).json({ message: error.message })
+    }
     console.error(error)
     return res.status(500).json({
       message: 'Hubo un error al cargar las informaciones diarias!'

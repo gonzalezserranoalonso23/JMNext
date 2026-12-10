@@ -29,6 +29,15 @@ export default function Document() {
             opacity: 1;
             visibility: visible;
             transition: opacity 280ms ease, visibility 280ms ease;
+            animation: startup-splash-failsafe 0s 8s forwards;
+          }
+
+          @keyframes startup-splash-failsafe {
+            to {
+              opacity: 0;
+              visibility: hidden;
+              pointer-events: none;
+            }
           }
 
           #startup-splash.startup-splash--hidden {

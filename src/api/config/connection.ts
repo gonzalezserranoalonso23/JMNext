@@ -1,13 +1,16 @@
-/**
- * Database startup. Runs once, before the first request.
- * Legacy cleanups run before the server accepts requests.
- */
+/** Reuse one MongoDB connection attempt per running server process. */
 import mongoose from 'mongoose'
 import dotenv from 'dotenv'
 import { ensureAttendanceIndexes } from '../models/attendance.model'
 import { dropLegacyEmail, migrateUsers } from '../models/users.model'
 
 dotenv.config({ quiet: true })
+
+type Runtime = typeof globalThis & {
+  jmMongoConnectionPromise?: Promise<void>
+}
+
+const runtime = globalThis as Runtime
 
 // Atlas uses MONGODB_URI. Loose variables stay for older environments.
 export const getMongoUri = () => {
@@ -19,33 +22,38 @@ export const getMongoUri = () => {
   return `mongodb+srv://${user}:${password}@cluster0.c1x9mou.mongodb.net/${database}?appName=Cluster0&retryWrites=true&w=majority`
 }
 
-const connection = async () => {
+const connection = () => {
   if (mongoose.connection.readyState === 1) return
+  if (runtime.jmMongoConnectionPromise) return runtime.jmMongoConnectionPromise
 
-  await mongoose.connect(getMongoUri(), {
-    serverSelectionTimeoutMS: 8000,
-    connectTimeoutMS: 8000,
-    maxPoolSize: 10
-  })
-
-  // These are maintenance tasks, not prerequisites for serving an API request.
-  // Running them in the request path made every serverless cold start wait for
-  // index inspection and migrations.
-  // Maintenance is not part of serving the first request. Defer it so index
-  // inspection/migrations do not compete with the first authenticated query
-  // after a serverless cold start.
-  setTimeout(() => {
-    Promise.all([
-      ensureAttendanceIndexes(),
-      migrateUsers(),
-      dropLegacyEmail()
-    ]).catch((error) => {
-      console.error(`Mantenimiento de base de datos fallido: ${error.message}`)
+  runtime.jmMongoConnectionPromise = mongoose
+    .connect(getMongoUri(), {
+      serverSelectionTimeoutMS: 5000,
+      connectTimeoutMS: 5000,
+      maxPoolSize: 10
     })
-  }, 0)
+    .then(() => {
+      setTimeout(() => {
+        Promise.all([
+          ensureAttendanceIndexes(),
+          migrateUsers(),
+          dropLegacyEmail()
+        ]).catch((error) => {
+          console.error(
+            `Mantenimiento de base de datos fallido: ${error.message}`
+          )
+        })
+      }, 0)
 
-  console.log(
-    `Se ha conectado correctamente a la base de datos ${mongoose.connection.name}`
-  )
+      console.log(
+        `Se ha conectado correctamente a la base de datos ${mongoose.connection.name}`
+      )
+    })
+    .catch((error) => {
+      runtime.jmMongoConnectionPromise = undefined
+      throw error
+    })
+
+  return runtime.jmMongoConnectionPromise
 }
 export default connection

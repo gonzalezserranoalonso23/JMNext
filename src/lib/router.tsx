@@ -2,6 +2,7 @@ import NextLink from 'next/link'
 import { useRouter } from 'next/router'
 import { useCallback, useEffect, useMemo } from 'react'
 import type { MouseEvent } from 'react'
+import { prefetchRoute } from '@/auth/appRoutes'
 
 const fallbackRouter = () => ({
   pathname: typeof window === 'undefined' ? '/' : window.location.pathname,
@@ -64,6 +65,11 @@ export const Link = ({
 }) => {
   const router = useSafeRouter()
   const destination = href || to || '/'
+  const prefetchDestination = () => {
+    if (!destination.startsWith('/')) return
+    const pathname = new URL(destination, window.location.origin).pathname
+    prefetchRoute(pathname)
+  }
 
   const handleClick = (event) => {
     onClick?.(event)
@@ -86,8 +92,16 @@ export const Link = ({
     <NextLink
       href={destination}
       prefetch={prefetch}
-      onClick={handleClick}
       {...props}
+      onClick={handleClick}
+      onMouseEnter={(event) => {
+        props.onMouseEnter?.(event)
+        prefetchDestination()
+      }}
+      onFocus={(event) => {
+        props.onFocus?.(event)
+        prefetchDestination()
+      }}
     />
   )
 }

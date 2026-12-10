@@ -1,4 +1,9 @@
 import CashRegister from '../models/cashRegister.model'
+import {
+  assertUnpaginatedResultLimit,
+  createPaginatedResponse,
+  getPagination
+} from '../utils/pagination'
 
 const DENOMINATIONS = [1000, 500, 200, 100, 50, 20, 10, 5, 2, 1, 0.5]
 
@@ -118,16 +123,38 @@ export const addCashMovement = async (req, res) => {
 
 export const getCashHistory = async (req, res) => {
   try {
+    const pagination = getPagination(req.query)
+    if (pagination.error) {
+      return res.status(400).json({ message: pagination.error })
+    }
+
     const filter: any = { status: 'closed' }
     const from = String(req.query?.from || '').trim()
     const to = String(req.query?.to || '').trim()
     if (from || to) filter.date = { ...(from ? { $gte: from } : {}), ...(to ? { $lte: to } : {}) }
-    const registers = await CashRegister.find(filter)
+
+    const query = CashRegister.find(filter)
       .populate('openedBy closedBy', 'username fullName')
       .sort({ date: -1, closedAt: -1 })
-      .limit(500)
-      .lean()
-    res.status(200).json(registers.map(withMovementTotals))
+    if (!pagination.requested) {
+      const registers = await query.limit(501).lean()
+      assertUnpaginatedResultLimit(registers, 500)
+      return res.status(200).json(registers.map(withMovementTotals))
+    }
+
+    const [registers, total] = await Promise.all([
+      query.skip(pagination.skip).limit(pagination.limit).lean(),
+      CashRegister.countDocuments(filter)
+    ])
+    return res
+      .status(200)
+      .json(
+        createPaginatedResponse(
+          registers.map(withMovementTotals),
+          total,
+          pagination
+        )
+      )
   } catch (error) {
     sendError(res, error, 'No se pudo cargar el historial de caja')
   }

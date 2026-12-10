@@ -14,7 +14,8 @@ export const shouldRetryQuery = (failureCount, error) => {
   ) {
     return false
   }
-  return failureCount < 1
+  const status = error?.response?.status
+  return failureCount < 1 && (status === 408 || status >= 500)
 }
 
 const reportQueryError = (error, query) => {

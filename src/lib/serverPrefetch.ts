@@ -3,6 +3,7 @@ import { QueryClient, dehydrate } from '@tanstack/react-query'
 import { addCalendarDays, todayMexicoCity } from '@/utils/dateDisplay'
 
 type ServerQueryContext = GetServerSidePropsContext
+const SSR_PREFETCH_TIMEOUT_MS = 2_000
 
 const getOrigin = (context: ServerQueryContext) => {
   const forwardedProto = context.req.headers['x-forwarded-proto']
@@ -16,10 +17,12 @@ const getOrigin = (context: ServerQueryContext) => {
 const getJson = async <T>(
   context: ServerQueryContext,
   token: string,
-  path: string
+  path: string,
+  signal: AbortSignal
 ): Promise<T> => {
   const response = await fetch(`${getOrigin(context)}${path}`, {
-    headers: { Authorization: `Bearer ${token}` }
+    headers: { Authorization: `Bearer ${token}` },
+    signal
   })
   if (!response.ok) throw new Error(`SSR query failed: ${response.status}`)
   return response.json() as Promise<T>
@@ -63,26 +66,37 @@ export const getDehydratedRouteState = async (
 ) => {
   const queryClient = new QueryClient()
   const route = context.resolvedUrl.split('?')[0]
+  const deadline = Date.now() + SSR_PREFETCH_TIMEOUT_MS
+  const getRouteJson = <T>(path: string) => {
+    const remaining = deadline - Date.now()
+    if (remaining <= 0) {
+      return Promise.reject(new Error('SSR prefetch deadline exceeded'))
+    }
+
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), remaining)
+    return getJson<T>(context, token, path, controller.signal).finally(() =>
+      clearTimeout(timer)
+    )
+  }
 
   await prefetch(queryClient, ['users', 'me'], () =>
-    getJson(context, token, '/api/users/me')
+    getRouteJson('/api/users/me')
   )
 
   if (route === '/home') {
     const tasks = !isAdmin
       ? prefetchInfinite(queryClient, ['pendingTasks'], () =>
-          getJson(context, token, '/api/tasks/pending?page=1&limit=20')
+          getRouteJson('/api/tasks/pending?page=1&limit=20')
         )
       : Promise.resolve()
     const suppliers = prefetch(queryClient, ['Suppliers', 'today'], () =>
-      getJson(context, token, '/api/suppliers/today')
+      getRouteJson('/api/suppliers/today')
     )
     const dashboard = isAdmin
       ? (async () => {
           try {
-            const page = await getJson<any>(
-              context,
-              token,
+            const page = await getRouteJson<any>(
               '/api/daily-information?page=1&limit=100'
             )
             const records = Array.isArray(page?.data) ? page.data : []
@@ -98,9 +112,7 @@ export const getDehydratedRouteState = async (
                 queryClient,
                 ['DailyInformation', 'chart', from, latest],
                 () =>
-                  getJson(
-                    context,
-                    token,
+                  getRouteJson(
                     `/api/daily-information/chart?from=${from}&to=${latest}`
                   )
               )
@@ -116,13 +128,13 @@ export const getDehydratedRouteState = async (
   if (route === '/todolist') {
     await Promise.all([
       prefetchInfinite(queryClient, ['pendingTasks'], () =>
-        getJson(context, token, '/api/tasks/pending?page=1&limit=20')
+        getRouteJson('/api/tasks/pending?page=1&limit=20')
       ),
       prefetchInfinite(queryClient, ['completedTasks'], () =>
-        getJson(context, token, '/api/tasks/completed?page=1&limit=20')
+        getRouteJson('/api/tasks/completed?page=1&limit=20')
       ),
       prefetch(queryClient, ['Users', 'assignable'], () =>
-        getJson(context, token, '/api/users/assignable')
+        getRouteJson('/api/users/assignable')
       )
     ])
   }
@@ -130,26 +142,26 @@ export const getDehydratedRouteState = async (
   if (route === '/products') {
     await Promise.all([
       prefetchInfinite(queryClient, ['Products', 'pages', ''], () =>
-        getJson(context, token, '/api/products?page=1&limit=20')
+        getRouteJson('/api/products?page=1&limit=20')
       ),
       prefetch(queryClient, ['Categories'], () =>
-        getJson(context, token, '/api/categories')
+        getRouteJson('/api/categories')
       ),
       prefetch(queryClient, ['Suppliers'], () =>
-        getJson(context, token, '/api/suppliers')
+        getRouteJson('/api/suppliers')
       )
     ])
   }
 
   if (route === '/suppliers') {
     await prefetchInfinite(queryClient, ['Suppliers', 'pages', ''], () =>
-      getJson(context, token, '/api/suppliers?page=1&limit=20')
+      getRouteJson('/api/suppliers?page=1&limit=20')
     )
   }
 
   if (route === '/users') {
     await prefetchInfinite(queryClient, ['users', 'pages', ''], () =>
-      getJson(context, token, '/api/users?page=1&limit=20')
+      getRouteJson('/api/users?page=1&limit=20')
     )
   }
 
@@ -157,10 +169,10 @@ export const getDehydratedRouteState = async (
     const today = todayMexicoCity()
     await Promise.all([
       prefetchInfinite(queryClient, ['Attendance', 'me', '', ''], () =>
-        getJson(context, token, '/api/attendance/me?page=1&limit=10')
+        getRouteJson('/api/attendance/me?page=1&limit=10')
       ),
       prefetch(queryClient, ['Attendance', 'day', today], () =>
-        getJson(context, token, `/api/attendance?date=${today}`)
+        getRouteJson(`/api/attendance?date=${today}`)
       )
     ])
   }
@@ -170,9 +182,7 @@ export const getDehydratedRouteState = async (
       queryClient,
       ['DailyInformation', 'pages', '', '', ''],
       () =>
-        getJson(
-          context,
-          token,
+        getRouteJson(
           '/api/daily-information?page=1&limit=20'
         )
     )
@@ -181,16 +191,16 @@ export const getDehydratedRouteState = async (
   if (route === '/hour-types' || route === '/payment-history') {
     const requests = [
       prefetch(queryClient, ['payroll', 'types'], () =>
-        getJson(context, token, '/api/hour-types')
+        getRouteJson('/api/hour-types')
       )
     ]
     if (route === '/payment-history') {
       requests.push(
         prefetch(queryClient, ['payroll', 'users'], () =>
-          getJson(context, token, '/api/users/assignable')
+          getRouteJson('/api/users/assignable')
         ),
         prefetch(queryClient, ['payroll', 'payments', 1], () =>
-          getJson(context, token, '/api/payment-history?page=1&limit=20')
+          getRouteJson('/api/payment-history?page=1&limit=20')
         )
       )
     }
@@ -199,13 +209,15 @@ export const getDehydratedRouteState = async (
 
   if (route === '/cash') {
     await prefetch(queryClient, ['CashRegister', 'current'], () =>
-      getJson(context, token, '/api/cash/current')
+      getRouteJson('/api/cash/current')
     )
   }
 
   if (route === '/cash-history') {
-    await prefetch(queryClient, ['CashRegister', 'history', '', ''], () =>
-      getJson(context, token, '/api/cash/history')
+    await prefetchInfinite(
+      queryClient,
+      ['CashRegister', 'history', '', ''],
+      () => getRouteJson('/api/cash/history?page=1&limit=20')
     )
   }
 

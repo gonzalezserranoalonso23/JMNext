@@ -26,6 +26,18 @@ const useServiceWorkerUpdate = () => {
     }
 
     let registration
+    let installingWorker
+    let onWorkerStateChange
+    const onUpdateFound = () => {
+      installingWorker = registration?.installing
+      if (!installingWorker) return
+      onWorkerStateChange = () => {
+        if (installingWorker.state === 'installed' && sw.controller) {
+          setUpdateWorker(installingWorker)
+        }
+      }
+      installingWorker.addEventListener('statechange', onWorkerStateChange)
+    }
     const onVisible = () => {
       if (document.visibilityState === 'visible') registration?.update()
     }
@@ -34,21 +46,20 @@ const useServiceWorkerUpdate = () => {
       .then((reg) => {
         registration = reg
         if (reg.waiting && hadController) setUpdateWorker(reg.waiting)
-        reg.addEventListener('updatefound', () => {
-          const worker = reg.installing
-          worker?.addEventListener('statechange', () => {
-            if (worker.state === 'installed' && sw.controller) {
-              setUpdateWorker(worker)
-            }
-          })
-        })
+        reg.addEventListener('updatefound', onUpdateFound)
         document.addEventListener('visibilitychange', onVisible)
       })
-      .catch(() => {})
+      .catch((error) => {
+        console.error('[PWA] No se pudo registrar el service worker.', error)
+      })
 
     return () => {
       sw.removeEventListener('controllerchange', onControllerChange)
       document.removeEventListener('visibilitychange', onVisible)
+      registration?.removeEventListener('updatefound', onUpdateFound)
+      if (installingWorker && onWorkerStateChange) {
+        installingWorker.removeEventListener('statechange', onWorkerStateChange)
+      }
       setUpdateWorker(null)
     }
   }, [])

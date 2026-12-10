@@ -18,3 +18,12 @@ pnpm start
 ```
 
 No se requiere un servicio separado para el backend: Next ejecuta el handler serverless de `pages/api` y reutiliza los modelos, controladores y middleware de `src/api`.
+
+Para los recordatorios y cierres automáticos de asistencia, configura un
+scheduler externo que invoque `GET /api/cron/shift-reminders` cada minuto con
+el encabezado `Authorization: Bearer <CRON_SECRET>`. Define `CRON_SECRET` en
+las variables de entorno de producción de Vercel y en el encabezado del
+scheduler. Las funciones serverless no mantienen temporizadores en segundo
+plano entre peticiones. El plan Hobby de Vercel solo permite cron nativo diario,
+por lo que se requiere un scheduler externo para conservar la precisión por
+minuto de estos avisos.

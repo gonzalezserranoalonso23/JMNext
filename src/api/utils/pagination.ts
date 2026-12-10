@@ -1,3 +1,5 @@
+export const MAX_UNPAGINATED_RESULTS = 1000
+
 export const getPagination = (query: Record<string, any> = {}) => {
   const requested =
     query.page !== undefined ||
@@ -18,6 +20,19 @@ export const getPagination = (query: Record<string, any> = {}) => {
 
   const limit = Math.min(requestedLimit, 100)
   return { requested: true, page, limit, skip: (page - 1) * limit }
+}
+
+export const assertUnpaginatedResultLimit = (
+  records: unknown[],
+  limit = MAX_UNPAGINATED_RESULTS
+) => {
+  if (records.length <= limit) return
+  throw Object.assign(
+    new Error(
+      `El listado supera ${limit} registros. Usa los parámetros page y limit o filtra los resultados.`
+    ),
+    { status: 400 }
+  )
 }
 
 export const escapeRegex = (value) =>

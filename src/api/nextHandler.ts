@@ -1,15 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 import connection from './config/connection'
 import { dispatchNativeApi } from './native'
-import { startShiftReminders } from './utils/shiftReminder'
-
-type Runtime = typeof globalThis & {
-  jmDatabasePromise?: Promise<void>
-  jmShiftReminderStop?: () => void
-  jmShiftReminderStartScheduled?: boolean
-}
-
-const runtime = globalThis as Runtime
 
 const applyHeaders = (req: NextApiRequest, res: NextApiResponse) => {
   res.setHeader('X-Content-Type-Options', 'nosniff')
@@ -37,25 +28,7 @@ export const nextApiHandler = async (
   if (req.method === 'OPTIONS') return res.status(204).end()
 
   try {
-    runtime.jmDatabasePromise ||= connection().catch((error) => {
-      runtime.jmDatabasePromise = undefined
-      throw error
-    })
-    await runtime.jmDatabasePromise
-    // Do not let the reminder's first database sweep compete with the first
-    // API response of a cold serverless instance.
-    if (
-      !runtime.jmShiftReminderStop &&
-      !runtime.jmShiftReminderStartScheduled
-    ) {
-      runtime.jmShiftReminderStartScheduled = true
-      setTimeout(() => {
-        runtime.jmShiftReminderStartScheduled = false
-        if (!runtime.jmShiftReminderStop) {
-          runtime.jmShiftReminderStop = startShiftReminders()
-        }
-      }, 0)
-    }
+    await connection()
     return dispatchNativeApi(req, res)
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
