@@ -46,6 +46,13 @@ export const getAllCashHistory = async ({ from = '', to = '' } = {}) => {
   throw new Error('El historial de caja supera el máximo exportable')
 }
 
+export const deleteLatestCashRegister = async (id: string) =>
+  (
+    await axios.delete('/api/cash/history/latest', {
+      data: { id, confirm: true }
+    })
+  ).data
+
 export const openCashRegister = async (openingDenominations) =>
   (await axios.post('/api/cash/open', { openingDenominations })).data
 

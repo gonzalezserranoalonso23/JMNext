@@ -8,7 +8,10 @@ import { Label } from '@/components/atoms/label'
 import { Alert } from '@/components/atoms/alert'
 import InfiniteScrollFooter from '@/components/molecules/InfiniteScrollFooter'
 import PageShell from '@/components/templates/PageShell'
-import { useCashHistory } from '@/features/cash.features'
+import {
+  useCashHistory,
+  useDeleteLatestCashRegister
+} from '@/features/cash.features'
 import { getAllCashHistory } from '@/services/cash.services'
 import { formatAmount } from '@/utils/cash'
 import { todayLocal } from '@/utils/dateDisplay'
@@ -30,6 +33,14 @@ const CashHistory = () => {
   })
   const history = historyPages?.pages.flatMap((page) => page.data) || []
   const totalHistory = historyPages?.pages[0]?.total || 0
+  const deleteLatest = useDeleteLatestCashRegister()
+
+  const removeLatest = (item) => {
+    const confirmed = window.confirm(
+      `¿Eliminar permanentemente el último cierre de caja del ${item.date}? Esta acción no se puede deshacer.`
+    )
+    if (confirmed) deleteLatest.mutate(item._id)
+  }
 
   const exportHistory = async () => {
     try {
@@ -86,10 +97,11 @@ const CashHistory = () => {
                     <th className="p-2">Salidas</th>
                     <th className="p-2">Contado</th>
                     <th className="p-2">Diferencia</th>
+                    {!from && !to && <th className="p-2">Acción</th>}
                   </tr>
                 </thead>
                 <tbody>
-                  {history.map((item) => (
+                  {history.map((item, index) => (
                     <tr key={item._id} className="border-b last:border-0">
                       <td className="p-2">{item.date}</td>
                       <td className="p-2">
@@ -113,6 +125,20 @@ const CashHistory = () => {
                       >
                         {formatAmount(item.difference)}
                       </td>
+                      {!from && !to && index === 0 && (
+                        <td className="p-2">
+                          <Button
+                            type="button"
+                            variant="destructive"
+                            size="sm"
+                            disabled={deleteLatest.isPending}
+                            onClick={() => removeLatest(item)}
+                          >
+                            Eliminar último cierre
+                          </Button>
+                        </td>
+                      )}
+                      {!from && !to && index !== 0 && <td className="p-2">—</td>}
                     </tr>
                   ))}
                 </tbody>

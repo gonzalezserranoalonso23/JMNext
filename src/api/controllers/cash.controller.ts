@@ -1,4 +1,5 @@
 import CashRegister from '../models/cashRegister.model'
+import { isValidObjectId } from 'mongoose'
 import {
   assertUnpaginatedResultLimit,
   createPaginatedResponse,
@@ -157,6 +158,45 @@ export const getCashHistory = async (req, res) => {
       )
   } catch (error) {
     sendError(res, error, 'No se pudo cargar el historial de caja')
+  }
+}
+
+export const deleteLatestCashRegister = async (req, res) => {
+  const expectedId = String(req.body?.id || '')
+  if (!isValidObjectId(expectedId) || req.body?.confirm !== true) {
+    return res.status(400).json({
+      message: 'Se requiere el ID del último cierre y confirmación explícita'
+    })
+  }
+
+  try {
+    const latest = await CashRegister.findOne({ status: 'closed' })
+      .sort({ date: -1, closedAt: -1 })
+      .select('_id')
+      .lean()
+    if (!latest) {
+      return res.status(404).json({ message: 'No hay cierres de caja para borrar' })
+    }
+    if (String(latest._id) !== expectedId) {
+      return res.status(409).json({
+        message: 'El último cierre cambió. Actualiza el historial antes de borrar.'
+      })
+    }
+
+    const deleted = await CashRegister.findOneAndDelete({
+      _id: expectedId,
+      status: 'closed'
+    }).lean()
+    if (!deleted) {
+      return res.status(409).json({
+        message: 'El cierre ya no existe. Actualiza el historial.'
+      })
+    }
+
+    return res.status(200).json({ deletedId: String(deleted._id) })
+  } catch (error) {
+    console.error('No se pudo borrar el último cierre de caja:', error)
+    return res.status(500).json({ message: 'No se pudo borrar el cierre de caja' })
   }
 }
 

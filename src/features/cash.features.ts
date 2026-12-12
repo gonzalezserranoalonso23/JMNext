@@ -10,6 +10,7 @@ import { notifyError } from '@/libs/handleErrors'
 import {
   closeCashRegister,
   addCashMovement,
+  deleteLatestCashRegister,
   getCashHistory,
   getCurrentCashRegister,
   openCashRegister
@@ -39,6 +40,19 @@ export const useCashHistory = ({ from = '', to = '' } = {}) =>
     staleTime: 5 * 60 * 1000,
     refetchOnWindowFocus: false
   })
+
+export const useDeleteLatestCashRegister = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: deleteLatestCashRegister,
+    onSuccess: () => {
+      toast.success('Último cierre de caja eliminado')
+      queryClient.invalidateQueries({ queryKey: ['CashRegister', 'history'] })
+    },
+    onError: (error) =>
+      notifyError(error, 'No se pudo eliminar el último cierre de caja')
+  })
+}
 
 export const useOpenCashRegister = () => {
   const queryClient = useQueryClient()

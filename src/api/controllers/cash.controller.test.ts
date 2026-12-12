@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import CashRegister from '../models/cashRegister.model'
-import { getCashHistory } from './cash.controller'
+import {
+  deleteLatestCashRegister,
+  getCashHistory
+} from './cash.controller'
 
 const response = () => ({
   status: vi.fn().mockReturnThis(),
@@ -47,6 +50,7 @@ describe('cash history pagination', () => {
       status: 'closed',
       date: { $gte: '2026-01-01', $lte: '2026-12-31' }
     })
+
     expect(query.skip).toHaveBeenCalledWith(20)
     expect(query.limit).toHaveBeenCalledWith(20)
     expect(CashRegister.countDocuments).toHaveBeenCalledWith({
@@ -61,6 +65,53 @@ describe('cash history pagination', () => {
       total: 41,
       totalPages: 3,
       hasNextPage: true
+    })
+  })
+
+  describe('deleteLatestCashRegister', () => {
+    it('deletes only the latest closed register with explicit confirmation', async () => {
+      const id = '507f1f77bcf86cd799439011'
+      const latestQuery = {
+        sort: vi.fn().mockReturnThis(),
+        select: vi.fn().mockReturnThis(),
+        lean: vi.fn().mockResolvedValue({ _id: id })
+      }
+      const deleteQuery = {
+        lean: vi.fn().mockResolvedValue({ _id: id })
+      }
+      vi.spyOn(CashRegister, 'findOne').mockReturnValue(latestQuery as any)
+      const remove = vi
+        .spyOn(CashRegister, 'findOneAndDelete')
+        .mockReturnValue(deleteQuery as any)
+      const res = response()
+
+      await deleteLatestCashRegister({ body: { id, confirm: true } }, res)
+
+      expect(CashRegister.findOne).toHaveBeenCalledWith({ status: 'closed' })
+      expect(remove).toHaveBeenCalledWith({ _id: id, status: 'closed' })
+      expect(res.status).toHaveBeenCalledWith(200)
+      expect(res.json).toHaveBeenCalledWith({ deletedId: id })
+    })
+
+    it('rejects a stale ID and leaves the latest register untouched', async () => {
+      const latestQuery = {
+        sort: vi.fn().mockReturnThis(),
+        select: vi.fn().mockReturnThis(),
+        lean: vi.fn().mockResolvedValue({
+          _id: '507f1f77bcf86cd799439012'
+        })
+      }
+      vi.spyOn(CashRegister, 'findOne').mockReturnValue(latestQuery as any)
+      const remove = vi.spyOn(CashRegister, 'findOneAndDelete')
+      const res = response()
+
+      await deleteLatestCashRegister(
+        { body: { id: '507f1f77bcf86cd799439011', confirm: true } },
+        res
+      )
+
+      expect(res.status).toHaveBeenCalledWith(409)
+      expect(remove).not.toHaveBeenCalled()
     })
   })
 
