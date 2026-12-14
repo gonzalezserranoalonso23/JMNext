@@ -1,18 +1,63 @@
 import { useEffect, useRef, useState } from 'react'
 
+const DEV_WORKER_RELOAD_KEY = 'jm-dev-worker-cleanup-reloaded'
+
 // Register the service worker and expose when a new version is waiting.
 const useServiceWorkerUpdate = () => {
   const [updateWorker, setUpdateWorker] = useState(null)
   const applyingUpdate = useRef(false)
 
   useEffect(() => {
-    if (
-      !('serviceWorker' in navigator) ||
-      process.env.NODE_ENV !== 'production'
-    )
-      return undefined
-
+    if (!('serviceWorker' in navigator)) return undefined
     const sw = navigator.serviceWorker
+
+    if (process.env.NODE_ENV !== 'production') {
+      let cancelled = false
+      const clearDevelopmentWorker = async () => {
+        const workerUrl = new URL('/sw.js', window.location.origin).href
+        const isAppWorker = (worker) => worker?.scriptURL === workerUrl
+        const registrations = await sw.getRegistrations()
+        const appRegistrations = registrations.filter((registration) =>
+          [registration.active, registration.waiting, registration.installing]
+            .filter(Boolean)
+            .some(isAppWorker)
+        )
+        const cacheNames = await window.caches.keys()
+        const appCaches = cacheNames.filter((name) =>
+          name.startsWith('jm-shell-')
+        )
+        const hasController = isAppWorker(sw.controller)
+
+        if (!appRegistrations.length && !appCaches.length && !hasController) {
+          window.sessionStorage.removeItem(DEV_WORKER_RELOAD_KEY)
+          return
+        }
+
+        await Promise.all(
+          appRegistrations.map((registration) => registration.unregister())
+        )
+        await Promise.all(appCaches.map((name) => window.caches.delete(name)))
+
+        if (
+          !cancelled &&
+          hasController &&
+          window.sessionStorage.getItem(DEV_WORKER_RELOAD_KEY) !== '1'
+        ) {
+          window.sessionStorage.setItem(DEV_WORKER_RELOAD_KEY, '1')
+          window.location.reload()
+        } else if (!hasController) {
+          window.sessionStorage.removeItem(DEV_WORKER_RELOAD_KEY)
+        }
+      }
+
+      void clearDevelopmentWorker().catch((error) => {
+        console.error('[PWA] No se pudo limpiar el service worker de desarrollo.', error)
+      })
+      return () => {
+        cancelled = true
+      }
+    }
+
     let reloading = false
     const onControllerChange = () => {
       if (!applyingUpdate.current || reloading) return

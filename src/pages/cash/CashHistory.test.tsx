@@ -82,7 +82,9 @@ describe('CashHistory', () => {
     expect(
       within(card).getByText('Registro Yomp (cierre)')
     ).toBeInTheDocument()
-    expect(screen.getByRole('table').parentElement).toHaveClass('md:block')
+    expect(screen.getByRole('table').parentElement?.parentElement).toHaveClass(
+      'md:block'
+    )
     expect(screen.queryByText('Diferencia')).not.toBeInTheDocument()
   })
 
