@@ -1,124 +1,119 @@
-import CashRegister from '../models/cashRegister.model'
 import { isValidObjectId } from 'mongoose'
+import CashRegister from '../models/cashRegister.model'
 import {
   assertUnpaginatedResultLimit,
   createPaginatedResponse,
   getPagination
 } from '../utils/pagination'
+import { countedTotal, DENOMINATIONS } from '@/utils/cash'
 
-const DENOMINATIONS = [1000, 500, 200, 100, 50, 20, 10, 5, 2, 1, 0.5]
-
-const mexicoCityDate = (instant = new Date()) => {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/Mexico_City',
-    year: 'numeric', month: '2-digit', day: '2-digit'
-  }).formatToParts(instant)
-  const value = (type) => parts.find((part) => part.type === type)?.value
-  return `${value('year')}-${value('month')}-${value('day')}`
-}
-
-const badRequest = (message) => {
-  const error = new Error(message)
-  error.status = 400
-  return error
-}
+const badRequest = (message) => Object.assign(new Error(message), { status: 400 })
 
 const readMoney = (value, label) => {
-  const number = Number(value ?? 0)
-  if (!Number.isFinite(number) || number < 0) throw badRequest(`${label} no puede ser negativo`)
-  return Math.round(number * 100) / 100
+  if (value === undefined || value === null || value === '') {
+    throw badRequest(`${label} es requerido`)
+  }
+  const amount = Number(value)
+  if (!Number.isFinite(amount) || amount < 0) {
+    throw badRequest(`${label} debe ser un importe válido no negativo`)
+  }
+  return Math.round(amount * 100) / 100
 }
 
-const normalizeDenominations = (raw = {}) => {
-  const source = Array.isArray(raw)
-    ? Object.fromEntries(raw.map((row) => [row.denomination, row.quantity]))
-    : raw
-  return DENOMINATIONS.map((denomination) => {
-    const quantity = Number(source?.[denomination] ?? 0)
-    if (!Number.isInteger(quantity) || quantity < 0) {
-      throw badRequest(`La cantidad de ${denomination} debe ser un entero no negativo`)
+const totalFromDenominations = (denominations) =>
+  Math.round(
+    (countedTotal(DENOMINATIONS, denominations) + Number.EPSILON) * 100
+  ) / 100
+
+const normalizeDenominations = (raw) => {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    throw badRequest('Las denominaciones deben enviarse como un objeto')
+  }
+
+  return Object.entries(raw).reduce((result, [key, value]) => {
+    const denomination = Number(key)
+    const quantity = Number(value)
+    if (
+      !DENOMINATIONS.includes(denomination) ||
+      value === null ||
+      value === '' ||
+      !Number.isInteger(quantity) ||
+      quantity < 0
+    ) {
+      throw badRequest('Las denominaciones o cantidades no son válidas')
     }
-    return { denomination, quantity }
-  }).filter((row) => row.quantity > 0)
+    if (quantity > 0) result[String(denomination)] = quantity
+    return result
+  }, {})
 }
 
-const totalOf = (rows = []) =>
-  Math.round(rows.reduce((total, row) => total + row.denomination * row.quantity, 0) * 100) / 100
-
-const movementTotals = (movements = []) => movements.reduce(
-  (totals, movement) => {
-    totals[movement.type === 'in' ? 'cashIn' : 'cashOut'] += Number(movement.amount || 0)
-    return totals
-  },
-  { cashIn: 0, cashOut: 0 }
-)
-
-const withMovementTotals = (register) => ({
-  ...register,
-  ...movementTotals(register?.movements)
-})
+const mexicoDateBoundary = (value, nextDay = false) => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
+  if (!match) return null
+  const [, yearText, monthText, dayText] = match
+  const year = Number(yearText)
+  const month = Number(monthText)
+  const day = Number(dayText)
+  const boundary = new Date(Date.UTC(year, month - 1, day, 6))
+  if (
+    boundary.getUTCFullYear() !== year ||
+    boundary.getUTCMonth() !== month - 1 ||
+    boundary.getUTCDate() !== day
+  ) {
+    return null
+  }
+  if (nextDay) boundary.setUTCDate(boundary.getUTCDate() + 1)
+  return boundary
+}
 
 const sendError = (res, error, fallback) => {
   if (!error.status) console.error(error)
-  res.status(error.status || 500).json({ message: error.status ? error.message : fallback })
+  res
+    .status(error.status || 500)
+    .json({ message: error.status ? error.message : fallback })
 }
 
 export const getCurrentCashRegister = async (_req, res) => {
   try {
-    const register = await CashRegister.findOne({ status: 'open' })
-      .populate('openedBy', 'username fullName')
+    const register = await CashRegister.findOne({ isOpen: true })
+      .populate('openedBy closedBy', 'username fullName')
       .lean()
-    res.status(200).json({ register: register ? withMovementTotals(register) : null })
+    return res.status(200).json({ register: register || null })
   } catch (error) {
-    sendError(res, error, 'No se pudo cargar la caja')
+    return sendError(res, error, 'No se pudo cargar la caja')
   }
 }
 
 export const openCashRegister = async (req, res) => {
   try {
-    const openingDenominations = normalizeDenominations(req.body?.openingDenominations)
-    const openingTotal = totalOf(openingDenominations)
-    const existing = await CashRegister.findOne({ status: 'open' }).lean()
+    const openingDenominations = normalizeDenominations(
+      req.body?.openingDenominations
+    )
+    const YompRegisterOpened = readMoney(
+      req.body?.YompRegisterOpened,
+      'El importe Yomp de apertura'
+    )
+    const existing = await CashRegister.findOne({ isOpen: true })
+      .select('_id')
+      .lean()
     if (existing) {
-      const error = new Error('Ya existe una caja abierta')
-      error.status = 409
-      throw error
+      return res.status(409).json({ message: 'Ya existe una caja abierta' })
     }
-    const register = await CashRegister.create({
-      date: mexicoCityDate(),
-      openedBy: req.userId,
-      openedAt: new Date(),
-      openingDenominations,
-      openingTotal
-    })
-    res.status(201).json(withMovementTotals(register))
-  } catch (error) {
-    if (error?.code === 11000) error.status = 409
-    sendError(res, error, 'No se pudo abrir la caja')
-  }
-}
 
-export const addCashMovement = async (req, res) => {
-  try {
-    const type = String(req.body?.type || '')
-    if (!['in', 'out'].includes(type)) throw badRequest('El movimiento debe ser una entrada o salida')
-    const concept = String(req.body?.concept || '').trim()
-    if (!concept) throw badRequest('El concepto es requerido')
-    const amount = readMoney(req.body?.amount, 'El importe')
-    if (amount <= 0) throw badRequest('El importe debe ser mayor que cero')
-    const register = await CashRegister.findOneAndUpdate(
-      { status: 'open' },
-      { $push: { movements: { type, concept, amount, notes: String(req.body?.notes || '').trim(), createdBy: req.userId } } },
-      { returnDocument: 'after', new: true }
-    ).populate('movements.createdBy', 'username fullName').lean()
-    if (!register) {
-      const error = new Error('No hay una caja abierta')
-      error.status = 409
-      throw error
-    }
-    res.status(201).json(register)
+    const register = await CashRegister.create({
+      openAt: new Date(),
+      openingDenominations,
+      OpenAmount: totalFromDenominations(openingDenominations),
+      YompRegisterOpened,
+      isOpen: true,
+      openedBy: req.userId
+    })
+    return res.status(201).json(register)
   } catch (error) {
-    sendError(res, error, 'No se pudo registrar el movimiento')
+    if (error?.code === 11000) {
+      return res.status(409).json({ message: 'Ya existe una caja abierta' })
+    }
+    return sendError(res, error, 'No se pudo abrir la caja')
   }
 }
 
@@ -129,18 +124,28 @@ export const getCashHistory = async (req, res) => {
       return res.status(400).json({ message: pagination.error })
     }
 
-    const filter: any = { status: 'closed' }
+    const filter: Record<string, any> = { isOpen: false }
     const from = String(req.query?.from || '').trim()
     const to = String(req.query?.to || '').trim()
-    if (from || to) filter.date = { ...(from ? { $gte: from } : {}), ...(to ? { $lte: to } : {}) }
+    if (from || to) {
+      const start = from ? mexicoDateBoundary(from) : null
+      const end = to ? mexicoDateBoundary(to, true) : null
+      if ((from && !start) || (to && !end)) {
+        return res.status(400).json({ message: 'El rango de fechas no es válido' })
+      }
+      filter.openAt = {
+        ...(start ? { $gte: start } : {}),
+        ...(end ? { $lt: end } : {})
+      }
+    }
 
     const query = CashRegister.find(filter)
       .populate('openedBy closedBy', 'username fullName')
-      .sort({ date: -1, closedAt: -1 })
+      .sort({ openAt: -1, closeAt: -1 })
     if (!pagination.requested) {
       const registers = await query.limit(501).lean()
       assertUnpaginatedResultLimit(registers, 500)
-      return res.status(200).json(registers.map(withMovementTotals))
+      return res.status(200).json(registers)
     }
 
     const [registers, total] = await Promise.all([
@@ -149,82 +154,68 @@ export const getCashHistory = async (req, res) => {
     ])
     return res
       .status(200)
-      .json(
-        createPaginatedResponse(
-          registers.map(withMovementTotals),
-          total,
-          pagination
-        )
-      )
+      .json(createPaginatedResponse(registers, total, pagination))
   } catch (error) {
-    sendError(res, error, 'No se pudo cargar el historial de caja')
+    return sendError(res, error, 'No se pudo cargar el historial de caja')
   }
 }
 
-export const deleteLatestCashRegister = async (req, res) => {
-  const expectedId = String(req.body?.id || '')
-  if (!isValidObjectId(expectedId) || req.body?.confirm !== true) {
-    return res.status(400).json({
-      message: 'Se requiere el ID del último cierre y confirmación explícita'
-    })
-  }
-
+export const deleteCashHistoryRecord = async (req, res) => {
   try {
-    const latest = await CashRegister.findOne({ status: 'closed' })
-      .sort({ date: -1, closedAt: -1 })
-      .select('_id')
-      .lean()
-    if (!latest) {
-      return res.status(404).json({ message: 'No hay cierres de caja para borrar' })
-    }
-    if (String(latest._id) !== expectedId) {
-      return res.status(409).json({
-        message: 'El último cierre cambió. Actualiza el historial antes de borrar.'
-      })
+    if (!isValidObjectId(req.params.id)) {
+      return res.status(400).json({ message: 'ID de caja inválido' })
     }
 
     const deleted = await CashRegister.findOneAndDelete({
-      _id: expectedId,
-      status: 'closed'
-    }).lean()
+      _id: req.params.id,
+      isOpen: false
+    })
     if (!deleted) {
-      return res.status(409).json({
-        message: 'El cierre ya no existe. Actualiza el historial.'
-      })
+      return res.status(404).json({ message: 'Registro de caja no encontrado' })
     }
-
-    return res.status(200).json({ deletedId: String(deleted._id) })
+    return res
+      .status(200)
+      .json({ message: 'Registro de caja eliminado correctamente' })
   } catch (error) {
-    console.error('No se pudo borrar el último cierre de caja:', error)
-    return res.status(500).json({ message: 'No se pudo borrar el cierre de caja' })
+    return sendError(res, error, 'No se pudo eliminar el registro de caja')
   }
 }
 
 export const closeCashRegister = async (req, res) => {
   try {
-    const register = await CashRegister.findOne({ _id: req.params.id, status: 'open' })
-    if (!register) {
-      const error = new Error('No hay una caja abierta con ese identificador')
-      error.status = 404
-      throw error
+    if (!isValidObjectId(req.params.id)) {
+      return res.status(400).json({ message: 'ID de caja inválido' })
     }
-    const body = req.body || {}
-    const closingDenominations = normalizeDenominations(body.closingDenominations)
-    const cashSales = readMoney(body.cashSales, 'Las ventas en efectivo')
-    const totals = movementTotals(register.movements)
-    const hasMovements = (register.movements || []).length > 0
-    const cashIn = hasMovements ? totals.cashIn : readMoney(body.cashIn, 'Las entradas')
-    const cashOut = hasMovements ? totals.cashOut : readMoney(body.cashOut, 'Las salidas')
-    const closingTotal = totalOf(closingDenominations)
-    const expectedTotal = Math.round((register.openingTotal + cashSales + cashIn - cashOut) * 100) / 100
-    const difference = Math.round((closingTotal - expectedTotal) * 100) / 100
-    Object.assign(register, {
-      cashSales, cashIn, cashOut, closingDenominations, closingTotal,
-      expectedTotal, difference, closedBy: req.userId, closedAt: new Date(), status: 'closed'
-    })
-    await register.save()
-    res.status(200).json(register)
+
+    const closingDenominations = normalizeDenominations(
+      req.body?.closingDenominations
+    )
+    const YompRegisterClosed = readMoney(
+      req.body?.YompRegisterClosed,
+      'El importe Yomp de cierre'
+    )
+    const register = await CashRegister.findOneAndUpdate(
+      { _id: req.params.id, isOpen: true },
+      {
+        $set: {
+          closeAt: new Date(),
+          closingDenominations,
+          ClosedAmount: totalFromDenominations(closingDenominations),
+          YompRegisterClosed,
+          closedBy: req.userId,
+          isOpen: false
+        }
+      },
+      { returnDocument: 'after', new: true, runValidators: true }
+    )
+      .populate('openedBy closedBy', 'username fullName')
+      .lean()
+
+    if (!register) {
+      return res.status(404).json({ message: 'No hay una caja abierta con ese ID' })
+    }
+    return res.status(200).json(register)
   } catch (error) {
-    sendError(res, error, 'No se pudo cerrar la caja')
+    return sendError(res, error, 'No se pudo cerrar la caja')
   }
 }

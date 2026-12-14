@@ -67,9 +67,8 @@ import { getHourTypes, getPayments, savePayment, markPaymentPaid } from './contr
 // import { saveHourType } from './controllers/payroll.controller'
 import { RELEASE_VERSION } from './config/release'
 import {
-  addCashMovement,
+  deleteCashHistoryRecord,
   getCashHistory,
-  deleteLatestCashRegister,
   getCurrentCashRegister,
   openCashRegister,
   closeCashRegister
@@ -114,12 +113,11 @@ const route = (
 // Static paths are deliberately registered before :id paths.
 const routes: Route[] = [
   route('GET', 'cash/current', getCurrentCashRegister, { auth: true }),
-  route('DELETE', 'cash/history/latest', deleteLatestCashRegister, {
+  route('GET', 'cash/history', getCashHistory, { auth: true, admin: true }),
+  route('DELETE', 'cash/history/([^/]+)', deleteCashHistoryRecord, {
     auth: true,
     admin: true
   }),
-  route('GET', 'cash/history', getCashHistory, { auth: true, admin: true }),
-  route('POST', 'cash/movements', addCashMovement, { auth: true }),
   route('POST', 'cash/open', openCashRegister, { auth: true }),
   route('POST', 'cash/close/([^/]+)', closeCashRegister, { auth: true }),
   route('GET', 'hour-types', getHourTypes, { auth: true, admin: true }),

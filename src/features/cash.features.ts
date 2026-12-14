@@ -9,8 +9,7 @@ import { toast } from 'react-hot-toast'
 import { notifyError } from '@/libs/handleErrors'
 import {
   closeCashRegister,
-  addCashMovement,
-  deleteLatestCashRegister,
+  deleteCashHistoryRecord,
   getCashHistory,
   getCurrentCashRegister,
   openCashRegister
@@ -41,16 +40,16 @@ export const useCashHistory = ({ from = '', to = '' } = {}) =>
     refetchOnWindowFocus: false
   })
 
-export const useDeleteLatestCashRegister = () => {
+export const useDeleteCashHistoryRecord = () => {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: deleteLatestCashRegister,
+    mutationFn: deleteCashHistoryRecord,
     onSuccess: () => {
-      toast.success('Último cierre de caja eliminado')
+      toast.success('Registro de caja eliminado')
       queryClient.invalidateQueries({ queryKey: ['CashRegister', 'history'] })
     },
     onError: (error) =>
-      notifyError(error, 'No se pudo eliminar el último cierre de caja')
+      notifyError(error, 'No se pudo eliminar el registro de caja')
   })
 }
 
@@ -61,6 +60,7 @@ export const useOpenCashRegister = () => {
     onSuccess: (data) => {
       toast.success('Caja abierta')
       queryClient.setQueryData(queryKey, { register: data })
+      queryClient.invalidateQueries({ queryKey })
     },
     onError: (error) => notifyError(error, 'No se pudo abrir la caja')
   })
@@ -70,23 +70,11 @@ export const useCloseCashRegister = () => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: closeCashRegister,
-    onSuccess: (data) => {
+    onSuccess: () => {
       toast.success('Caja cerrada')
-      queryClient.setQueryData(queryKey, { register: null, lastClosed: data })
-    },
-    onError: (error) => notifyError(error, 'No se pudo cerrar la caja')
-  })
-}
-
-export const useAddCashMovement = () => {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: addCashMovement,
-    onSuccess: (data) => {
-      toast.success('Movimiento registrado')
-      queryClient.setQueryData(queryKey, { register: data })
+      queryClient.setQueryData(queryKey, { register: null })
       queryClient.invalidateQueries({ queryKey: ['CashRegister', 'history'] })
     },
-    onError: (error) => notifyError(error, 'No se pudo registrar el movimiento')
+    onError: (error) => notifyError(error, 'No se pudo cerrar la caja')
   })
 }

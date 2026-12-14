@@ -32,11 +32,8 @@ import {
   recordEnd
 } from './attendance'
 import {
-  cashDifference,
-  countedBreakdown,
   countedTotal,
   DENOMINATIONS,
-  expectedCash,
   quantityOf
 } from './cash'
 import { callHref, whatsappHref } from './phone'
@@ -280,21 +277,6 @@ describe('cash', () => {
     expect(countedTotal(DENOMINATIONS, { 10: 3, 0.5: 4 })).toBe(32)
   })
 
-  it('resume unidades, billetes y monedas contados', () => {
-    expect(
-      countedBreakdown(DENOMINATIONS, {
-        1000: '2',
-        20: '3',
-        10: '4',
-        0.5: '1.9'
-      })
-    ).toEqual({ units: 10, bills: 5, coins: 5 })
-  })
-
-  it('calcula el esperado y la diferencia del cierre', () => {
-    expect(expectedCash({ openingTotal: 500, cashSales: 1200, cashIn: 50, cashOut: 100 })).toBe(1650)
-    expect(cashDifference(1649.5, 1650)).toBe(-0.5)
-  })
 })
 
 describe('phone', () => {

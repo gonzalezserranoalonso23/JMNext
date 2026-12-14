@@ -107,33 +107,35 @@ export const exportDailyInformationToExcel = async (
   )
 }
 
+const denominationText = (denominations = {}) =>
+  Object.entries(denominations)
+    .filter(([, quantity]) => Number(quantity) > 0)
+    .map(([denomination, quantity]) => `$${denomination} × ${quantity}`)
+    .join(', ')
+
+const timestampText = (value) => (value ? new Date(value).toISOString() : '')
+
 const toCashRegisterRow = (record) => {
-  const totals = (record?.movements || []).reduce(
-    (result, movement) => {
-      result[movement?.type === 'in' ? 'cashIn' : 'cashOut'] += Number(movement?.amount || 0)
-      return result
-    },
-    { cashIn: 0, cashOut: 0 }
-  )
   return [
-    textCell(isoDay(record?.date)),
+    textCell(timestampText(record?.openAt)),
     textCell(record?.openedBy?.fullName || record?.openedBy?.username),
+    textCell(denominationText(record?.openingDenominations)),
+    moneyCell(record?.OpenAmount),
+    moneyCell(record?.YompRegisterOpened),
+    textCell(timestampText(record?.closeAt)),
     textCell(record?.closedBy?.fullName || record?.closedBy?.username),
-    moneyCell(record?.openingTotal),
-    moneyCell(record?.cashSales),
-    moneyCell(totals.cashIn || record?.cashIn),
-    moneyCell(totals.cashOut || record?.cashOut),
-    moneyCell(record?.closingTotal),
-    moneyCell(record?.difference)
+    textCell(denominationText(record?.closingDenominations)),
+    moneyCell(record?.ClosedAmount),
+    moneyCell(record?.YompRegisterClosed)
   ]
 }
 
 export const exportCashRegistersToExcel = async (records, fileName) => {
   const rows = await mapInChunks(records, toCashRegisterRow)
   await writeSheet(
-    ['Fecha', 'Abrió', 'Cerró', 'Fondo inicial', 'Ventas efectivo', 'Entradas', 'Salidas', 'Contado final', 'Diferencia'],
+    ['Abierta', 'Usuario apertura', 'Denominaciones apertura', 'OpenAmount', 'YompRegisterOpened', 'Cerrada', 'Usuario cierre', 'Denominaciones cierre', 'ClosedAmount', 'YompRegisterClosed'],
     rows,
-    [{ width: 12 }, { width: 22 }, { width: 22 }, { width: 16 }, { width: 18 }, { width: 14 }, { width: 14 }, { width: 16 }, { width: 14 }],
+    [{ width: 26 }, { width: 22 }, { width: 36 }, { width: 16 }, { width: 18 }, { width: 26 }, { width: 22 }, { width: 36 }, { width: 16 }, { width: 18 }],
     fileName
   )
 }

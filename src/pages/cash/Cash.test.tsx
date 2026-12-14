@@ -3,31 +3,25 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import Cash from './Cash'
 import {
-  useAddCashMovement,
   useCloseCashRegister,
-  useCashHistory,
   useCurrentCashRegister,
   useOpenCashRegister
 } from '@/features/cash.features'
 
 vi.mock('@/features/cash.features', () => ({
-  useAddCashMovement: vi.fn(),
   useCloseCashRegister: vi.fn(),
-  useCashHistory: vi.fn(),
   useCurrentCashRegister: vi.fn(),
   useOpenCashRegister: vi.fn()
 }))
 
 const currentCashMock = vi.mocked(useCurrentCashRegister)
-const addMovementMock = vi.mocked(useAddCashMovement)
 const openCashMock = vi.mocked(useOpenCashRegister)
 const closeCashMock = vi.mocked(useCloseCashRegister)
-const historyMock = vi.mocked(useCashHistory)
 
 describe('Caja', () => {
   afterEach(() => vi.clearAllMocks())
 
-  it('permite contar el fondo y abrir la caja', async () => {
+  it('abre caja con conteo y captura YompRegisterOpened por separado', async () => {
     const user = userEvent.setup()
     const mutate = vi.fn()
     currentCashMock.mockReturnValue({
@@ -37,52 +31,54 @@ describe('Caja', () => {
     } as any)
     openCashMock.mockReturnValue({ mutate, isPending: false } as any)
     closeCashMock.mockReturnValue({ mutate: vi.fn(), isPending: false } as any)
-    addMovementMock.mockReturnValue({ mutate: vi.fn(), isPending: false } as any)
-    historyMock.mockReturnValue({ data: [] } as any)
 
     render(<Cash />)
     await user.type(screen.getByLabelText('Cantidad de $100'), '5')
-    expect(screen.getAllByText('$500.00').length).toBeGreaterThanOrEqual(2)
-
+    await user.type(screen.getByLabelText('Registro Yomp'), '0')
     await user.click(screen.getByRole('button', { name: 'Abrir caja' }))
 
-    expect(mutate).toHaveBeenCalledWith({ 100: '5' })
+    expect(mutate).toHaveBeenCalledWith({
+      openingDenominations: { 100: 5 },
+      YompRegisterOpened: 0
+    })
+    expect(screen.queryByText('Movimientos de caja')).not.toBeInTheDocument()
   })
 
-  it('calcula el esperado y confirma el cierre', async () => {
+  it('cierra caja calculando ClosedAmount y capturando YompRegisterClosed aparte', async () => {
     const user = userEvent.setup()
     const mutate = vi.fn()
     currentCashMock.mockReturnValue({
-      data: { register: { _id: 'register-1', openingTotal: 500 } },
+      data: {
+        register: {
+          _id: 'register-1',
+          openAt: '2026-12-14T16:00:00.000Z',
+          OpenAmount: 500,
+          YompRegisterOpened: 0,
+          openedBy: { fullName: 'Ana' }
+        }
+      },
       isLoading: false,
       isError: false
     } as any)
     openCashMock.mockReturnValue({ mutate: vi.fn(), isPending: false } as any)
     closeCashMock.mockReturnValue({ mutate, isPending: false } as any)
-    const addMovement = vi.fn()
-    addMovementMock.mockReturnValue({ mutate: addMovement, isPending: false } as any)
-    historyMock.mockReturnValue({ data: [] } as any)
 
     render(<Cash />)
-    await user.type(screen.getByLabelText('Concepto'), 'Gasto de proveedor')
-    await user.type(screen.getByLabelText('Importe'), '100')
-    await user.click(screen.getByRole('button', { name: 'Registrar' }))
-    expect(addMovement).toHaveBeenCalledWith(
-      { type: 'out', concept: 'Gasto de proveedor', amount: 100, notes: '' },
-      expect.any(Object)
-    )
-    await user.type(screen.getByLabelText('Ventas en efectivo'), '1100')
-    await user.type(screen.getByLabelText('Cantidad de $100'), '16')
-
-    expect(screen.getAllByText('$1,600.00').length).toBeGreaterThanOrEqual(2)
-    expect(screen.getAllByText('$0.00').length).toBeGreaterThanOrEqual(1)
-    await user.click(screen.getByRole('button', { name: 'Confirmar cierre' }))
+    await user.type(screen.getByLabelText('Cantidad de $100'), '25')
+    expect(
+      screen.getByRole('heading', { name: 'Cerrar caja', level: 1 })
+    ).toBeInTheDocument()
+    await user.type(screen.getByLabelText('Registro Yomp'), '2000')
+    await user.click(screen.getByRole('button', { name: 'Cerrar caja' }))
 
     expect(mutate).toHaveBeenCalledWith({
       id: 'register-1',
-      closingDenominations: { 100: '16' },
-      cashSales: 1100
+      closingDenominations: { 100: 25 },
+      YompRegisterClosed: 2000
     })
+    expect(screen.getByText('Total contado')).toBeInTheDocument()
+    expect(screen.getAllByText('$2,500.00')).toHaveLength(2)
+    expect(screen.queryByLabelText('Ventas en efectivo')).not.toBeInTheDocument()
   })
 
   it('conserva un layout adaptable para móvil y escritorio', () => {
@@ -93,16 +89,14 @@ describe('Caja', () => {
     } as any)
     openCashMock.mockReturnValue({ mutate: vi.fn(), isPending: false } as any)
     closeCashMock.mockReturnValue({ mutate: vi.fn(), isPending: false } as any)
-    addMovementMock.mockReturnValue({ mutate: vi.fn(), isPending: false } as any)
-    historyMock.mockReturnValue({ data: [] } as any)
 
     render(<Cash />)
 
     expect(screen.getByText('Denominación').parentElement).toHaveClass(
       'sm:grid-cols-[minmax(0,1fr)_9rem_minmax(5rem,auto)]'
     )
-    expect(screen.getByRole('heading', { name: 'Caja' }).closest('section')).toHaveClass(
-      'max-w-5xl'
-    )
+    expect(
+      screen.getByRole('heading', { name: 'Abrir caja', level: 1 }).closest('section')
+    ).toHaveClass('max-w-5xl')
   })
 })

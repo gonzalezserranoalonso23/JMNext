@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { useState } from 'react'
+import { Link } from '@/lib/router'
 import { useGetDailyInformationPages } from '@/features/dailyInformation.features'
 import { Alert } from '@/components/atoms/alert'
 import { Card } from '@/components/atoms/card'
@@ -54,15 +55,20 @@ const ReportsSalesAndMovements = () => {
           <h1 id="reports-title" className="page-section-title">
             Ventas
           </h1>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={handleExport}
-            disabled={isLoading || isError || isExporting || total === 0}
-          >
-            {isExporting ? 'Exportando...' : 'Exportar a Excel'}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild size="sm" variant="outline">
+              <Link to="/cash-history">Historial de cajas</Link>
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={handleExport}
+              disabled={isLoading || isError || isExporting || total === 0}
+            >
+              {isExporting ? 'Exportando...' : 'Exportar a Excel'}
+            </Button>
+          </div>
         </header>
 
         <div className="flex flex-wrap gap-4">

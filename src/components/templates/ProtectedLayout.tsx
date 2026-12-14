@@ -19,6 +19,7 @@ const PAGE_TITLES = {
   '/products': 'Productos',
   '/suppliers': 'Proveedores',
   '/cash': 'Caja',
+  '/cash-history': 'Historial de cajas',
   '/categories': 'Categorías',
   '/payment-types': 'Métodos de pago',
   '/daily-information': 'Información'

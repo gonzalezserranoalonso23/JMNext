@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "test": "vitest --run"
+    "test": "vitest --run",
+    "cash:clear-legacy": "node scripts/clear-legacy-cash-registers.mjs"
   },
   "dependencies": {
     "@tanstack/charts": "^1.5.0",

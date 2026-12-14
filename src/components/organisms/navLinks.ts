@@ -59,7 +59,7 @@ const ADMIN_LINKS = [
     children: [
       { to: '/users', label: 'Usuarios' },
       { to: '/reports', label: 'Ventas' },
-      { to: '/cash-history', label: 'Historial de caja' },
+      { to: '/cash-history', label: 'Historial de cajas' },
       { to: '/attendance', label: 'Asistencias' },
       { to: '/payment-history', label: 'Historial de pagos' }
     ]

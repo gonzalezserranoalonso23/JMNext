@@ -25,6 +25,7 @@ it.each([
   ['PUT', 'products/id', 200], ['PUT', 'suppliers/id', 200], ['GET', 'suppliers/today', 200],
   ['POST', 'products', 403], ['DELETE', 'products/id', 403],
   ['POST', 'suppliers', 403], ['DELETE', 'suppliers/id', 403],
+  ['DELETE', 'cash/history/id', 403],
   ['GET', 'daily-information', 403], ['GET', 'daily-information/chart', 403],
   ['GET', 'attendance', 403], ['GET', 'users', 403], ['GET', 'payment-history', 403]
 ])('staff permission: %s %s => %s', async (method, path, status) => {
