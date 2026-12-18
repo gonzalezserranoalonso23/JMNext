@@ -2,6 +2,7 @@ import PageShell from '@/components/templates/PageShell'
 import TodaySuppliers from './TodaySuppliers'
 import DailyInformationDashboard from './DailyInformationDashboard'
 import HistoricalAveragesDashboard from './HistoricalAveragesDashboard'
+import MonthlySalesProjectionDashboard from './MonthlySalesProjectionDashboard'
 import MonthlySalesDashboard from './MonthlySalesDashboard'
 import MonthlySalesTrendDashboard from './MonthlySalesTrendDashboard'
 import WeekdaySalesAveragesDashboard from './WeekdaySalesAveragesDashboard'
@@ -26,6 +27,7 @@ const StockDashboard = () => {
           <MonthlySalesTrendDashboard />
           <WeekdaySalesAveragesDashboard />
           <HistoricalAveragesDashboard />
+          <MonthlySalesProjectionDashboard />
         </div>
       </section>
     </PageShell>
