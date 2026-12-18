@@ -10,26 +10,38 @@ const MONTHS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', '
 
 export const monthlySalesProjection = (records) => {
   const totals = new Map()
+  let latestDay = ''
   records.forEach((record) => {
     const day = isoDay(record.date)
     if (!day) return
     const month = day.slice(0, 7)
     totals.set(month, (totals.get(month) || 0) + (Number(record.totalSales) || 0))
+    if (day > latestDay) latestDay = day
   })
   const history = [...totals.entries()].sort(([a], [b]) => a.localeCompare(b))
-  const average = history.length
-    ? history.reduce((sum, [, value]) => sum + value, 0) / history.length
+  const currentMonth = latestDay.slice(0, 7)
+  const currentTotal = totals.get(currentMonth) || 0
+  const elapsedDays = Number(latestDay.slice(8, 10)) || 0
+  const [year, month] = currentMonth ? currentMonth.split('-').map(Number) : [0, 0]
+  const daysInMonth = year && month ? new Date(Date.UTC(year, month, 0)).getUTCDate() : 0
+  const isPartialMonth = Boolean(elapsedDays && daysInMonth && elapsedDays < daysInMonth)
+  const completed = history.filter(([key]) => key !== currentMonth || !isPartialMonth)
+  const average = completed.length
+    ? completed.reduce((sum, [, value]) => sum + value, 0) / completed.length
     : 0
-  const recent = history.slice(-3)
-  const projection = recent.length
-    ? recent.reduce((sum, [, value]) => sum + value, 0) / recent.length
+  const recentCompleted = completed.slice(-3)
+  const nextMonthProjection = recentCompleted.length
+    ? recentCompleted.reduce((sum, [, value]) => sum + value, 0) / recentCompleted.length
     : 0
-  return { history, average, projection }
+  const projection = isPartialMonth
+    ? (currentTotal / elapsedDays) * daysInMonth
+    : nextMonthProjection
+  return { history, average, projection, currentMonth, isPartialMonth, elapsedDays, daysInMonth }
 }
 
 const MonthlySalesProjectionDashboard = () => {
   const { data: records = [], isLoading, isError } = useGetAllDailyInformations()
-  const { history, average, projection } = useMemo(
+  const { history, average, projection, currentMonth, isPartialMonth, elapsedDays, daysInMonth } = useMemo(
     () => monthlySalesProjection(records),
     [records]
   )
@@ -54,7 +66,7 @@ const MonthlySalesProjectionDashboard = () => {
               <p className="mt-1 text-lg font-bold">{formatMoney(average)}</p>
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">Proyección siguiente mes</p>
+              <p className="text-sm text-muted-foreground">{isPartialMonth ? 'Proyección de cierre' : 'Proyección siguiente mes'}</p>
               <p className="mt-1 text-lg font-bold text-primary">{formatMoney(projection)}</p>
             </div>
             <div className="col-span-2 sm:col-span-1">
@@ -122,10 +134,14 @@ const MonthlySalesProjectionDashboard = () => {
             </span>
             <span className="inline-flex items-center gap-2">
               <span className="size-2.5 rounded-full border-2 border-primary bg-card" aria-hidden="true" />
-              Proyección siguiente mes
+              {isPartialMonth ? 'Proyección de cierre del mes' : 'Proyección siguiente mes'}
             </span>
           </div>
-          <p className="mt-3 text-xs text-muted-foreground">La proyección usa el promedio de los últimos tres meses registrados.</p>
+          <p className="mt-3 text-xs text-muted-foreground">
+            {isPartialMonth
+              ? `${currentMonth}: se proyecta el cierre con el ritmo de ${elapsedDays} de ${daysInMonth} días registrados.`
+              : 'La proyección usa el promedio de los últimos tres meses completos.'}
+          </p>
         </>
       )}
     </SalesCard>
