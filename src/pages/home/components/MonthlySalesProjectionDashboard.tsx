@@ -63,7 +63,7 @@ const MonthlySalesProjectionDashboard = () => {
             </div>
           </div>
           <div className="chart-surface mt-4 overflow-x-auto">
-            <svg viewBox="0 0 900 280" className="h-auto min-h-64 min-w-[620px] w-full" role="img" aria-label="Ventas totales por mes y proyección">
+            <svg viewBox="0 0 900 280" className="h-auto min-h-64 min-w-0 w-full" role="img" aria-label="Ventas totales por mes y proyección">
               {(() => {
                 const left = 72
                 const right = 24
