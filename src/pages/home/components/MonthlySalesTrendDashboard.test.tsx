@@ -1,13 +1,13 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import MonthlySalesTrendDashboard, { monthlySalesTrend } from './MonthlySalesTrendDashboard'
-import { useGetAllDailyInformations } from '@/features/dailyInformation.features'
+import { useGetDailyInformationDashboard } from '@/features/dailyInformation.features'
 
 vi.mock('@/features/dailyInformation.features', () => ({
-  useGetAllDailyInformations: vi.fn()
+  useGetDailyInformationDashboard: vi.fn()
 }))
 
-const getAllMock = vi.mocked(useGetAllDailyInformations)
+const getDashboardMock = vi.mocked(useGetDailyInformationDashboard)
 
 describe('monthlySalesTrend', () => {
   it('calcula crecimiento contra el promedio de los dos meses anteriores', () => {
@@ -36,15 +36,15 @@ describe('MonthlySalesTrendDashboard', () => {
   afterEach(() => cleanup())
 
   it('muestra crecimiento y los totales de ambos meses', () => {
-    getAllMock.mockReturnValue({
-      data: [
+    getDashboardMock.mockReturnValue({
+      data: { recent: [
         { date: '2026-10-01', totalSales: 250 },
         { date: '2026-10-02', totalSales: 250 },
         { date: '2026-11-01', totalSales: 500 },
         { date: '2026-11-02', totalSales: 500 },
         { date: '2026-12-01', totalSales: 2000 },
         { date: '2026-12-02', totalSales: 0 }
-      ],
+      ], monthly: [], weekday: [], historical: {}, latest: { date: '2026-12-02' } },
       isLoading: false,
       isError: false
     } as any)

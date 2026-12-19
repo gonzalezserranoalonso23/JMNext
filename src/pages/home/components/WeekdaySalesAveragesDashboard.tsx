@@ -1,15 +1,11 @@
 import { useState } from 'react'
-import { useGetAllDailyInformations } from '@/features/dailyInformation.features'
+import { useGetDailyInformationDashboard } from '@/features/dailyInformation.features'
 import { SalesCard } from './SalesCard'
 import WeekdaySalesAverageChart from './WeekdaySalesAverageChart'
 
 const WeekdaySalesAveragesDashboard = () => {
   const [metric, setMetric] = useState('sales')
-  const {
-    data: records = [],
-    isLoading,
-    isError
-  } = useGetAllDailyInformations()
+  const { data: dashboard, isLoading, isError } = useGetDailyInformationDashboard()
   const isTransactions = metric === 'transactions'
 
   return (
@@ -39,7 +35,7 @@ const WeekdaySalesAveragesDashboard = () => {
         </p>
       ) : (
         <WeekdaySalesAverageChart
-          records={records}
+          averages={dashboard?.weekday || []}
           loading={isLoading}
           metric={metric}
         />

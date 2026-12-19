@@ -26,7 +26,7 @@ it.each([
   ['POST', 'products', 403], ['DELETE', 'products/id', 403],
   ['POST', 'suppliers', 403], ['DELETE', 'suppliers/id', 403],
   ['DELETE', 'cash/history/id', 403],
-  ['GET', 'daily-information', 403], ['GET', 'daily-information/chart', 403],
+  ['GET', 'daily-information', 403],
   ['GET', 'attendance', 403], ['GET', 'users', 403], ['GET', 'payment-history', 403]
 ])('staff permission: %s %s => %s', async (method, path, status) => {
   const res = { status: vi.fn().mockReturnThis(), json: vi.fn() }

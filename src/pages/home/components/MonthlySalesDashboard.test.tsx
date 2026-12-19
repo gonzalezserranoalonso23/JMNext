@@ -1,14 +1,10 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import MonthlySalesDashboard, { monthlySalesReducer } from './MonthlySalesDashboard'
-import {
-  useGetDailyInformationChart,
-  useGetAllDailyInformations
-} from '@/features/dailyInformation.features'
+import { useGetDailyInformationDashboard } from '@/features/dailyInformation.features'
 
 vi.mock('@/features/dailyInformation.features', () => ({
-  useGetDailyInformationChart: vi.fn(),
-  useGetAllDailyInformations: vi.fn()
+  useGetDailyInformationDashboard: vi.fn()
 }))
 
 vi.mock('@/utils/dateDisplay', () => ({
@@ -24,12 +20,10 @@ vi.mock('@/utils/dateDisplay', () => ({
           })(),
   formatDate: (value) => value,
   isoDay: (value) => value,
-  latestSalesDate: (records) => records.map((record) => record.date).sort().at(-1) || '',
   todayMexicoCity: () => '2026-12-01'
 }))
 
-const getMonthlyMock = vi.mocked(useGetAllDailyInformations)
-const getChartMock = vi.mocked(useGetDailyInformationChart)
+const getDashboardMock = vi.mocked(useGetDailyInformationDashboard)
 
 describe('MonthlySalesDashboard', () => {
   afterEach(() => cleanup())
@@ -64,27 +58,10 @@ describe('MonthlySalesDashboard', () => {
   })
 
   it('consulta los últimos 7 días por defecto', () => {
-    getMonthlyMock.mockReturnValue({
-      data: [{
-        date: '2026-12-01',
-        totalSales: 1000,
-        cashSales: 600,
-        cardSales: 400,
-        totalTransactions: 5
-      }],
-      isLoading: false,
-      isError: false
-    } as any)
-    getChartMock.mockReturnValue({
-      data: [
-        {
-          date: '2026-12-01',
-          totalSales: 1000,
-          cashSales: 600,
-          cardSales: 400,
-          totalTransactions: 5
-        }
-      ],
+    getDashboardMock.mockReturnValue({
+      data: { latest: { date: '2026-12-01' }, recent: [{
+        date: '2026-12-01', totalSales: 1000, cashSales: 600, cardSales: 400, totalTransactions: 5
+      }], monthly: [], weekday: [], historical: {} },
       isLoading: false,
       isError: false
     } as any)
@@ -94,11 +71,6 @@ describe('MonthlySalesDashboard', () => {
     expect(
       screen.getByRole('heading', { name: 'Ventas de los últimos 7 días' })
     ).toBeTruthy()
-    expect(getChartMock).toHaveBeenLastCalledWith(
-      '2026-11-25',
-      '2026-12-01',
-      true
-    )
     expect(screen.getAllByText('$1000.00')).toHaveLength(2)
     expect(screen.getByText('$600.00')).toBeTruthy()
     expect(screen.getByText('$400.00')).toBeTruthy()
@@ -108,10 +80,5 @@ describe('MonthlySalesDashboard', () => {
       target: { value: '30' }
     })
 
-    expect(getChartMock).toHaveBeenLastCalledWith(
-      '2026-11-02',
-      '2026-12-01',
-      true
-    )
   })
 })

@@ -9,8 +9,7 @@ import { toast } from 'react-hot-toast'
 import {
   createDailyInformation,
   deleteDailyInformation,
-  getAllDailyInformations,
-  getDailyInformationChart,
+  getDailyInformationDashboard,
   getDailyInformationByDate,
   getDailyInformationsPage,
   updateDailyInformation
@@ -91,6 +90,8 @@ export const useGetDailyInformation = (date) =>
     queryKey: dayKey(date),
     queryFn: ({ signal }) => getDailyInformationByDate(date, signal),
     enabled: Boolean(date),
+    staleTime: REFRESH_INTERVAL,
+    refetchOnWindowFocus: false,
     refetchInterval: REFRESH_INTERVAL,
     refetchIntervalInBackground: false
   })
@@ -121,24 +122,12 @@ export const useGetDailyInformationPages = (
       lastPage.hasNextPage ? lastPage.page + 1 : undefined
   })
 
-export const useGetDailyInformationChart = (
-  from = '',
-  to = '',
-  enabled = true
-) =>
+export const useGetDailyInformationDashboard = () =>
   useQuery({
-    queryKey: [...queryKey, 'chart', from, to],
-    queryFn: ({ signal }) => getDailyInformationChart({ from, to, signal }),
-    enabled: Boolean(enabled && from && to),
-    refetchInterval: REFRESH_INTERVAL,
-    refetchIntervalInBackground: false
-  })
-
-export const useGetAllDailyInformations = () =>
-  useQuery({
-    queryKey: [...queryKey, 'historical'],
-    queryFn: () => getAllDailyInformations(),
-    // Keep the dashboard aligned when a newer daily record is created elsewhere.
+    queryKey: [...queryKey, 'dashboard'],
+    queryFn: ({ signal }) => getDailyInformationDashboard(signal),
+    staleTime: REFRESH_INTERVAL,
+    refetchOnWindowFocus: false,
     refetchInterval: REFRESH_INTERVAL,
     refetchIntervalInBackground: false
   })

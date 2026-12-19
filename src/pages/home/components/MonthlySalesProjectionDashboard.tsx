@@ -1,26 +1,16 @@
 import { useMemo } from 'react'
-import { useGetAllDailyInformations } from '@/features/dailyInformation.features'
+import { useGetDailyInformationDashboard } from '@/features/dailyInformation.features'
 import { Alert } from '@/components/atoms/alert'
 import Skeleton from '@/components/atoms/skeleton'
 import { formatMoney } from '@/utils/commonFunctions'
-import { isoDay } from '@/utils/dateDisplay'
 import { SalesCard } from './SalesCard'
 
 const MONTHS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
 
-export const monthlySalesProjection = (records) => {
-  const totals = new Map()
-  let latestDay = ''
-  records.forEach((record) => {
-    const day = isoDay(record.date)
-    if (!day) return
-    const month = day.slice(0, 7)
-    totals.set(month, (totals.get(month) || 0) + (Number(record.totalSales) || 0))
-    if (day > latestDay) latestDay = day
-  })
-  const history = [...totals.entries()].sort(([a], [b]) => a.localeCompare(b))
+export const monthlySalesProjection = (monthly, latestDay = '') => {
+  const history = monthly.map(({ month, totalSales }) => [month, Number(totalSales) || 0])
   const currentMonth = latestDay.slice(0, 7)
-  const currentTotal = totals.get(currentMonth) || 0
+  const currentTotal = history.find(([month]) => month === currentMonth)?.[1] || 0
   const elapsedDays = Number(latestDay.slice(8, 10)) || 0
   const [year, month] = currentMonth ? currentMonth.split('-').map(Number) : [0, 0]
   const daysInMonth = year && month ? new Date(Date.UTC(year, month, 0)).getUTCDate() : 0
@@ -40,10 +30,10 @@ export const monthlySalesProjection = (records) => {
 }
 
 const MonthlySalesProjectionDashboard = () => {
-  const { data: records = [], isLoading, isError } = useGetAllDailyInformations()
+  const { data: dashboard, isLoading, isError } = useGetDailyInformationDashboard()
   const { history, average, projection, currentMonth, isPartialMonth, elapsedDays, daysInMonth } = useMemo(
-    () => monthlySalesProjection(records),
-    [records]
+    () => monthlySalesProjection(dashboard?.monthly || [], dashboard?.latest?.date || ''),
+    [dashboard]
   )
 
   return (

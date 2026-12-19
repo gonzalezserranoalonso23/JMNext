@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { useGetAllDailyInformations } from '@/features/dailyInformation.features'
+import { useGetDailyInformationDashboard } from '@/features/dailyInformation.features'
 import { Alert } from '@/components/atoms/alert'
 import Skeleton from '@/components/atoms/skeleton'
 import { formatMoney } from '@/utils/commonFunctions'
@@ -72,7 +72,8 @@ const monthLabel = (month) =>
     : 'Sin registros'
 
 const MonthlySalesTrendDashboard = () => {
-  const { data: records = [], isLoading, isError } = useGetAllDailyInformations()
+  const { data: dashboard, isLoading, isError } = useGetDailyInformationDashboard()
+  const records = dashboard?.recent || []
   const trend = useMemo(() => monthlySalesTrend(records), [records])
   const isGrowth = trend.change >= 0
   const hasComparison = trend.percentage !== null

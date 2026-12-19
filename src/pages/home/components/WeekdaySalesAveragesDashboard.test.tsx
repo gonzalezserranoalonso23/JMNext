@@ -1,26 +1,20 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import WeekdaySalesAveragesDashboard from './WeekdaySalesAveragesDashboard'
-import { useGetAllDailyInformations } from '@/features/dailyInformation.features'
+import { useGetDailyInformationDashboard } from '@/features/dailyInformation.features'
 
 vi.mock('@/features/dailyInformation.features', () => ({
-  useGetAllDailyInformations: vi.fn()
+  useGetDailyInformationDashboard: vi.fn()
 }))
 
-const getAllMock = vi.mocked(useGetAllDailyInformations)
+const getDashboardMock = vi.mocked(useGetDailyInformationDashboard)
 
 describe('WeekdaySalesAveragesDashboard', () => {
   afterEach(() => cleanup())
 
   it('mantiene la card adaptable y cambia entre ventas y transacciones', () => {
-    getAllMock.mockReturnValue({
-      data: [
-        {
-          date: '2026-12-07',
-          totalSales: 1000,
-          totalTransactions: 10
-        }
-      ],
+    getDashboardMock.mockReturnValue({
+      data: { weekday: [{ weekday: 1, salesAverage: 1000, transactionsAverage: 10, registeredDays: 1 }] },
       isLoading: false,
       isError: false
     } as any)

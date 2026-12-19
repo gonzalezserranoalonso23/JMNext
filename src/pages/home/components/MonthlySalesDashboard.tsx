@@ -1,12 +1,10 @@
 import { useMemo, useState } from 'react'
 import {
-  useGetDailyInformationChart,
-  useGetAllDailyInformations
+  useGetDailyInformationDashboard
 } from '@/features/dailyInformation.features'
 import {
   addCalendarDays,
-  formatDate,
-  latestSalesDate
+  formatDate
 } from '@/utils/dateDisplay'
 import { formatMoney } from '@/utils/commonFunctions'
 import { Alert } from '@/components/atoms/alert'
@@ -36,19 +34,20 @@ const EMPTY_TOTALS = {
 }
 
 const MonthlySalesDashboard = () => {
-  const latestQuery = useGetAllDailyInformations()
-  const latestRecords = latestQuery.data || []
-  const to = latestSalesDate(latestRecords)
+  const { data: dashboard, isLoading: dashboardLoading, isError: dashboardError } = useGetDailyInformationDashboard()
+  const to = dashboard?.latest?.date || ''
   const [days, setDays] = useState(7)
   const from = to ? addCalendarDays(to, -(days - 1)) : ''
-  const {
-    data: records = [],
-    isLoading,
-    isError
-  } = useGetDailyInformationChart(from, to, Boolean(to))
+  const records = dashboard?.recent || []
+  const isLoading = dashboardLoading
+  const isError = dashboardError
+  const rangeRecords = useMemo(
+    () => records.filter((record) => record.date >= from && record.date <= to),
+    [records, from, to]
+  )
   const totals = useMemo(
-    () => records.reduce(monthlySalesReducer, EMPTY_TOTALS),
-    [records]
+    () => rangeRecords.reduce(monthlySalesReducer, EMPTY_TOTALS),
+    [rangeRecords]
   )
 
   return (
@@ -97,7 +96,7 @@ const MonthlySalesDashboard = () => {
         ]}
       />
       <SalesByDayChart
-        records={records}
+        records={rangeRecords}
         from={from}
         to={to}
         loading={isLoading}

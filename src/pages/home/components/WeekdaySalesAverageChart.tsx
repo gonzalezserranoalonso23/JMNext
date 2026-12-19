@@ -50,15 +50,23 @@ export const averageByWeekday = (records, field) => {
 export const averageSalesByWeekday = (records) =>
   averageByWeekday(records, 'totalSales')
 
-const WeekdaySalesAverageChart = ({ records, loading, metric = 'sales' }) => {
+const WeekdaySalesAverageChart = ({ records = [], averages, loading, metric = 'sales' }) => {
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
   const isTransactions = metric === 'transactions'
   const definition = useMemo(() => {
-    const days = averageByWeekday(
-      records,
-      isTransactions ? 'totalTransactions' : 'totalSales'
-    )
+    const days = averages
+      ? WEEKDAYS.map((weekday) => {
+          const summary = averages.find((item) => item.weekday === weekday.index)
+          return {
+            ...weekday,
+            average: summary
+              ? Number(summary[isTransactions ? 'transactionsAverage' : 'salesAverage']) || 0
+              : 0,
+            count: summary?.registeredDays || 0
+          }
+        })
+      : averageByWeekday(records, isTransactions ? 'totalTransactions' : 'totalSales')
     const formatAverage = (value: number) =>
       isTransactions
         ? value.toLocaleString('es-MX', {

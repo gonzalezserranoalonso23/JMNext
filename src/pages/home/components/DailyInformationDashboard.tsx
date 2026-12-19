@@ -1,22 +1,18 @@
 import { useState } from 'react'
 import {
-  useGetAllDailyInformations,
+  useGetDailyInformationDashboard,
   useGetDailyInformation
 } from '@/features/dailyInformation.features'
 import { Input } from '@/components/atoms/input'
 import { formatMoney } from '@/utils/commonFunctions'
-import { latestSalesDate } from '@/utils/dateDisplay'
 import { SalesCard, SalesFigures } from './SalesCard'
 
 const DailyInformationDashboard = () => {
   const [selectedDate, setSelectedDate] = useState('')
-  const { data: records = [], isLoading, isError } = useGetAllDailyInformations()
-  const dailyRecords = Array.isArray(records) ? records : []
-  const selected = selectedDate || latestSalesDate(dailyRecords)
+  const { data: dashboard, isLoading, isError } = useGetDailyInformationDashboard()
+  const selected = selectedDate || dashboard?.latest?.date || ''
   const dailyQuery = useGetDailyInformation(selectedDate)
-  const record = selectedDate
-    ? dailyQuery.data
-    : dailyRecords.find((item) => item.date === selected)
+  const record = selectedDate ? dailyQuery.data : dashboard?.latest
   const recordLoading = isLoading || Boolean(selectedDate && dailyQuery.isLoading)
   const recordError = isError || Boolean(selectedDate && dailyQuery.isError)
 

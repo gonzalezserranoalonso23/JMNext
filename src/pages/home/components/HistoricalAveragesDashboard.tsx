@@ -1,30 +1,14 @@
-import { useMemo } from 'react'
-import { useGetAllDailyInformations } from '@/features/dailyInformation.features'
+import { useGetDailyInformationDashboard } from '@/features/dailyInformation.features'
 import { Alert } from '@/components/atoms/alert'
 import { formatMoney } from '@/utils/commonFunctions'
-import { formatDate, isoDay } from '@/utils/dateDisplay'
 import { SalesCard, SalesFigures } from './SalesCard'
 
-const numberOf = (value) => {
-  const number = Number(value)
-  return Number.isFinite(number) ? number : 0
-}
-
-const average = (records, field) => {
-  if (!records.length) return 0
-  return records.reduce((total, record) => total + numberOf(record[field]), 0) /
-    records.length
-}
-
 const HistoricalAveragesDashboard = () => {
-  const { data: records = [], isLoading, isError } = useGetAllDailyInformations()
-  const firstRecordDate = useMemo(() => {
-    const dates = records.map((record) => isoDay(record.date)).filter(Boolean)
-    return dates.sort()[0] || ''
-  }, [records])
-  const averageCashSales = average(records, 'cashSales')
-  const averageCardSales = average(records, 'cardSales')
-  const averageTransactions = average(records, 'totalTransactions')
+  const { data: dashboard, isLoading, isError } = useGetDailyInformationDashboard()
+  const historical = dashboard?.historical
+  const averageCashSales = historical?.cashSales || 0
+  const averageCardSales = historical?.cardSales || 0
+  const averageTransactions = historical?.totalTransactions || 0
 
   return (
     <SalesCard
@@ -32,8 +16,8 @@ const HistoricalAveragesDashboard = () => {
       title="Promedios históricos"
       aside={
         <p className="text-sm text-muted-foreground">
-          {firstRecordDate
-            ? `Registros desde ${formatDate(firstRecordDate)}`
+          {historical?.registeredDays
+            ? `${historical.registeredDays} días registrados`
             : 'Sin registros'}
         </p>
       }

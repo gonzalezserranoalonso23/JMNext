@@ -225,6 +225,17 @@ button,
     transition: none;
   }
 
+  a,
+  button,
+  [role='button'],
+  [role='tab'],
+  [role='option'],
+  [data-slot='select-trigger'],
+  [data-slot='select-item'] {
+    transform-origin: center;
+    transition: transform 90ms ease-out, opacity 90ms ease-out;
+  }
+
   [data-slot='dialog-body'] {
     cursor: pointer;
   }
@@ -236,7 +247,9 @@ button,
   [role='option']:active,
   [data-slot='select-trigger']:active,
   [data-slot='select-item']:active {
-    opacity: 0.65;
+    opacity: 0.8;
+    transform: scale(0.97);
+    transition: transform 90ms ease-out, opacity 90ms ease-out;
   }
 }
 

@@ -8,6 +8,7 @@ import { TooltipProvider } from '@/components/atoms/tooltip'
 import { applyTheme, getTheme } from '@/ui/theme'
 import ClientViewport from '@/components/ClientViewport'
 import useNetworkToasts from '@/hooks/useNetworkToasts'
+import { startLocalPerformanceDiagnostics } from '@/lib/localPerformanceDiagnostics'
 import '../src/index.css'
 
 export default function App({ Component, pageProps }) {
@@ -35,6 +36,11 @@ export default function App({ Component, pageProps }) {
       router.events.off('routeChangeError', finish)
     }
   }, [router.events])
+
+  useEffect(
+    () => startLocalPerformanceDiagnostics(router.events),
+    [router.events]
+  )
 
   useEffect(() => {
     const splash = document.getElementById('startup-splash')

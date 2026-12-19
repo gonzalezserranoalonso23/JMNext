@@ -1,6 +1,6 @@
 import NextLink from 'next/link'
 import { useRouter } from 'next/router'
-import { useCallback, useEffect, useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { MouseEvent } from 'react'
 import { prefetchRoute } from '@/auth/appRoutes'
 
@@ -64,7 +64,16 @@ export const Link = ({
   [key: string]: any
 }) => {
   const router = useSafeRouter()
+  const [standalonePwa, setStandalonePwa] = useState(false)
   const destination = href || to || '/'
+  const linkDestination = standalonePwa
+    ? pwaDestination(destination)
+    : destination
+
+  useEffect(() => {
+    setStandalonePwa(isPwaMode())
+  }, [])
+
   const prefetchDestination = () => {
     if (!destination.startsWith('/')) return
     const pathname = new URL(destination, window.location.origin).pathname
@@ -90,7 +99,7 @@ export const Link = ({
 
   return (
     <NextLink
-      href={destination}
+      href={linkDestination}
       prefetch={prefetch}
       {...props}
       onClick={handleClick}
@@ -100,6 +109,10 @@ export const Link = ({
       }}
       onFocus={(event) => {
         props.onFocus?.(event)
+        prefetchDestination()
+      }}
+      onTouchStart={(event) => {
+        props.onTouchStart?.(event)
         prefetchDestination()
       }}
     />
