@@ -281,6 +281,13 @@ const runAuth = async (
     req.user = claims
     req.userId = claims.id
     req.isAdmin = Boolean(user.isAdmin ?? claims.isAdmin)
+    if (typeof res.setHeader === 'function') {
+      const secure = process.env.NODE_ENV === 'production' ? '; Secure' : ''
+      res.setHeader(
+        'Set-Cookie',
+        `jm-auth=${encodeURIComponent(token)}; Path=/; Max-Age=604800; HttpOnly; SameSite=Lax${secure}`
+      )
+    }
     if (admin && !req.isAdmin) {
       res.status(403).json({ message: 'Acceso solo para administradores' })
       return false

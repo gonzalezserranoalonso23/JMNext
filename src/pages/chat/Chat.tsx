@@ -6,7 +6,8 @@ import { useAuthStore } from '@/store/auth'
 import {
   getChatContacts,
   getChatMessages,
-  markChatRead
+  markChatRead,
+  postChatMessage
 } from '@/services/chat.services'
 import { Button } from '@/components/atoms/button'
 import { Card } from '@/components/atoms/card'
@@ -74,9 +75,11 @@ const Chat = () => {
     let reconnectTimer: ReturnType<typeof setTimeout> | undefined
     const connect = () => {
       if (disposed) return
-      // Authentication is sent by the HttpOnly jm-auth cookie; never put the
-      // bearer token in a URL where a proxy or access log could retain it.
-      const socket = new WebSocket(`${protocol}://${window.location.host}/ws`)
+      // Prefer the HttpOnly cookie. The subprotocol fallback supports sessions
+      // created before that cookie existed, without putting the token in a URL.
+      const socket = new WebSocket(`${protocol}://${window.location.host}/ws`, [
+        `jm-auth.${token}`
+      ])
       socketRef.current = socket
       socket.onopen = () => setConnected(true)
       socket.onerror = () => setConnected(false)
@@ -130,19 +133,33 @@ const Chat = () => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages])
 
-  const sendMessage = (event: FormEvent) => {
+  const sendMessage = async (event: FormEvent) => {
     event.preventDefault()
     const clean = body.trim()
-    if (!clean || !contact || socketRef.current?.readyState !== WebSocket.OPEN)
-      return
-    socketRef.current.send(
-      JSON.stringify({
-        type: 'chat:send',
-        recipientId: contact._id,
-        body: clean
-      })
-    )
-    setBody('')
+    if (!clean || !contact) return
+    try {
+      if (socketRef.current?.readyState === WebSocket.OPEN) {
+        socketRef.current.send(
+          JSON.stringify({
+            type: 'chat:send',
+            recipientId: contact._id,
+            body: clean
+          })
+        )
+      } else {
+        const message = await postChatMessage(contact._id, clean)
+        setMessages((current) =>
+          current.some((item) => item.id === message.id)
+            ? current
+            : [...current, message]
+        )
+        void queryClient.invalidateQueries({ queryKey: ['chat', 'contacts'] })
+        void queryClient.invalidateQueries({ queryKey: ['chat', 'unread'] })
+      }
+      setBody('')
+    } catch {
+      toast.error('No se pudo enviar el mensaje. Intenta de nuevo.')
+    }
   }
   const contacts = (contactsQuery.data || []) as Contact[]
 
@@ -246,13 +263,13 @@ const Chat = () => {
                 placeholder="Escribe un mensaje…"
                 maxLength={2000}
                 aria-label="Mensaje"
-                disabled={!connected || !contact}
+                disabled={!contact}
               />
               <Button
                 type="submit"
                 size="icon"
                 aria-label="Enviar mensaje"
-                disabled={!body.trim() || !connected || !contact}
+                disabled={!body.trim() || !contact}
               >
                 <Send />
               </Button>

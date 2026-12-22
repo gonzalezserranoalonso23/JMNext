@@ -53,6 +53,12 @@ const parseCookies = (header = '') =>
       })
   )
 
+const tokenFromWebSocketProtocol = (header = '') => {
+  const protocol = header.split(',')[0]?.trim() || ''
+  if (!protocol.startsWith('jm-auth.')) return ''
+  return protocol.slice('jm-auth.'.length)
+}
+
 let pushConfigured = false
 const configurePush = () => {
   if (pushConfigured) return true
@@ -142,7 +148,11 @@ const sendSocketError = (ws, message) => {
 
 await app.prepare()
 const server = createServer((req, res) => handle(req, res))
-const wss = new WebSocketServer({ noServer: true, maxPayload: 64 * 1024 })
+const wss = new WebSocketServer({
+  noServer: true,
+  maxPayload: 64 * 1024,
+  handleProtocols: (protocols) => [...protocols][0] || false
+})
 
 server.on('upgrade', async (request, socket, head) => {
   const url = new URL(request.url, `http://${request.headers.host}`)
@@ -153,7 +163,11 @@ server.on('upgrade', async (request, socket, head) => {
         serverSelectionTimeoutMS: 5000,
         maxPoolSize: 10
       })
-    const token = parseCookies(request.headers.cookie || '')['jm-auth']
+    const token =
+      parseCookies(request.headers.cookie || '')['jm-auth'] ||
+      tokenFromWebSocketProtocol(
+        request.headers['sec-websocket-protocol'] || ''
+      )
     const user = await authenticate(token)
     if (!user) {
       socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n')

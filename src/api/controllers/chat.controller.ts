@@ -6,6 +6,8 @@ import {
   listChatMessages,
   markChatRead
 } from '../services/chat.service'
+import { sendPushToUser } from '../utils/pushService'
+import { logError } from '../utils/logError'
 
 export const getChatContacts = async (req, res) => {
   try {
@@ -48,13 +50,18 @@ export const readChatMessages = async (req, res) => {
 
 export const postChatMessage = async (req, res) => {
   try {
-    res.status(201).json(
-      await createChatMessage({
-        userId: req.userId,
-        recipientId: req.body?.recipientId,
-        body: req.body?.body
-      })
-    )
+    const message = await createChatMessage({
+      userId: req.userId,
+      recipientId: req.body?.recipientId,
+      body: req.body?.body
+    })
+    sendPushToUser(req.body?.recipientId, {
+      title: `Mensaje de ${message.sender.fullName || message.sender.username}`,
+      body: message.body,
+      url: '/chat',
+      tag: `chat-${message.sender.id}`
+    }).catch((error) => logError('push.chat.http', error))
+    res.status(201).json(message)
   } catch (error) {
     if (error.status)
       return res.status(error.status).json({ message: error.message })

@@ -8,3 +8,5 @@ export const getChatUnread = async () =>
   (await axios.get('/api/chat/unread')).data
 export const markChatRead = async (senderId: string) =>
   axios.patch('/api/chat/messages/read', { senderId })
+export const postChatMessage = async (recipientId: string, body: string) =>
+  (await axios.post('/api/chat/messages', { recipientId, body })).data
