@@ -27,9 +27,21 @@ type ChatMessage = {
   sender: { id: string; username: string; fullName?: string }
 }
 
-const formatMessageTime = (value: unknown) => {
-  const date = new Date(value as string)
-  if (Number.isNaN(date.getTime())) return 'Sin fecha'
+const dateFromObjectId = (id: unknown) => {
+  const value = String(id || '')
+  if (!/^[a-f\d]{24}$/i.test(value)) return null
+  const seconds = Number.parseInt(value.slice(0, 8), 16)
+  return Number.isFinite(seconds) ? new Date(seconds * 1000) : null
+}
+
+const formatMessageTime = (value: unknown, id: unknown) => {
+  const rawValue =
+    value && typeof value === 'object' && '$date' in value
+      ? value.$date
+      : value
+  let date = rawValue ? new Date(rawValue as string) : null
+  if (!date || Number.isNaN(date.getTime())) date = dateFromObjectId(id)
+  if (!date || Number.isNaN(date.getTime())) return 'Sin fecha'
   return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 }
 
@@ -251,7 +263,7 @@ const Chat = () => {
                         {message.body}
                       </p>
                       <time className="mt-1 block text-[10px] opacity-60">
-                        {formatMessageTime(message.createdAt)}
+                        {formatMessageTime(message.createdAt, message.id)}
                       </time>
                     </div>
                   </div>

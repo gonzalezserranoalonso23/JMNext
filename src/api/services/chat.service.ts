@@ -3,14 +3,21 @@ import ChatMessage from '../models/chatMessage.model'
 import User from '../models/users.model'
 
 const messageCreatedAt = (message: any) => {
-  if (message.createdAt && !Number.isNaN(new Date(message.createdAt).getTime())) {
-    return message.createdAt
+  const rawCreatedAt =
+    message.createdAt && typeof message.createdAt === 'object'
+      ? message.createdAt.$date
+      : message.createdAt
+  if (rawCreatedAt && !Number.isNaN(new Date(rawCreatedAt).getTime())) {
+    return rawCreatedAt
   }
   if (message._id && typeof message._id.getTimestamp === 'function') {
     return message._id.getTimestamp()
   }
   if (mongoose.isValidObjectId(message._id)) {
     return new mongoose.Types.ObjectId(message._id).getTimestamp()
+  }
+  if (mongoose.isValidObjectId(message.id)) {
+    return new mongoose.Types.ObjectId(message.id).getTimestamp()
   }
   return null
 }

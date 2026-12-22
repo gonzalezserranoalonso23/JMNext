@@ -37,7 +37,9 @@ const serialize = (message) => ({
     message.createdAt ||
     (typeof message._id?.getTimestamp === 'function'
       ? message._id.getTimestamp()
-      : null),
+      : mongoose.isValidObjectId(message._id)
+        ? new mongoose.Types.ObjectId(message._id).getTimestamp()
+        : null),
   sender: safeUser(message.sender),
   recipient: safeUser(message.recipient)
 })
