@@ -7,6 +7,7 @@
  */
 import PushSubscription from '../models/pushNotifications.model'
 import { readVapidKeys } from '../utils/webPush'
+import { logError } from '../utils/logError'
 
 export const getVapidKey = (req, res) => {
   const keys = readVapidKeys()
@@ -22,13 +23,34 @@ export const getVapidKey = (req, res) => {
 export const subscribePush = async (req, res) => {
   const { endpoint, keys, expirationTime } = req.body || {}
 
-  if (!endpoint || !keys?.p256dh || !keys?.auth) {
+  let endpointUrl
+  try {
+    endpointUrl = new URL(endpoint)
+  } catch {
+    endpointUrl = null
+  }
+
+  if (
+    !endpointUrl ||
+    !['http:', 'https:'].includes(endpointUrl.protocol) ||
+    endpoint.length > 2048 ||
+    typeof keys?.p256dh !== 'string' ||
+    typeof keys?.auth !== 'string' ||
+    keys.p256dh.length > 512 ||
+    keys.auth.length > 512
+  ) {
     return res.status(400).json({
       message: 'Se requiere endpoint y keys (p256dh, auth)'
     })
   }
 
   try {
+    const existing = await PushSubscription.exists({ endpoint })
+    if (!existing && (await PushSubscription.countDocuments({ user: req.userId })) >= 10) {
+      return res.status(429).json({
+        message: 'Este usuario ya tiene el máximo de dispositivos registrados'
+      })
+    }
     const subscription = await PushSubscription.findOneAndUpdate(
       { endpoint },
       {
@@ -45,7 +67,7 @@ export const subscribePush = async (req, res) => {
       endpoint: subscription.endpoint
     })
   } catch (error) {
-    console.error(error)
+    logError('push.subscribe', error)
     return res.status(500).json({
       message: 'No se pudo guardar la suscripción'
     })
@@ -61,7 +83,7 @@ export const unsubscribePush = async (req, res) => {
     await PushSubscription.deleteMany(filter)
     return res.status(200).json({ message: 'Suscripción eliminada' })
   } catch (error) {
-    console.error(error)
+    logError('push.unsubscribe', error)
     return res.status(500).json({
       message: 'No se pudo eliminar la suscripción'
     })

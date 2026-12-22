@@ -20,7 +20,8 @@ import {
 const tabClass = (isActive) => {
   let tone = 'text-muted-foreground'
   if (isActive) {
-    tone = 'rounded-lg bg-[#fff2f3] font-semibold text-primary dark:bg-transparent'
+    tone =
+      'rounded-lg bg-[#fff2f3] font-semibold text-primary dark:bg-transparent'
   }
   return cn(
     'relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-md px-1 py-1.5 text-xs font-medium focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
@@ -66,6 +67,7 @@ const MoreLink = ({
   openGroup,
   setOpenGroup,
   pendingCount,
+  chatUnreadCount,
   onNavigate
 }) => {
   if (link.children) {
@@ -151,6 +153,11 @@ const MoreLink = ({
           {link.badge && pendingCount > 0 && (
             <Badge variant="secondary">{pendingCount}</Badge>
           )}
+          {link.to === '/chat' && chatUnreadCount > 0 && (
+            <Badge variant="destructive">
+              {chatUnreadCount > 99 ? '99+' : chatUnreadCount}
+            </Badge>
+          )}
         </>
       )}
     </NavLink>
@@ -161,6 +168,7 @@ const MobileTabBar = ({
   links,
   primary,
   pendingCount,
+  chatUnreadCount,
   showNotifications,
   requestPermission,
   onLogout
@@ -204,7 +212,10 @@ const MobileTabBar = ({
             aria-hidden="true"
             className="mx-auto mb-3 h-1 w-10 rounded-full bg-muted"
           />
-          <nav aria-label="Más opciones de navegación" className="grid min-w-0 gap-1">
+          <nav
+            aria-label="Más opciones de navegación"
+            className="grid min-w-0 gap-1"
+          >
             {links.map((link) => (
               <MoreLink
                 key={link.to || link.label}
@@ -212,6 +223,7 @@ const MobileTabBar = ({
                 openGroup={openGroup}
                 setOpenGroup={setOpenGroup}
                 pendingCount={pendingCount}
+                chatUnreadCount={chatUnreadCount}
                 onNavigate={() => setMoreOpen(false)}
               />
             ))}
@@ -261,8 +273,9 @@ const MobileTabBar = ({
             {primary.map(({ to, label, end, badge }) => {
               const Icon = NAV_ICONS[to]
               const active = isNavPathActive(pathname, to, end)
-              let countLabel = pendingCount
-              if (pendingCount > 99) countLabel = '99+'
+              let countLabel = badge ? pendingCount : 0
+              if (to === '/chat') countLabel = chatUnreadCount
+              if (countLabel > 99) countLabel = '99+'
               return (
                 <NavLink
                   key={to}
@@ -279,7 +292,8 @@ const MobileTabBar = ({
                     )}
                   >
                     <Icon className="h-5 w-5" aria-hidden="true" />
-                    {badge && pendingCount > 0 && (
+                    {((badge && pendingCount > 0) ||
+                      (to === '/chat' && chatUnreadCount > 0)) && (
                       <span className="absolute -right-2 -top-1.5 z-10 min-w-4 rounded-full bg-destructive px-1 text-center text-[10px] leading-4 text-white">
                         {countLabel}
                       </span>

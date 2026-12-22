@@ -17,11 +17,37 @@ const formatMessage = (message: any) => ({
   }
 })
 
-export const listChatContacts = async (userId: string) =>
-  User.find({ _id: { $ne: userId } })
+export const listChatContacts = async (userId: string) => {
+  const contacts = await User.find({ _id: { $ne: userId } })
     .select('_id username fullName')
     .sort({ fullName: 1, username: 1 })
     .lean()
+  const unread = await ChatMessage.aggregate([
+    {
+      $match: {
+        recipient: userId,
+        readAt: null
+      }
+    },
+    { $group: { _id: '$sender', unreadCount: { $sum: 1 } } }
+  ])
+  const unreadBySender = new Map(
+    unread.map((item) => [String(item._id), item.unreadCount])
+  )
+  return contacts.map((contact) => ({
+    ...contact,
+    unreadCount: unreadBySender.get(String(contact._id)) || 0
+  }))
+}
+
+export const getChatUnreadCount = (userId: string) =>
+  ChatMessage.countDocuments({ recipient: userId, readAt: null })
+
+export const markChatRead = async (userId: string, senderId: string) =>
+  ChatMessage.updateMany(
+    { sender: senderId, recipient: userId, readAt: null },
+    { $set: { readAt: new Date() } }
+  )
 
 export const listChatMessages = async (
   userId: string,

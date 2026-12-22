@@ -5,6 +5,7 @@ const PUBLIC_FIELDS = [
   'productName',
   'failedAt'
 ]
+import { logError } from '../utils/logError'
 
 const STATUS_MESSAGES = {
   400: 'La solicitud no es válida',
@@ -88,7 +89,7 @@ export const notFound = (req, res, next) => {
 }
 
 export const publicFailure = (res, status, message, error) => {
-  if (status >= 500) console.error(error)
+  if (status >= 500) logError('api.failure', error)
   return res.status(status).json({ message })
 }
 

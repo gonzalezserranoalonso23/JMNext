@@ -8,7 +8,7 @@ Aplicación unificada de JM-Control con Next.js, TypeScript y Pages Router. El f
 2. Instala dependencias con `pnpm install`.
 3. Inicia la aplicación con `pnpm dev`.
 
-La aplicación queda disponible en `http://localhost:3000`. La API de comprobación es `GET /api/health`.
+La aplicación queda disponible en `http://localhost:3000` (o en el puerto definido por `PORT`). La API de comprobación es `GET /api/health`; responde `503` si MongoDB o las claves VAPID no están listas.
 
 ## Producción
 
@@ -17,16 +17,11 @@ pnpm build
 pnpm start
 ```
 
-No se requiere un servicio separado para el backend: Next ejecuta el handler serverless de `pages/api` y reutiliza los modelos, controladores y middleware de `src/api`.
+El despliegue requiere un proceso Node persistente porque `server.mjs` atiende Next y el WebSocket `/ws`. El proxy debe conservar el encabezado `Upgrade` y reenviar el mismo origen; no es compatible con un runtime serverless que cierre el proceso después de cada request.
 
-Para los recordatorios y cierres automáticos de asistencia, configura un
-scheduler externo que invoque `GET /api/cron/shift-reminders` cada minuto con
-el encabezado `Authorization: Bearer <CRON_SECRET>`. Define `CRON_SECRET` en
-las variables de entorno de producción de Vercel y en el encabezado del
-scheduler. Las funciones serverless no mantienen temporizadores en segundo
-plano entre peticiones. El plan Hobby de Vercel solo permite cron nativo diario,
-por lo que se requiere un scheduler externo para conservar la precisión por
-minuto de estos avisos.
+Las notificaciones push se usan exclusivamente para pendientes asignados y
+mensajes privados del chat. El navegador debe tener permiso de notificaciones y
+una suscripción push activa.
 
 ### Cambio del modelo de caja
 

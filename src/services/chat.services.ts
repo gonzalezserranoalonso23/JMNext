@@ -4,3 +4,7 @@ export const getChatContacts = async () =>
   (await axios.get('/api/chat/contacts')).data
 export const getChatMessages = async (recipientId: string) =>
   (await axios.get('/api/chat/messages', { params: { recipientId } })).data
+export const getChatUnread = async () =>
+  (await axios.get('/api/chat/unread')).data
+export const markChatRead = async (senderId: string) =>
+  axios.patch('/api/chat/messages/read', { senderId })

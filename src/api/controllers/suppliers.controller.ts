@@ -9,6 +9,7 @@
  */
 import SuppliersModel from '../models/suppliers.model'
 import { isValidObjectId } from 'mongoose'
+import { logError } from '../utils/logError'
 import {
   assertUnpaginatedResultLimit,
   createPaginatedResponse,
@@ -60,7 +61,7 @@ const getSuppliers = async (req, res) => {
     if (error.status) {
       return res.status(error.status).json({ message: error.message })
     }
-    console.error(error)
+    logError('suppliers.list', error)
     res.status(500).json({
       message: 'Error al cargar los proveedores'
     })
@@ -77,7 +78,7 @@ const getSupplier = async (req, res) => {
       return res.status(404).json({ message: 'Proveedor no encontrado' })
     res.status(200).json(data)
   } catch (error) {
-    console.error(error)
+    logError('suppliers.get', error)
     res.status(500).json({ message: 'Error al cargar el proveedor' })
   }
 }
@@ -107,7 +108,7 @@ const createSupplier = async (req, res) => {
     const data = await newSupplier.save()
     res.status(201).json(data)
   } catch (error) {
-    console.error(error)
+    logError('suppliers.create', error)
     res.status(500).json({ message: 'Error al crear el proveedor' })
   }
 }
@@ -141,7 +142,7 @@ const updateSupplier = async (req, res) => {
       return res.status(404).json({ message: 'Proveedor no encontrado' })
     res.status(200).json(data)
   } catch (error) {
-    console.error(error)
+    logError('suppliers.update', error)
     res.status(500).json({
       message: 'Error al actualizar el proveedor'
     })
@@ -158,7 +159,7 @@ const deleteSupplier = async (req, res) => {
       return res.status(404).json({ message: 'Proveedor no encontrado' })
     res.status(200).json({ message: 'Proveedor eliminado exitosamente' })
   } catch (error) {
-    console.error(error)
+    logError('suppliers.delete', error)
     res.status(500).json({ message: 'Error al eliminar el proveedor' })
   }
 }

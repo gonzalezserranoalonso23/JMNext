@@ -71,6 +71,7 @@ import {
 } from './controllers/payroll.controller'
 // import { saveHourType } from './controllers/payroll.controller'
 import { RELEASE_VERSION } from './config/release'
+import { logError } from './utils/logError'
 import {
   deleteCashHistoryRecord,
   getCashHistory,
@@ -81,6 +82,8 @@ import {
 import {
   getChatContacts,
   getChatMessages,
+  getChatUnread,
+  readChatMessages,
   postChatMessage
 } from './controllers/chat.controller'
 
@@ -238,8 +241,10 @@ const routes: Route[] = [
   route('POST', 'push/subscribe', subscribePush, { auth: true }),
   route('DELETE', 'push/subscribe', unsubscribePush, { auth: true }),
   route('GET', 'chat/contacts', getChatContacts, { auth: true }),
+  route('GET', 'chat/unread', getChatUnread, { auth: true }),
   route('GET', 'chat/messages', getChatMessages, { auth: true }),
-  route('POST', 'chat/messages', postChatMessage, { auth: true })
+  route('POST', 'chat/messages', postChatMessage, { auth: true }),
+  route('PATCH', 'chat/messages/read', readChatMessages, { auth: true })
 ]
 
 const pathFromRequest = (req: NextApiRequest) => {
@@ -283,7 +288,7 @@ const runAuth = async (
     return true
   } catch (error) {
     if (error instanceof Error && error.message !== 'Invalid session') {
-      console.error('Session validation failed:', error)
+      logError('session.validation', error)
     }
     res.status(401).json({ message: 'Token inválido o expirado' })
     return false

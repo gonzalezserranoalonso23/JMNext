@@ -19,9 +19,10 @@ import {
   MAX_UNPAGINATED_RESULTS
 } from '../utils/pagination'
 import { getVisiblePayment } from '../services/paymentVisibility.service'
+import { logError } from '../utils/logError'
 
 const sendUserError = (res, error, fallback) => {
-  if (!error.status) console.error(error)
+  if (!error.status) logError('users', error)
   res.status(error.status || 500).json({
     message: error.status ? error.message : fallback
   })
@@ -44,7 +45,7 @@ const getAssignableUsers = async (req, res) => {
     if (error.status) {
       return res.status(error.status).json({ message: error.message })
     }
-    console.error(error)
+    logError('users.assignable', error)
     res.status(500).json({ message: 'Error al obtener usuarios' })
   }
 }
@@ -86,7 +87,7 @@ const getUsers = async (req, res) => {
     if (error.status) {
       return res.status(error.status).json({ message: error.message })
     }
-    console.error(error)
+    logError('users.list', error)
     res.status(500).json({ message: 'Error al cargar los usuarios' })
   }
 }
@@ -101,7 +102,7 @@ const getCurrentUser = async (req, res) => {
     res.setHeader('Cache-Control', 'private, no-store')
     res.status(200).json({ ...data, payment })
   } catch (error) {
-    console.error(error)
+    logError('users.profile', error)
     res.status(500).json({ message: 'Error al cargar el perfil' })
   }
 }
@@ -118,7 +119,7 @@ const getUser = async (req, res) => {
       return res.status(404).json({ message: 'Usuario no encontrado' })
     res.status(200).json(data)
   } catch (error) {
-    console.error(error)
+    logError('users.get', error)
     res.status(500).json({ message: 'Error al cargar el usuario' })
   }
 }
@@ -227,7 +228,7 @@ const logoutUser = async (req, res) => {
     setAuthCookie(res, '', 0)
     res.status(200).json({ message: 'Sesión cerrada' })
   } catch (error) {
-    console.error(error)
+    logError('users.logout', error)
     res.status(500).json({ message: 'Error al cerrar sesión' })
   }
 }
@@ -243,7 +244,7 @@ const revokeUserSessions = async (req, res) => {
     await UserModel.updateOne({ _id: id }, { $inc: { tokenVersion: 1 } })
     res.status(200).json({ message: 'Sesiones cerradas' })
   } catch (error) {
-    console.error(error)
+    logError('users.revoke', error)
     res.status(500).json({ message: 'Error al cerrar las sesiones' })
   }
 }

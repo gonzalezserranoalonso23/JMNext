@@ -8,6 +8,7 @@ import { getPagination } from '../utils/pagination'
 import {
   listProducts
 } from '../services/products.service'
+import { logError } from '../utils/logError'
 
 const getProducts = async (req, res) => {
   const pagination = getPagination(req.query)
@@ -22,7 +23,7 @@ const getProducts = async (req, res) => {
     if (error.status) {
       return res.status(error.status).json({ message: error.message })
     }
-    console.error(error)
+    logError('products.list', error)
     return res.status(500).json({ message: 'Error al cargar los productos' })
   }
 }
@@ -40,7 +41,7 @@ const getProduct = async (req, res) => {
       return res.status(404).json({ message: 'Producto no encontrado' })
     res.status(200).json(data)
   } catch (error) {
-    console.error(error)
+    logError('products.get', error)
     res.status(500).json({ message: 'Error al cargar el producto' })
   }
 }
@@ -92,7 +93,7 @@ const createProduct = async (req, res) => {
     const data = await newProduct.save()
     res.status(201).json(data)
   } catch (error) {
-    console.error(error)
+    logError('products.create', error)
     res.status(500).json({ message: 'Error al crear el producto' })
   }
 }
@@ -134,7 +135,7 @@ const updateProduct = async (req, res) => {
       return res.status(404).json({ message: 'Producto no encontrado' })
     res.status(200).json(data)
   } catch (error) {
-    console.error(error)
+    logError('products.update', error)
     res.status(500).json({
       message: 'Error al actualizar el producto'
     })
@@ -151,7 +152,7 @@ const deleteProduct = async (req, res) => {
       return res.status(404).json({ message: 'Producto no encontrado' })
     res.status(200).json({ message: 'Producto eliminado exitosamente' })
   } catch (error) {
-    console.error(error)
+    logError('products.delete', error)
     res.status(500).json({ message: 'Error al eliminar el producto' })
   }
 }

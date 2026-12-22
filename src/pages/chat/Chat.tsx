@@ -1,14 +1,24 @@
 import { FormEvent, useEffect, useRef, useState } from 'react'
 import { MessageCircle, Send, Wifi, WifiOff } from 'lucide-react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { toast } from 'react-hot-toast'
 import { useAuthStore } from '@/store/auth'
-import { getChatContacts, getChatMessages } from '@/services/chat.services'
+import {
+  getChatContacts,
+  getChatMessages,
+  markChatRead
+} from '@/services/chat.services'
 import { Button } from '@/components/atoms/button'
 import { Card } from '@/components/atoms/card'
 import { Input } from '@/components/atoms/input'
 import PageShell from '@/components/templates/PageShell'
 
-type Contact = { _id: string; username: string; fullName?: string }
+type Contact = {
+  _id: string
+  username: string
+  fullName?: string
+  unreadCount?: number
+}
 type ChatMessage = {
   id: string
   body: string
@@ -19,11 +29,13 @@ type ChatMessage = {
 const Chat = () => {
   const token = useAuthStore((state) => state.auth)
   const currentUser = useAuthStore((state) => state.profile)
+  const queryClient = useQueryClient()
   const [contact, setContact] = useState<Contact | null>(null)
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [body, setBody] = useState('')
   const [connected, setConnected] = useState(false)
   const socketRef = useRef<WebSocket | null>(null)
+  const contactRef = useRef<Contact | null>(null)
   const bottomRef = useRef<HTMLDivElement | null>(null)
   const contactsQuery = useQuery({
     queryKey: ['chat', 'contacts'],
@@ -42,34 +54,78 @@ const Chat = () => {
     setMessages(messagesQuery.data?.messages || [])
   }, [messagesQuery.data])
   useEffect(() => {
+    contactRef.current = contact
+  }, [contact])
+  useEffect(() => {
+    if (!contact) return
+    void markChatRead(contact._id)
+      .then(() => {
+        void queryClient.invalidateQueries({ queryKey: ['chat', 'contacts'] })
+        void queryClient.invalidateQueries({ queryKey: ['chat', 'unread'] })
+      })
+      .catch(() => {
+        toast.error('No se pudo marcar la conversación como leída')
+      })
+  }, [contact, queryClient])
+  useEffect(() => {
     if (!token || typeof window === 'undefined') return undefined
     const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws'
-    const socket = new WebSocket(
-      `${protocol}://${window.location.host}/ws?token=${encodeURIComponent(token)}`
-    )
-    socketRef.current = socket
-    socket.onopen = () => setConnected(true)
-    socket.onclose = () => setConnected(false)
-    socket.onmessage = (event) => {
-      const data = JSON.parse(event.data)
-      if (data.type !== 'chat:message') return
-      const message = data.message
-      if (
-        contact &&
-        (message.sender.id === contact._id ||
-          message.recipient.id === contact._id)
-      )
-        setMessages((current) =>
-          current.some((item) => item.id === message.id)
-            ? current
-            : [...current, message]
-        )
+    let disposed = false
+    let reconnectTimer: ReturnType<typeof setTimeout> | undefined
+    const connect = () => {
+      if (disposed) return
+      // Authentication is sent by the HttpOnly jm-auth cookie; never put the
+      // bearer token in a URL where a proxy or access log could retain it.
+      const socket = new WebSocket(`${protocol}://${window.location.host}/ws`)
+      socketRef.current = socket
+      socket.onopen = () => setConnected(true)
+      socket.onerror = () => setConnected(false)
+      socket.onclose = () => {
+        setConnected(false)
+        if (!disposed) reconnectTimer = setTimeout(connect, 1500)
+      }
+      socket.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data)
+          if (data.type === 'chat:error') {
+            toast.error(data.message || 'No se pudo enviar el mensaje')
+            return
+          }
+          if (data.type !== 'chat:message') return
+          const message = data.message
+          if (message.sender.username !== currentUser) {
+            toast(
+              `${message.sender.fullName || message.sender.username}: ${message.body}`,
+              { duration: 5000 }
+            )
+          }
+          void queryClient.invalidateQueries({ queryKey: ['chat', 'contacts'] })
+          void queryClient.invalidateQueries({ queryKey: ['chat', 'unread'] })
+          const activeContact = contactRef.current
+          if (
+            activeContact &&
+            (message.sender.id === activeContact._id ||
+              message.recipient.id === activeContact._id)
+          )
+            setMessages((current) =>
+              current.some((item) => item.id === message.id)
+                ? current
+                : [...current, message]
+            )
+        } catch {
+          toast.error('Se recibió un mensaje inválido del servidor')
+        }
+      }
     }
+    connect()
     return () => {
-      socket.close()
+      disposed = true
+      if (reconnectTimer) clearTimeout(reconnectTimer)
+      socketRef.current?.close()
       socketRef.current = null
+      setConnected(false)
     }
-  }, [token, contact])
+  }, [token, currentUser, queryClient])
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages])
@@ -108,9 +164,14 @@ const Chat = () => {
                   className={`flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm ${contact?._id === item._id ? 'bg-accent font-semibold' : 'hover:bg-accent/60'}`}
                 >
                   <MessageCircle className="size-4 shrink-0" />
-                  <span className="truncate">
+                  <span className="min-w-0 flex-1 truncate">
                     {item.fullName || item.username}
                   </span>
+                  {item.unreadCount > 0 && (
+                    <span className="rounded-full bg-destructive px-1.5 text-[10px] leading-4 text-white">
+                      {item.unreadCount > 99 ? '99+' : item.unreadCount}
+                    </span>
+                  )}
                 </button>
               ))}
             </div>

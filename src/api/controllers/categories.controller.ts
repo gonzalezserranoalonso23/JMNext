@@ -9,6 +9,7 @@
  */
 import CategoriesModel from '../models/categories.model'
 import { isValidObjectId } from 'mongoose'
+import { logError } from '../utils/logError'
 import {
   assertUnpaginatedResultLimit,
   createPaginatedResponse,
@@ -48,7 +49,7 @@ const getCategories = async (req, res) => {
     if (error.status) {
       return res.status(error.status).json({ message: error.message })
     }
-    console.error(error)
+    logError('categories.list', error)
     res.status(500).json({ message: 'Error al cargar las categorías' })
   }
 }
@@ -63,7 +64,7 @@ const getCategory = async (req, res) => {
       return res.status(404).json({ message: 'Categoría no encontrada' })
     res.status(200).json(data)
   } catch (error) {
-    console.error(error)
+    logError('categories.get', error)
     res.status(500).json({ message: 'Error al cargar la categoría' })
   }
 }
@@ -79,7 +80,7 @@ const createCategory = async (req, res) => {
     const data = await newCategory.save()
     res.status(201).json(data)
   } catch (error) {
-    console.error(error)
+    logError('categories.create', error)
     res.status(500).json({ message: 'Error al crear la categoría' })
   }
 }
@@ -99,7 +100,7 @@ const updateCategory = async (req, res) => {
       return res.status(404).json({ message: 'Categoría no encontrada' })
     res.status(200).json(data)
   } catch (error) {
-    console.error(error)
+    logError('categories.update', error)
     res.status(500).json({
       message: 'Error al actualizar la categoría'
     })
@@ -116,7 +117,7 @@ const deleteCategory = async (req, res) => {
       return res.status(404).json({ message: 'Categoría no encontrada' })
     res.status(200).json({ message: 'Categoría eliminada exitosamente' })
   } catch (error) {
-    console.error(error)
+    logError('categories.delete', error)
     res.status(500).json({ message: 'Error al eliminar la categoría' })
   }
 }

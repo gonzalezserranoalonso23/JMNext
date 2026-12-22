@@ -5,10 +5,11 @@ import PaymentStatusMigration from '../models/paymentStatusMigration.model'
 import User from '../models/users.model'
 import { createPaginatedResponse, getPagination } from '../utils/pagination'
 import { normalizeError } from '../middleware/handleErrors'
+import { logError } from '../utils/logError'
 
 const failure = (res, error) => {
   const normalized = normalizeError(error)
-  if (normalized.status >= 500) console.error('Payroll request failed:', error)
+  if (normalized.status >= 500) logError('payroll', error)
   return res.status(normalized.status).json({
     message: normalized.status >= 500 ? 'No se pudo completar la operación' : normalized.message
   })

@@ -9,11 +9,12 @@ import {
   mexicoCityDate,
   mexicoCityWeekday
 } from '../services/attendance.service'
+import { logError } from '../utils/logError'
 
 export { mexicoCityDate, mexicoCityWeekday }
 
 const sendError = (res, error, fallback) => {
-  if (!error.status) console.error(error)
+  if (!error.status) logError('attendance', error)
   res.status(error.status || 500).json({
     message: error.status ? error.message : fallback
   })

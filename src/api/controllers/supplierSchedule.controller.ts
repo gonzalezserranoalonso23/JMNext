@@ -1,5 +1,6 @@
 import Suppliers from '../models/suppliers.model'
 import { accentInsensitiveRegex } from '../utils/pagination'
+import { logError } from '../utils/logError'
 
 export const supplierDay = (now = new Date()) => new Intl.DateTimeFormat('es-MX', {
   weekday: 'long', timeZone: 'America/Mexico_City'
@@ -21,7 +22,7 @@ export const getTodaySuppliers = async (_req, res) => {
     res.setHeader('Cache-Control', 'private, no-store')
     return res.json({ day, orders, deliveries })
   } catch (error) {
-    console.error('Supplier schedule failed:', error)
+    logError('supplier-schedule', error)
     return res.status(500).json({ message: 'No se pudieron cargar los proveedores de hoy' })
   }
 }

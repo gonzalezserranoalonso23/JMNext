@@ -10,6 +10,7 @@
  */
 import DailyInformation from '../models/dailyInformation.model'
 import { isValidObjectId } from 'mongoose'
+import { logError } from '../utils/logError'
 import {
   accentInsensitiveRegex,
   assertUnpaginatedResultLimit,
@@ -107,7 +108,7 @@ const getDailyInformations = async (req, res) => {
     if (error.status) {
       return res.status(error.status).json({ message: error.message })
     }
-    console.error(error)
+    logError('daily-information.list', error)
     return res.status(500).json({
       message: 'Hubo un error al cargar las informaciones diarias!'
     })
@@ -128,7 +129,7 @@ const getDailyInformation = (req, res) => {
       res.status(200).json(data)
     })
     .catch((error) => {
-      console.error(error)
+      logError('daily-information.get', error)
       res.status(500).json({
         message: 'Hubo un error al cargar la información diaria!'
       })
@@ -140,7 +141,7 @@ const createDailyInformation = async (req, res) => {
     const data = await DailyInformation.create(normalizeDailyPayload(req.body))
     return res.status(201).json(data)
   } catch (error) {
-    console.error(error)
+    logError('daily-information.create', error)
     return res.status(error.status || 500).json({
       message: error.status ? error.message : 'Ha ocurrido un error al crear la información diaria '
     })
@@ -160,7 +161,7 @@ const updateDailyInformation = async (req, res) => {
     if (!data) return res.status(404).json({ message: 'Información diaria no encontrada' })
     return res.status(200).json(data)
   } catch (error) {
-    console.error(error)
+    logError('daily-information.update', error)
     return res.status(error.status || 500).json({
       message: error.status ? error.message : 'Ha ocurrido un error al actualizar la información diaria'
     })
@@ -182,7 +183,7 @@ const deleteDailyInformation = (req, res) => {
         .json({ message: 'Información diaria eliminada exitosamente' })
     })
     .catch((error) => {
-      console.error(error)
+      logError('daily-information.delete', error)
       res.status(500).json({
         message: 'Ha ocurrido un error al eliminar la información diaria'
       })

@@ -50,8 +50,7 @@ vi.mock('@/components/organisms/AccountProfile', () => ({
   default: () => null
 }))
 
-const renderNav = (initialPath = '/home') =>
-  render(<Navigate />)
+const renderNav = (initialPath = '/home') => render(<Navigate />)
 
 describe('Navigate de administrador', () => {
   afterEach(() => {
@@ -64,9 +63,7 @@ describe('Navigate de administrador', () => {
   it('muestra el nombre accesible de la aplicación', () => {
     renderNav('/daily-information')
 
-    expect(
-      screen.getByRole('link', { name: 'JM Panel' })
-    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'JM Panel' })).toBeInTheDocument()
   })
 
   it('muestra la navegación administrativa en el orden definido', () => {
@@ -79,6 +76,7 @@ describe('Navigate de administrador', () => {
       'Productos',
       'Proveedores',
       'Caja',
+      'Chat',
       'Reportes'
     ])
   })
@@ -135,9 +133,10 @@ describe('Navigate de administrador', () => {
     expect(
       screen.getByRole('link', { name: 'Historial de cajas' })
     ).toHaveAttribute('href', '/cash-history')
-    expect(
-      screen.getByRole('link', { name: 'Asistencias' })
-    ).toHaveAttribute('href', '/attendance')
+    expect(screen.getByRole('link', { name: 'Asistencias' })).toHaveAttribute(
+      'href',
+      '/attendance'
+    )
     expect(screen.queryByRole('link', { name: 'Bajo stock' })).toBeNull()
   })
 
@@ -149,9 +148,10 @@ describe('Navigate de administrador', () => {
     await user.click(screen.getByRole('button', { name: 'Reportes' }))
 
     expect(screen.getByRole('link', { name: 'Ventas' })).toBeTruthy()
-    expect(
-      screen.getByRole('link', { name: 'Asistencias' })
-    ).toHaveAttribute('href', '/attendance')
+    expect(screen.getByRole('link', { name: 'Asistencias' })).toHaveAttribute(
+      'href',
+      '/attendance'
+    )
     expect(screen.queryByRole('link', { name: 'Bajo stock' })).toBeNull()
   })
 

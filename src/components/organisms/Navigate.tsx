@@ -8,6 +8,7 @@ import { toast } from 'react-hot-toast'
 import { useAuthStore } from '@/store/auth'
 import { useGetCurrentUser } from '@/features/users.features'
 import { useGetPendingTasks } from '@/features/tasks.features'
+import { getChatUnread } from '@/services/chat.services'
 import { hasFullAccess, sessionRole } from '@/auth/access'
 import { logout } from '@/services/users.services'
 import useTaskNotifications from '@/hooks/useTaskNotifications'
@@ -25,8 +26,12 @@ import {
 } from '@/components/molecules/LogoutButton'
 import useServiceWorkerUpdate from '@/hooks/useServiceWorkerUpdate'
 
-const ProductLookup = lazy(() => import('@/pages/home/components/ProductLookup'))
-const AccountProfile = lazy(() => import('@/components/organisms/AccountProfile'))
+const ProductLookup = lazy(
+  () => import('@/pages/home/components/ProductLookup')
+)
+const AccountProfile = lazy(
+  () => import('@/components/organisms/AccountProfile')
+)
 
 const navItemClass = (active) => {
   let tone =
@@ -165,7 +170,7 @@ const NotifyButton = ({ show, onRequest }) => {
   )
 }
 
-const DesktopLink = ({ link, pendingCount }) => {
+const DesktopLink = ({ link, pendingCount, chatUnreadCount }) => {
   if (link.children) {
     return (
       <NavGroup label={link.label} items={link.children} icon={link.icon} />
@@ -187,6 +192,11 @@ const DesktopLink = ({ link, pendingCount }) => {
           {pendingCount}
         </Badge>
       )}
+      {link.to === '/chat' && chatUnreadCount > 0 && (
+        <Badge variant="destructive" className="pointer-events-none px-1.5">
+          {chatUnreadCount > 99 ? '99+' : chatUnreadCount}
+        </Badge>
+      )}
     </NavLink>
   )
 }
@@ -196,7 +206,25 @@ const Navigate = () => {
   const logOut = useAuthStore((state) => state.logOut)
   const isAdmin = useAuthStore((state) => state.isAdmin)
   const { data: me } = useGetCurrentUser()
-  const shouldLoadPendingTasks = pathname === '/home' || pathname === '/todolist'
+  const [chatUnreadCount, setChatUnreadCount] = useState(0)
+  useEffect(() => {
+    let cancelled = false
+    const refresh = () => {
+      getChatUnread()
+        .then((data) => {
+          if (!cancelled) setChatUnreadCount(Number(data?.count) || 0)
+        })
+        .catch(() => {})
+    }
+    refresh()
+    const timer = window.setInterval(refresh, 30_000)
+    return () => {
+      cancelled = true
+      window.clearInterval(timer)
+    }
+  }, [])
+  const shouldLoadPendingTasks =
+    pathname === '/home' || pathname === '/todolist'
   const { tasks: pendingTasks, total: pendingCount } = useGetPendingTasks({
     enabled: shouldLoadPendingTasks
   })
@@ -226,9 +254,7 @@ const Navigate = () => {
           className="app-nav fixed left-0 right-0 top-0 z-50 border-b border-border bg-background/95 text-foreground backdrop-blur-md"
         >
           <div
-            className={cn(
-              'mx-auto w-full max-w-[1760px] px-3 sm:px-6 xl:px-8'
-            )}
+            className={cn('mx-auto w-full max-w-[1760px] px-3 sm:px-6 xl:px-8')}
           >
             <div className="flex h-14 min-w-0 items-center gap-2 xl:h-16 xl:gap-3">
               <Link
@@ -242,9 +268,7 @@ const Navigate = () => {
                   height="44"
                   className="app-brand-logo h-11 w-11 shrink-0 rounded-md"
                 />
-                <span
-                  className="sr-only 2xl:not-sr-only 2xl:inline"
-                >
+                <span className="sr-only 2xl:not-sr-only 2xl:inline">
                   JM Panel
                 </span>
               </Link>
@@ -260,6 +284,7 @@ const Navigate = () => {
                     key={link.to || link.label}
                     link={link}
                     pendingCount={pendingCount}
+                    chatUnreadCount={chatUnreadCount}
                   />
                 ))}
               </div>
@@ -286,6 +311,7 @@ const Navigate = () => {
         links={moreLinks}
         primary={primary}
         pendingCount={pendingCount}
+        chatUnreadCount={chatUnreadCount}
         showNotifications={notifyInHeader}
         requestPermission={requestPermission}
         onLogout={handleLogOut}

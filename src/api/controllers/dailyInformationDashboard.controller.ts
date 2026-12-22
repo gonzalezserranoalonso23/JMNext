@@ -1,4 +1,5 @@
 import DailyInformation from '../models/dailyInformation.model'
+import { logError } from '../utils/logError'
 
 const DASHBOARD_HISTORY_DAYS = 120
 
@@ -76,7 +77,7 @@ const getDailyInformationDashboard = async (_req, res) => {
       historical
     })
   } catch (error) {
-    console.error(error)
+    logError('daily-information.dashboard', error)
     return res.status(500).json({ message: 'Hubo un error al cargar el dashboard de ventas' })
   }
 }

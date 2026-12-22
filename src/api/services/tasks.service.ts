@@ -9,6 +9,7 @@ import {
   MAX_UNPAGINATED_RESULTS
 } from '../utils/pagination'
 import { sendPushToUser } from '../utils/pushService'
+import { logError } from '../utils/logError'
 
 const asId = (value) => {
   if (!value) return ''
@@ -47,7 +48,7 @@ const notifyAssignee = (userId, task) => {
     url: '/todolist',
     tag: String(task._id || 'task')
   }).catch((error) => {
-    console.error('Error al enviar la notificación del pendiente', error)
+    logError('push.task', error)
   })
 }
 
@@ -103,7 +104,11 @@ export const listTasks = async (
   return pageOf(taskScope(actor), sort || { createdAt: -1 }, pg)
 }
 
-export const listTasksByStatus = async (status: any, query: any = {}, actor: any = {}) => {
+export const listTasksByStatus = async (
+  status: any,
+  query: any = {},
+  actor: any = {}
+) => {
   const pg = readPage(query)
   if (pg.error) {
     const error = new Error(pg.error)
@@ -164,7 +169,13 @@ export const createTaskRecord = async ({ body, userId, isAdmin }: any) => {
   return populatedTask
 }
 
-export const updateTaskRecord = async ({ id, body, userId, isAdmin, req }: any) => {
+export const updateTaskRecord = async ({
+  id,
+  body,
+  userId,
+  isAdmin,
+  req
+}: any) => {
   if (!isValidObjectId(id)) {
     const error = new Error('ID inválido')
     error.status = 400
@@ -182,6 +193,9 @@ export const updateTaskRecord = async ({ id, body, userId, isAdmin, req }: any) 
     throw error
   }
 
+  const previousAssignee = asId(task.assignedTo)
+  let nextAssignee = previousAssignee
+
   const { title, description, priority, status, assignedTo } = body
 
   if (title) task.title = title
@@ -197,6 +211,7 @@ export const updateTaskRecord = async ({ id, body, userId, isAdmin, req }: any) 
     }
     assertSelfAssignment(assignee, userId, isAdmin)
     task.assignedTo = assignee
+    nextAssignee = asId(assignee)
   }
 
   if (status && status !== task.status) {
@@ -212,6 +227,13 @@ export const updateTaskRecord = async ({ id, body, userId, isAdmin, req }: any) 
 
   await task.save()
   const updatedTask = await withUsers(Task.findById(id)).lean()
+  if (
+    task.status === TASK_STATUS.pending &&
+    nextAssignee &&
+    nextAssignee !== previousAssignee
+  ) {
+    notifyAssignee(nextAssignee, updatedTask)
+  }
   return updatedTask
 }
 

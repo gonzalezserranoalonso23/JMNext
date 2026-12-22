@@ -6,6 +6,7 @@ import {
   getPagination
 } from '../utils/pagination'
 import { countedTotal, DENOMINATIONS } from '@/utils/cash'
+import { logError } from '../utils/logError'
 
 const badRequest = (message) => Object.assign(new Error(message), { status: 400 })
 
@@ -67,7 +68,7 @@ const mexicoDateBoundary = (value, nextDay = false) => {
 }
 
 const sendError = (res, error, fallback) => {
-  if (!error.status) console.error(error)
+  if (!error.status) logError('cash', error)
   res
     .status(error.status || 500)
     .json({ message: error.status ? error.message : fallback })

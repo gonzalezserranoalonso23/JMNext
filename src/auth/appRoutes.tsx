@@ -16,7 +16,8 @@ const loaders: Record<string, RouteLoader> = {
   '/daily-information': () =>
     import('@/pages/daily-information/DailyInformation'),
   '/todolist': () => import('@/pages/todolist/ToDoList'),
-  '/users': () => import('@/pages/users/Users')
+  '/users': () => import('@/pages/users/Users'),
+  '/chat': () => import('@/pages/chat/Chat')
 }
 
 const pages = Object.fromEntries(
