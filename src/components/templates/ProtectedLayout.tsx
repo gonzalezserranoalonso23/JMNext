@@ -16,6 +16,7 @@ const PAGE_TITLES = {
   '/attendance': 'Asistencias',
   '/catalogs': 'Catálogo',
   '/users': 'Usuarios',
+  '/chat': 'Chat',
   '/products': 'Productos',
   '/suppliers': 'Proveedores',
   '/cash': 'Caja',
@@ -64,7 +65,12 @@ const ProtectedLayout = ({ children }: PropsWithChildren) => {
       >
         Saltar al contenido principal
       </a>
-      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+      <div
+        className="sr-only"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
         {announcement}
       </div>
       <Navigate />

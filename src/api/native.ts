@@ -63,7 +63,12 @@ import {
 } from './controllers/users.controller'
 import User from './models/users.model'
 import { getTodaySuppliers } from './controllers/supplierSchedule.controller'
-import { getHourTypes, getPayments, savePayment, markPaymentPaid } from './controllers/payroll.controller'
+import {
+  getHourTypes,
+  getPayments,
+  savePayment,
+  markPaymentPaid
+} from './controllers/payroll.controller'
 // import { saveHourType } from './controllers/payroll.controller'
 import { RELEASE_VERSION } from './config/release'
 import {
@@ -73,6 +78,11 @@ import {
   openCashRegister,
   closeCashRegister
 } from './controllers/cash.controller'
+import {
+  getChatContacts,
+  getChatMessages,
+  postChatMessage
+} from './controllers/chat.controller'
 
 type NativeRequest = NextApiRequest & {
   params: Record<string, string>
@@ -126,8 +136,14 @@ const routes: Route[] = [
   // route('PUT', 'hour-types/([^/]+)', saveHourType, { auth: true, admin: true }),
   route('GET', 'payment-history', getPayments, { auth: true, admin: true }),
   route('POST', 'payment-history', savePayment, { auth: true, admin: true }),
-  route('PATCH', 'payment-history/([^/]+)/paid', markPaymentPaid, { auth: true, admin: true }),
-  route('PUT', 'payment-history/([^/]+)', savePayment, { auth: true, admin: true }),
+  route('PATCH', 'payment-history/([^/]+)/paid', markPaymentPaid, {
+    auth: true,
+    admin: true
+  }),
+  route('PUT', 'payment-history/([^/]+)', savePayment, {
+    auth: true,
+    admin: true
+  }),
   route('POST', 'users/login', loginUser),
   route('POST', 'users/logout', logoutUser, { auth: true }),
   route('POST', 'users/([^/]+)/logout', revokeUserSessions, {
@@ -180,10 +196,17 @@ const routes: Route[] = [
     admin: true
   }),
 
-  route('GET', 'daily-information', getDailyInformations, { auth: true, admin: true }),
-  route('GET', 'daily-information/dashboard', getDailyInformationDashboard, { auth: true, admin: true }),
+  route('GET', 'daily-information', getDailyInformations, {
+    auth: true,
+    admin: true
+  }),
+  route('GET', 'daily-information/dashboard', getDailyInformationDashboard, {
+    auth: true,
+    admin: true
+  }),
   route('GET', 'daily-information/([^/]+)', getDailyInformation, {
-    auth: true, admin: true
+    auth: true,
+    admin: true
   }),
   route('POST', 'daily-information', createDailyInformation, {
     auth: true,
@@ -213,7 +236,10 @@ const routes: Route[] = [
 
   route('GET', 'push/vapid-public-key', getVapidKey, { auth: true }),
   route('POST', 'push/subscribe', subscribePush, { auth: true }),
-  route('DELETE', 'push/subscribe', unsubscribePush, { auth: true })
+  route('DELETE', 'push/subscribe', unsubscribePush, { auth: true }),
+  route('GET', 'chat/contacts', getChatContacts, { auth: true }),
+  route('GET', 'chat/messages', getChatMessages, { auth: true }),
+  route('POST', 'chat/messages', postChatMessage, { auth: true })
 ]
 
 const pathFromRequest = (req: NextApiRequest) => {
@@ -221,7 +247,11 @@ const pathFromRequest = (req: NextApiRequest) => {
   return pathname.replace(/^\/api\/?/, '').replace(/\/+$/, '')
 }
 
-const runAuth = async (req: NativeRequest, res: NextApiResponse, admin: boolean) => {
+const runAuth = async (
+  req: NativeRequest,
+  res: NextApiResponse,
+  admin: boolean
+) => {
   const authorization = Array.isArray(req.headers.authorization)
     ? req.headers.authorization[0]
     : req.headers.authorization
@@ -235,7 +265,8 @@ const runAuth = async (req: NativeRequest, res: NextApiResponse, admin: boolean)
     const claims = jwt.verify(token, process.env.SECURITY_JM, {
       algorithms: ['HS256']
     }) as SessionClaims
-    if (!claims?.id || claims.sv !== RELEASE_VERSION) throw new Error('Invalid session')
+    if (!claims?.id || claims.sv !== RELEASE_VERSION)
+      throw new Error('Invalid session')
 
     const user = await User.findAuthState(claims.id)
     if (!user || (user.tokenVersion ?? 0) !== (claims.tv ?? 0)) {
@@ -264,7 +295,9 @@ export const dispatchNativeApi = async (
   res: NextApiResponse
 ) => {
   const path = pathFromRequest(req)
-  const match = routes.find((item) => item.method === req.method && item.pattern.test(path))
+  const match = routes.find(
+    (item) => item.method === req.method && item.pattern.test(path)
+  )
 
   if (!match) {
     return res.status(404).json({ message: 'Ruta no encontrada' })

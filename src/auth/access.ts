@@ -15,7 +15,8 @@ export const routeRules = [
   { path: '/attendance', adminOnly: true },
   { path: '/daily-information', adminOnly: true },
   { path: '/todolist' },
-  { path: '/users', adminOnly: true }
+  { path: '/users', adminOnly: true },
+  { path: '/chat' }
 ]
 
 export const matchRoute = (pathname) =>

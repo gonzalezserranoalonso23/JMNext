@@ -10,7 +10,8 @@ import {
   PackageSearch,
   Tags,
   Truck,
-  UsersRound
+  UsersRound,
+  MessageCircle
 } from 'lucide-react'
 
 export const NAV_ICONS = {
@@ -26,7 +27,8 @@ export const NAV_ICONS = {
   '/cash': Banknote,
   '/cash-history': Banknote,
   '/todolist': ListTodo,
-  '/users': UsersRound
+  '/users': UsersRound,
+  '/chat': MessageCircle
 }
 
 const STAFF_LINKS = [
@@ -34,17 +36,13 @@ const STAFF_LINKS = [
   { to: '/todolist', label: 'Pendientes', badge: true },
   { to: '/products', label: 'Productos' },
   { to: '/suppliers', label: 'Proveedores' },
-  { to: '/cash', label: 'Caja' }
+  { to: '/cash', label: 'Caja' },
+  { to: '/chat', label: 'Chat' }
 ]
 
 const LIMITED_LINKS = STAFF_LINKS
 
-const LIMITED_PRIMARY = [
-  '/home',
-  '/todolist',
-  '/suppliers',
-  '/products'
-]
+const LIMITED_PRIMARY = ['/home', '/todolist', '/suppliers', '/products']
 
 const ADMIN_LINKS = [
   { to: '/home', label: 'Inicio', end: true },
@@ -53,6 +51,7 @@ const ADMIN_LINKS = [
   { to: '/products', label: 'Productos' },
   { to: '/suppliers', label: 'Proveedores' },
   { to: '/cash', label: 'Caja' },
+  { to: '/chat', label: 'Chat' },
   {
     label: 'Reportes',
     icon: NAV_ICONS['/reports'],
@@ -100,7 +99,7 @@ export const PRIMARY_TABS = [
   '/home',
   '/todolist',
   '/daily-information',
-  '/products',
+  '/products'
 ]
 
 export const splitMobileTabs = (links, isAdmin = false) => {
