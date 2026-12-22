@@ -27,6 +27,12 @@ type ChatMessage = {
   sender: { id: string; username: string; fullName?: string }
 }
 
+const formatMessageTime = (value: unknown) => {
+  const date = new Date(value as string)
+  if (Number.isNaN(date.getTime())) return 'Sin fecha'
+  return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+}
+
 const Chat = () => {
   const token = useAuthStore((state) => state.auth)
   const currentUser = useAuthStore((state) => state.profile)
@@ -245,10 +251,7 @@ const Chat = () => {
                         {message.body}
                       </p>
                       <time className="mt-1 block text-[10px] opacity-60">
-                        {new Date(message.createdAt).toLocaleTimeString([], {
-                          hour: '2-digit',
-                          minute: '2-digit'
-                        })}
+                        {formatMessageTime(message.createdAt)}
                       </time>
                     </div>
                   </div>
