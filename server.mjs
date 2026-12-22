@@ -33,7 +33,11 @@ const safeUser = (user) => ({
 const serialize = (message) => ({
   id: String(message._id),
   body: message.body,
-  createdAt: message.createdAt,
+  createdAt:
+    message.createdAt ||
+    (typeof message._id?.getTimestamp === 'function'
+      ? message._id.getTimestamp()
+      : null),
   sender: safeUser(message.sender),
   recipient: safeUser(message.recipient)
 })

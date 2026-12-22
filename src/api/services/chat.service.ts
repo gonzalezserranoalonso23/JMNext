@@ -1,10 +1,24 @@
+import mongoose from 'mongoose'
 import ChatMessage from '../models/chatMessage.model'
 import User from '../models/users.model'
+
+const messageCreatedAt = (message: any) => {
+  if (message.createdAt && !Number.isNaN(new Date(message.createdAt).getTime())) {
+    return message.createdAt
+  }
+  if (message._id && typeof message._id.getTimestamp === 'function') {
+    return message._id.getTimestamp()
+  }
+  if (mongoose.isValidObjectId(message._id)) {
+    return new mongoose.Types.ObjectId(message._id).getTimestamp()
+  }
+  return null
+}
 
 const formatMessage = (message: any) => ({
   id: String(message._id),
   body: message.body,
-  createdAt: message.createdAt,
+  createdAt: messageCreatedAt(message),
   sender: {
     id: String(message.sender?._id || message.sender),
     username: message.sender?.username || '',
