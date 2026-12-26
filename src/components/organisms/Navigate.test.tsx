@@ -71,6 +71,7 @@ describe('Navigate de administrador', () => {
 
     expect(labels).toEqual([
       'Inicio',
+      'Movimientos',
       'Pendientes',
       'Información',
       'Productos',
@@ -130,9 +131,6 @@ describe('Navigate de administrador', () => {
       'href',
       '/reports'
     )
-    expect(
-      screen.getByRole('link', { name: 'Historial de cajas' })
-    ).toHaveAttribute('href', '/cash-history')
     expect(screen.getByRole('link', { name: 'Asistencias' })).toHaveAttribute(
       'href',
       '/attendance'

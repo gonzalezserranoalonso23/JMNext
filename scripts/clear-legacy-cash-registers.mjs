@@ -4,9 +4,9 @@ import dotenv from 'dotenv'
 dotenv.config({ path: '.env.local', quiet: true })
 dotenv.config({ quiet: true })
 
-if (process.env.CONFIRM_LEGACY_CASH_DELETE !== 'DELETE_LEGACY_CASH_REGISTERS') {
+if (process.env.CONFIRM_CASH_DELETE !== 'DELETE_CASH_REGISTERS') {
   throw new Error(
-    'Para confirmar, define CONFIRM_LEGACY_CASH_DELETE=DELETE_LEGACY_CASH_REGISTERS'
+    'Para confirmar, define CONFIRM_CASH_DELETE=DELETE_CASH_REGISTERS'
   )
 }
 
@@ -31,11 +31,9 @@ try {
   for (const index of obsoleteIndexes) {
     await collection.dropIndex(index.name)
   }
-  const result = await collection.deleteMany({
-    status: { $in: ['open', 'closed'] }
-  })
+  const result = await collection.deleteMany({})
   console.log(
-    `Se eliminaron ${result.deletedCount} registros y ${obsoleteIndexes.length} índices antiguos.`
+    `Se eliminaron ${result.deletedCount} registros de caja y ${obsoleteIndexes.length} índices antiguos.`
   )
 } finally {
   if (mongoose.connection.readyState !== 0) {

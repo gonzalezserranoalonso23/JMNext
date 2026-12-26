@@ -13,7 +13,14 @@ export default [
 
   // 2. Ignorar carpetas (Reemplaza al viejo .eslintignore)
   {
-    ignores: ['node_modules/', '.next/', 'dist/', 'coverage/', '.env*']
+    ignores: [
+      'node_modules/',
+      '.next/',
+      '.agents/',
+      'dist/',
+      'coverage/',
+      '.env*'
+    ]
   },
 
   {

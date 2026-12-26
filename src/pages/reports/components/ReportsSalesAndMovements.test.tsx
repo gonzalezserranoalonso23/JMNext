@@ -12,7 +12,7 @@ const getPagesMock = vi.mocked(useGetDailyInformationPages)
 describe('ReportsSalesAndMovements', () => {
   afterEach(() => cleanup())
 
-  it('enlaza el historial de cajas desde Reportes', () => {
+  it('muestra el reporte de ventas', () => {
     getPagesMock.mockReturnValue({
       data: { pages: [{ data: [], total: 0 }] },
       isLoading: false,
@@ -21,8 +21,6 @@ describe('ReportsSalesAndMovements', () => {
 
     render(<ReportsSalesAndMovements />)
 
-    expect(
-      screen.getByRole('link', { name: 'Historial de cajas' })
-    ).toHaveAttribute('href', '/cash-history')
+    expect(screen.getByRole('heading', { name: 'Ventas' })).toBeInTheDocument()
   })
 })

@@ -51,7 +51,7 @@ it.each([
   ['DELETE', 'products/id', 403],
   ['POST', 'suppliers', 403],
   ['DELETE', 'suppliers/id', 403],
-  ['DELETE', 'cash/history/id', 403],
+  ['DELETE', 'cash/history/id', 404],
   ['GET', 'daily-information', 403],
   ['GET', 'attendance', 403],
   ['GET', 'users', 403],
@@ -73,13 +73,14 @@ it('shows operational staff links and nests Users under admin Reports', () => {
   const links = getNavLinks(false, true)
   expect(links.map((link) => link.to)).toEqual([
     '/home',
+    '/recordMovement',
     '/todolist',
     '/products',
     '/suppliers',
     '/cash',
     '/chat'
   ])
-  expect(splitMobileTabs(links, false).primary).toHaveLength(4)
+  expect(splitMobileTabs(links, false).primary).toHaveLength(5)
   const admin = getNavLinks(true)
   expect(admin.some((link) => link.to === '/users')).toBe(false)
   expect(

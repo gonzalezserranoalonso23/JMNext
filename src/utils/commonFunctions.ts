@@ -23,7 +23,7 @@ export const yieldToMain = () =>
 export const formatMoney = (value) => `$${toNumber(value).toFixed(2)}`
 
 export const formatCurrency = (amount) =>
-  Number(amount || 0).toLocaleString('es-MX', {
+  roundTo(amount, 2).toLocaleString('es-MX', {
     style: 'currency',
     currency: 'MXN'
   })

@@ -1,6 +1,5 @@
 // @ts-nocheck
 import { useState } from 'react'
-import { Link } from '@/lib/router'
 import { useGetDailyInformationPages } from '@/features/dailyInformation.features'
 import { Alert } from '@/components/atoms/alert'
 import { Card } from '@/components/atoms/card'
@@ -56,9 +55,6 @@ const ReportsSalesAndMovements = () => {
             Ventas
           </h1>
           <div className="flex flex-wrap gap-2">
-            <Button asChild size="sm" variant="outline">
-              <Link to="/cash-history">Historial de cajas</Link>
-            </Button>
             <Button
               type="button"
               size="sm"

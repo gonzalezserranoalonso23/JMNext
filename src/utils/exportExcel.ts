@@ -107,35 +107,3 @@ export const exportDailyInformationToExcel = async (
   )
 }
 
-const denominationText = (denominations = {}) =>
-  Object.entries(denominations)
-    .filter(([, quantity]) => Number(quantity) > 0)
-    .map(([denomination, quantity]) => `$${denomination} × ${quantity}`)
-    .join(', ')
-
-const timestampText = (value) => (value ? new Date(value).toISOString() : '')
-
-const toCashRegisterRow = (record) => {
-  return [
-    textCell(timestampText(record?.openAt)),
-    textCell(record?.openedBy?.fullName || record?.openedBy?.username),
-    textCell(denominationText(record?.openingDenominations)),
-    moneyCell(record?.OpenAmount),
-    moneyCell(record?.YompRegisterOpened),
-    textCell(timestampText(record?.closeAt)),
-    textCell(record?.closedBy?.fullName || record?.closedBy?.username),
-    textCell(denominationText(record?.closingDenominations)),
-    moneyCell(record?.ClosedAmount),
-    moneyCell(record?.YompRegisterClosed)
-  ]
-}
-
-export const exportCashRegistersToExcel = async (records, fileName) => {
-  const rows = await mapInChunks(records, toCashRegisterRow)
-  await writeSheet(
-    ['Abierta', 'Usuario apertura', 'Denominaciones apertura', 'OpenAmount', 'YompRegisterOpened', 'Cerrada', 'Usuario cierre', 'Denominaciones cierre', 'ClosedAmount', 'YompRegisterClosed'],
-    rows,
-    [{ width: 26 }, { width: 22 }, { width: 36 }, { width: 16 }, { width: 18 }, { width: 26 }, { width: 22 }, { width: 36 }, { width: 16 }, { width: 18 }],
-    fileName
-  )
-}

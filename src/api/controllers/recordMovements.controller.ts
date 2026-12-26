@@ -1,0 +1,165 @@
+import { isValidObjectId } from 'mongoose'
+import RecordMovement, { RECORD_MOVEMENT_TYPES } from '../models/recordMovement.model'
+import { logError } from '../utils/logError'
+import {
+  assertUnpaginatedResultLimit,
+  createPaginatedResponse,
+  getPagination
+} from '../utils/pagination'
+
+const fail = (message) => Object.assign(new Error(message), { status: 400 })
+const validDate = (value) => {
+  const date = String(value || '')
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(`${date}T00:00:00Z`))) {
+    throw fail('La fecha debe tener formato YYYY-MM-DD')
+  }
+  return date
+}
+
+const todayMexico = () => {
+  const parts = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/Mexico_City',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit'
+  }).formatToParts(new Date())
+  const value = (type) => parts.find((part) => part.type === type)?.value
+  return `${value('year')}-${value('month')}-${value('day')}`
+}
+
+const todayFilter = () => {
+  const today = todayMexico()
+  const [year, month, day] = today.split('-').map(Number)
+  const start = new Date(Date.UTC(year, month - 1, day, 6, 0, 0))
+  const end = new Date(start.getTime() + 24 * 60 * 60 * 1000)
+  return { $or: [{ date: today }, { createdAt: { $gte: start, $lt: end } }] }
+}
+
+const normalizePayload = (body: Record<string, any> = {}, dateOverride = todayMexico()) => {
+  const type = String(body.type || '')
+  const date = validDate(dateOverride)
+  const amount = Number(body.amount)
+  const description = String(body.description || '').trim()
+  if (!Object.values(RECORD_MOVEMENT_TYPES).includes(type as any)) {
+    throw fail('El movimiento debe ser una entrada o una salida')
+  }
+  if (!Number.isFinite(amount) || amount <= 0) {
+    throw fail('El importe debe ser un número mayor que cero')
+  }
+  if (!description || description.length > 160) {
+    throw fail('El concepto es requerido y no puede exceder 160 caracteres')
+  }
+  return {
+    date,
+    type,
+    amount: Math.round((amount + Number.EPSILON) * 100) / 100,
+    description,
+    denominations: body.denominations || null
+  }
+}
+
+const sendError = (res, error, fallback) => {
+  if (!error.status) logError('record-movements', error)
+  return res.status(error.status || 500).json({
+    message: error.status ? error.message : fallback
+  })
+}
+
+export const getRecordMovements = async (req, res) => {
+  try {
+    const pagination = getPagination(req.query)
+    if (pagination.error) return res.status(400).json({ message: pagination.error })
+    const filter: Record<string, any> = {}
+    if (req.isAdmin !== true) Object.assign(filter, todayFilter())
+    const from = String(req.query?.from || '').trim()
+    const to = String(req.query?.to || '').trim()
+    if (req.isAdmin === true && (from || to)) {
+      if (from) validDate(from)
+      if (to) validDate(to)
+      if (from && to && from > to) return res.status(400).json({ message: 'La fecha inicial no puede ser posterior a la final' })
+      filter.date = { ...(from ? { $gte: from } : {}), ...(to ? { $lte: to } : {}) }
+    }
+    if (req.query?.type) {
+      if (!Object.values(RECORD_MOVEMENT_TYPES).includes(String(req.query.type) as any)) {
+        return res.status(400).json({ message: 'El tipo de movimiento no es válido' })
+      }
+      filter.type = String(req.query.type)
+    }
+    const query = RecordMovement.find(filter)
+      .populate('createdBy', 'username fullName')
+      .sort({ createdAt: -1, _id: -1 })
+    if (!pagination.requested) {
+      const data = await query.limit(501).lean()
+      assertUnpaginatedResultLimit(data, 500)
+      return res.status(200).json(data)
+    }
+    const [data, total] = await Promise.all([
+      query.skip(pagination.skip).limit(pagination.limit).lean(),
+      RecordMovement.countDocuments(filter)
+    ])
+    return res.status(200).json(createPaginatedResponse(data, total, pagination))
+  } catch (error) {
+    return sendError(res, error, 'No se pudieron cargar los movimientos')
+  }
+}
+
+export const getRecordMovement = async (req, res) => {
+  if (!isValidObjectId(req.params.id)) return res.status(400).json({ message: 'ID inválido' })
+  try {
+    const data = await RecordMovement.findById(req.params.id)
+      .populate('createdBy', 'username fullName')
+      .lean()
+    if (!data) return res.status(404).json({ message: 'Movimiento no encontrado' })
+    return res.status(200).json(data)
+  } catch (error) {
+    return sendError(res, error, 'No se pudo cargar el movimiento')
+  }
+}
+
+export const createRecordMovement = async (req, res) => {
+  try {
+    const data = await RecordMovement.create({ ...normalizePayload(req.body), createdBy: req.userId })
+    return res.status(201).json(data)
+  } catch (error) {
+    return sendError(res, error, 'No se pudo crear el movimiento')
+  }
+}
+
+export const deleteRecordMovement = async (req, res) => {
+  if (!isValidObjectId(req.params.id)) return res.status(400).json({ message: 'ID inválido' })
+  try {
+    const filter: Record<string, any> = { _id: req.params.id }
+    if (req.isAdmin !== true) {
+      filter.createdBy = req.userId
+      Object.assign(filter, todayFilter())
+    }
+    const deleted = await RecordMovement.findOneAndDelete(filter)
+    if (!deleted) return res.status(404).json({ message: 'Movimiento no encontrado' })
+    return res.status(200).json({ message: 'Movimiento eliminado correctamente' })
+  } catch (error) {
+    return sendError(res, error, 'No se pudo eliminar el movimiento')
+  }
+}
+
+export const updateRecordMovement = async (req, res) => {
+  if (!isValidObjectId(req.params.id)) return res.status(400).json({ message: 'ID inválido' })
+  try {
+    const filter: Record<string, any> = { _id: req.params.id }
+    if (req.isAdmin !== true) {
+      filter.createdBy = req.userId
+      Object.assign(filter, todayFilter())
+    }
+    const data = await RecordMovement.findOneAndUpdate(
+      filter,
+      normalizePayload(
+        req.body,
+        req.isAdmin === true ? (req.body?.date || todayMexico()) : todayMexico()
+      ),
+      { returnDocument: 'after', runValidators: true }
+    ).populate('createdBy', 'username fullName').lean()
+    if (!data) return res.status(404).json({ message: 'Movimiento no encontrado o no editable' })
+    return res.status(200).json(data)
+  } catch (error) {
+    return sendError(res, error, 'No se pudo actualizar el movimiento')
+  }
+}

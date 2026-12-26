@@ -73,13 +73,6 @@ import {
 import { RELEASE_VERSION } from './config/release'
 import { logError } from './utils/logError'
 import {
-  deleteCashHistoryRecord,
-  getCashHistory,
-  getCurrentCashRegister,
-  openCashRegister,
-  closeCashRegister
-} from './controllers/cash.controller'
-import {
   getChatContacts,
   getAdminChatHistory,
   getAdminChatUsers,
@@ -89,6 +82,13 @@ import {
   readChatMessages,
   postChatMessage
 } from './controllers/chat.controller'
+import {
+  createRecordMovement,
+  deleteRecordMovement,
+  getRecordMovement,
+  getRecordMovements,
+  updateRecordMovement
+} from './controllers/recordMovements.controller'
 
 type NativeRequest = NextApiRequest & {
   params: Record<string, string>
@@ -128,14 +128,11 @@ const route = (
 
 // Static paths are deliberately registered before :id paths.
 const routes: Route[] = [
-  route('GET', 'cash/current', getCurrentCashRegister, { auth: true }),
-  route('GET', 'cash/history', getCashHistory, { auth: true, admin: true }),
-  route('DELETE', 'cash/history/([^/]+)', deleteCashHistoryRecord, {
-    auth: true,
-    admin: true
-  }),
-  route('POST', 'cash/open', openCashRegister, { auth: true }),
-  route('POST', 'cash/close/([^/]+)', closeCashRegister, { auth: true }),
+  route('GET', 'record-movements', getRecordMovements, { auth: true }),
+  route('GET', 'record-movements/([^/]+)', getRecordMovement, { auth: true }),
+  route('POST', 'record-movements', createRecordMovement, { auth: true }),
+  route('PUT', 'record-movements/([^/]+)', updateRecordMovement, { auth: true }),
+  route('DELETE', 'record-movements/([^/]+)', deleteRecordMovement, { auth: true }),
   route('GET', 'hour-types', getHourTypes, { auth: true, admin: true }),
   // Administración de tarifas pausada temporalmente.
   // route('POST', 'hour-types', saveHourType, { auth: true, admin: true }),

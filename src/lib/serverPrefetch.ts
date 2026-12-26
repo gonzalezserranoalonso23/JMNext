@@ -207,17 +207,9 @@ export const getDehydratedRouteState = async (
     await Promise.all(requests)
   }
 
-  if (route === '/cash') {
-    await prefetch(queryClient, ['CashRegister', 'current'], () =>
-      getRouteJson('/api/cash/current')
-    )
-  }
-
-  if (route === '/cash-history') {
-    await prefetchInfinite(
-      queryClient,
-      ['CashRegister', 'history', '', ''],
-      () => getRouteJson('/api/cash/history?page=1&limit=20')
+  if (route === '/reportRecordMovement') {
+    await prefetch(queryClient, ['RecordMovements', '', '', ''], () =>
+      getRouteJson('/api/record-movements')
     )
   }
 

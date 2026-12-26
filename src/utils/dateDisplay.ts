@@ -155,9 +155,7 @@ export const lastDayOfPreviousMonthMexicoCity = () => {
   return formatUtcDay(new Date(Date.UTC(year, month - 1, 0)))
 }
 
-// Today in the device time zone, not UTC.
+// Calendar day in Mexico City. The application uses this timezone consistently.
 export const todayLocal = (offsetDays = 0) => {
-  const date = new Date()
-  date.setDate(date.getDate() + offsetDays)
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+  return addCalendarDays(todayMexicoCity(), offsetDays)
 }

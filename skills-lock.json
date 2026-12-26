@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "unslop": {
+      "commit": "67ef19a7f70f7544481e468ea59f358a46121269",
+      "computedHash": "9c85482a4dc61db1e743733357e0cc2576c4204562c5f15832d21b3df1b40681",
+      "skillPath": "skills/unslop/SKILL.md",
+      "source": "loveconnor/unslop",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

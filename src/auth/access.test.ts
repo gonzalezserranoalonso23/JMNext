@@ -27,7 +27,6 @@ describe('acceso por rol', () => {
     expect(canVisit(false, '/reports')).toBe(false)
     expect(canVisit(false, '/entries')).toBe(false)
     expect(canVisit(false, '/cash')).toBe(true)
-    expect(canVisit(false, '/cash-history')).toBe(false)
   })
 
   it('no registra las rutas retiradas de promociones ni órdenes', () => {
@@ -39,7 +38,6 @@ describe('acceso por rol', () => {
     expect(canVisit(true, '/reports')).toBe(true)
     expect(canVisit(true, '/attendance')).toBe(true)
     expect(canVisit(true, '/daily-information')).toBe(true)
-    expect(canVisit(true, '/cash-history')).toBe(true)
   })
 
   it('los dos tipos de cuenta respetan el acceso', () => {

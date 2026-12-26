@@ -11,7 +11,8 @@ import {
   Tags,
   Truck,
   UsersRound,
-  MessageCircle
+  MessageCircle,
+  ArrowLeftRight
 } from 'lucide-react'
 
 export const NAV_ICONS = {
@@ -25,7 +26,8 @@ export const NAV_ICONS = {
   '/low-stock': PackageSearch,
   '/catalogs': Tags,
   '/cash': Banknote,
-  '/cash-history': Banknote,
+  '/recordMovement': ArrowLeftRight,
+  '/reportRecordMovement': ArrowLeftRight,
   '/todolist': ListTodo,
   '/users': UsersRound,
   '/chat': MessageCircle,
@@ -34,6 +36,7 @@ export const NAV_ICONS = {
 
 const STAFF_LINKS = [
   { to: '/home', label: 'Inicio', end: true },
+  { to: '/recordMovement', label: 'Movimientos' },
   { to: '/todolist', label: 'Pendientes', badge: true },
   { to: '/products', label: 'Productos' },
   { to: '/suppliers', label: 'Proveedores' },
@@ -43,10 +46,11 @@ const STAFF_LINKS = [
 
 const LIMITED_LINKS = STAFF_LINKS
 
-const LIMITED_PRIMARY = ['/home', '/todolist', '/suppliers', '/products']
+const LIMITED_PRIMARY = ['/home', '/recordMovement', '/todolist', '/suppliers', '/products']
 
 const ADMIN_LINKS = [
   { to: '/home', label: 'Inicio', end: true },
+  { to: '/recordMovement', label: 'Movimientos' },
   { to: '/todolist', label: 'Pendientes', badge: true },
   { to: '/daily-information', label: 'Información' },
   { to: '/products', label: 'Productos' },
@@ -59,8 +63,8 @@ const ADMIN_LINKS = [
     children: [
       { to: '/users', label: 'Usuarios' },
       { to: '/reports', label: 'Ventas' },
+      { to: '/reportRecordMovement', label: 'Movimientos' },
       { to: '/chat-history', label: 'Historial de chats' },
-      { to: '/cash-history', label: 'Historial de cajas' },
       { to: '/attendance', label: 'Asistencias' },
       { to: '/payment-history', label: 'Historial de pagos' }
     ]
@@ -99,6 +103,7 @@ export const desktopLinkAlignment = (isAdmin = false) => {
 
 export const PRIMARY_TABS = [
   '/home',
+  '/recordMovement',
   '/todolist',
   '/daily-information',
   '/products'
@@ -125,7 +130,8 @@ const TAB_COLUMNS = {
   2: 'grid-cols-2',
   3: 'grid-cols-3',
   4: 'grid-cols-4',
-  5: 'grid-cols-5'
+  5: 'grid-cols-5',
+  6: 'grid-cols-6'
 }
 
 export const tabGridClass = (primaryCount, hasMore) => {

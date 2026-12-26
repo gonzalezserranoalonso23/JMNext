@@ -20,7 +20,8 @@ const PAGE_TITLES = {
   '/products': 'Productos',
   '/suppliers': 'Proveedores',
   '/cash': 'Caja',
-  '/cash-history': 'Historial de cajas',
+  '/reportRecordMovement': 'Movimientos',
+  '/recordMovement': 'Movimientos',
   '/categories': 'Categorías',
   '/payment-types': 'Métodos de pago',
   '/daily-information': 'Información'
@@ -77,7 +78,7 @@ const ProtectedLayout = ({ children }: PropsWithChildren) => {
       <main
         id="main-content"
         tabIndex={-1}
-        className="app-page-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain pt-[var(--app-nav-height)] pb-[var(--app-tab-height)] [-webkit-overflow-scrolling:touch] focus:outline-none"
+        className="app-page-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain pt-[var(--app-nav-height)] pb-[var(--app-tab-height)] [-webkit-overflow-scrolling:touch] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         <RouteErrorBoundary resetKey={pathname}>
           <Suspense

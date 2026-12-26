@@ -455,6 +455,12 @@ body::-webkit-scrollbar {
   color: var(--primary);
 }
 
+.dark .app-nav button:not(:disabled):focus-visible {
+  color: var(--primary);
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
 .dark .section-card,
 .dark .calculator-summary-card,
 .dark .dialog-card {
