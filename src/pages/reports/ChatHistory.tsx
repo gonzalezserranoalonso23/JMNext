@@ -27,7 +27,7 @@ const Summary = ({ item, onClick, selected }) => (
     type="button"
     onClick={onClick}
     aria-pressed={selected}
-    className={`w-full rounded-lg border p-3 text-left transition-colors ${selected ? 'border-primary bg-primary/10' : 'hover:bg-accent'}`}
+    className={`min-w-0 w-full rounded-lg border p-3 text-left transition-colors ${selected ? 'border-primary bg-primary/10' : 'hover:bg-accent'}`}
   >
     <div className="flex items-start gap-3">
       <MessageCircle className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
@@ -122,7 +122,7 @@ const ChatHistory = () => {
 
   return (
     <PageShell>
-      <Card as="section" className="gap-4 p-4 sm:p-6">
+      <Card as="section" className="min-w-0 gap-4 overflow-hidden p-4 sm:p-6">
         <header className="page-section-header">
           <div>
             <h1 className="page-section-title">Historial de chats</h1>
@@ -188,8 +188,8 @@ const ChatHistory = () => {
         ) : users.length === 0 ? (
           <Alert>No hay usuarios con conversaciones.</Alert>
         ) : (
-          <div className="grid min-h-[28rem] gap-4 lg:grid-cols-[18rem_18rem_minmax(0,1fr)]">
-            <section className={selectedUser ? 'hidden lg:block' : 'block'} aria-label="Usuarios con conversaciones">
+          <div className="grid min-h-[28rem] min-w-0 gap-4 lg:grid-cols-[18rem_18rem_minmax(0,1fr)]">
+            <section className={`min-w-0 ${selectedUser ? 'hidden lg:block' : 'block'}`} aria-label="Usuarios con conversaciones">
               <h2 ref={usersHeadingRef} tabIndex={-1} className="mb-2 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring">Usuarios</h2>
               <div className="space-y-2">
                 {users.map((user) => (
@@ -198,7 +198,7 @@ const ChatHistory = () => {
               </div>
             </section>
 
-            <section className={selectedUser && !selectedConversation ? 'block' : 'hidden lg:block'} aria-label="Conversaciones del usuario">
+            <section className={`min-w-0 ${selectedUser && !selectedConversation ? 'block' : 'hidden lg:block'}`} aria-label="Conversaciones del usuario">
               <div className="mb-2 flex items-center gap-2">
                 <Button type="button" size="icon-xs" variant="ghost" className="lg:hidden" onClick={() => { pendingFocusRef.current = 'users'; setNavigationAnnouncement('Lista de usuarios.'); setSelectedUser(null); setSelectedConversation(null) }} aria-label="Volver a usuarios">
                   <ArrowLeft aria-hidden="true" />
@@ -220,7 +220,7 @@ const ChatHistory = () => {
               )}
             </section>
 
-            <section className={selectedConversation ? 'block' : 'hidden lg:block'} aria-label="Mensajes de la conversación">
+            <section className={`min-w-0 ${selectedConversation ? 'block' : 'hidden lg:block'}`} aria-label="Mensajes de la conversación">
               <div className="mb-2 flex items-center gap-2">
                 <Button type="button" size="icon-xs" variant="ghost" className="lg:hidden" onClick={() => { pendingFocusRef.current = 'conversations'; setNavigationAnnouncement('Conversaciones.'); setSelectedConversation(null) }} aria-label="Volver a conversaciones">
                   <ArrowLeft aria-hidden="true" />
@@ -236,14 +236,14 @@ const ChatHistory = () => {
               ) : messagesQuery.isError ? (
                 <Alert variant="destructive">No se pudieron cargar los mensajes.</Alert>
               ) : (
-                <div className="max-h-[32rem] space-y-2 overflow-y-auto rounded-lg border p-3">
+                <div className="max-h-[32rem] min-w-0 max-w-full space-y-2 overflow-x-hidden overflow-y-auto rounded-lg border p-3">
                   {messages.map((message) => (
-                    <article key={message.id} className="rounded-lg bg-muted/50 p-3 text-sm">
+                    <article key={message.id} className="min-w-0 max-w-full rounded-lg bg-muted/50 p-3 text-sm">
                       <div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-                        <span>{displayName(message.sender)} → {displayName(message.recipient)}</span>
-                        <span>{formatDate(message.createdAt)}</span>
+                        <span className="min-w-0 max-w-full [overflow-wrap:anywhere]">{displayName(message.sender)} → {displayName(message.recipient)}</span>
+                        <span className="max-w-full [overflow-wrap:anywhere]">{formatDate(message.createdAt)}</span>
                       </div>
-                      <p className="whitespace-pre-wrap break-words">{message.body}</p>
+                      <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{message.body}</p>
                     </article>
                   ))}
                   {messagesQuery.data?.hasNextPage && (
