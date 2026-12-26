@@ -1,4 +1,5 @@
 import DailyInformation from '../models/dailyInformation.model'
+import type { ApiResponse, NativeRequest } from '../types'
 import { logError } from '../utils/logError'
 
 const DASHBOARD_HISTORY_DAYS = 120
@@ -9,7 +10,7 @@ const addDays = (value, amount) => {
   return date.toISOString().slice(0, 10)
 }
 
-const getDailyInformationDashboard = async (_req, res) => {
+const getDailyInformationDashboard = async (_req: NativeRequest, res: ApiResponse) => {
   try {
     const allRecords = await DailyInformation.find({})
       .select('date cashSales cardSales totalSales totalTransactions')

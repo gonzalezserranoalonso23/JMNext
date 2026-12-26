@@ -1,6 +1,18 @@
 import mongoose from 'mongoose'
 import { createSchema } from '../config/createSchema'
 
+export type RecordMovementType = typeof RECORD_MOVEMENT_TYPES[keyof typeof RECORD_MOVEMENT_TYPES]
+
+export interface RecordMovementDocument {
+  date: string
+  type: RecordMovementType
+  amount: number
+  description: string
+  denominations?: Record<string, number> | null
+  createdBy: mongoose.Types.ObjectId
+  createdAt?: Date
+}
+
 export const RECORD_MOVEMENT_TYPES = {
   entry: 'entrada',
   exit: 'salida'
@@ -47,4 +59,4 @@ recordMovementSchema.index({ type: 1, createdAt: -1 })
 recordMovementSchema.index({ createdBy: 1, createdAt: -1 })
 
 export default (mongoose.models.RecordMovement ||
-  mongoose.model('RecordMovement', recordMovementSchema)) as mongoose.Model<any>
+  mongoose.model<RecordMovementDocument>('RecordMovement', recordMovementSchema)) as mongoose.Model<RecordMovementDocument>

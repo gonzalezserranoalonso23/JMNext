@@ -51,7 +51,7 @@ function Button({
   type = 'button',
   ...props
 }: ButtonProps) {
-  const Comp: any = asChild ? Slot.Root : 'button'
+  const Comp: React.ElementType = asChild ? Slot.Root : 'button'
 
   return (
     <Comp

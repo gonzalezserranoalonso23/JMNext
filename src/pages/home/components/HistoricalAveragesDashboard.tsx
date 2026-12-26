@@ -1,10 +1,10 @@
 import { useGetDailyInformationDashboard } from '@/features/dailyInformation.features'
-import { Alert } from '@/components/atoms/alert'
 import { formatMoney } from '@/utils/commonFunctions'
 import { SalesCard, SalesFigures } from './SalesCard'
+import DashboardError from './DashboardError'
 
 const HistoricalAveragesDashboard = () => {
-  const { data: dashboard, isLoading, isError } = useGetDailyInformationDashboard()
+  const { data: dashboard, isLoading, isError, refetch, isFetching } = useGetDailyInformationDashboard()
   const historical = dashboard?.historical
   const averageCashSales = historical?.cashSales || 0
   const averageCardSales = historical?.cardSales || 0
@@ -22,11 +22,11 @@ const HistoricalAveragesDashboard = () => {
         </p>
       }
     >
-      {isError && (
-        <Alert variant="destructive">
-          No se pudieron cargar los promedios históricos.
-        </Alert>
-      )}
+      {isError && <DashboardError
+        message="No se pudieron cargar los promedios históricos."
+        onRetry={() => { void refetch() }}
+        isRetrying={isFetching}
+      />}
       <SalesFigures
         loading={isLoading}
         items={[

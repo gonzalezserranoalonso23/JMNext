@@ -1,6 +1,10 @@
 import mongoose from 'mongoose'
 import { createSchema } from '../config/createSchema'
 
+export interface CategoryDocument {
+  categories: string
+}
+
 const CategorySchema = createSchema({
   categories: {
     type: String,
@@ -9,4 +13,4 @@ const CategorySchema = createSchema({
   }
 })
 
-export default (mongoose.models.Category || mongoose.model('Category', CategorySchema)) as mongoose.Model<any>
+export default (mongoose.models.Category || mongoose.model<CategoryDocument>('Category', CategorySchema)) as mongoose.Model<CategoryDocument>

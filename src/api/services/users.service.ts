@@ -1,4 +1,3 @@
-// @ts-nocheck
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
 import UserModel from '../models/users.model'
@@ -10,11 +9,13 @@ import {
   MAX_UNPAGINATED_RESULTS
 } from '../utils/pagination'
 import { USER_FIELDS } from '../utils/projections'
+import type { RequestBody } from '../types'
+import type { UserSchedule } from '../models/users.model'
 
 const TOKEN_TTL = process.env.TOKEN_TTL || '7d'
 
-export const buildUsersFilter = ({ search }: any = {}) => {
-  const filter = {}
+export const buildUsersFilter = ({ search }: { search?: unknown } = {}) => {
+  const filter: RequestBody = {}
   const term = search?.trim()
   if (term) {
     filter.$or = ['username', 'fullName'].map((field) => ({
@@ -33,7 +34,7 @@ export const listAssignableUsers = async () => {
   return users
 }
 
-export const asBoolean = (value) => {
+export const asBoolean = (value: unknown): boolean | undefined => {
   if (value === true || value === 'true') return true
   if (value === false || value === 'false') return false
   return undefined
@@ -50,11 +51,13 @@ const SCHEDULE_DAYS = [
 ]
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
 
-export const normalizeSchedule = (value) => {
-  const source = value && typeof value === 'object' ? value : {}
-  const schedule = {}
+export const normalizeSchedule = (value: unknown): UserSchedule => {
+  const source = value && typeof value === 'object' ? value as Record<string, unknown> : {}
+  const schedule = {} as UserSchedule
   for (const [day, label] of SCHEDULE_DAYS) {
-    const row = source[day] || {}
+    const row = source[day] && typeof source[day] === 'object'
+      ? source[day] as Record<string, unknown>
+      : {}
     const enabled = row.enabled === true || row.enabled === 'true'
     const start = String(row.start || '').trim()
     const end = String(row.end || '').trim()
@@ -74,7 +77,7 @@ export const normalizeSchedule = (value) => {
   return schedule
 }
 
-export const normalizeSalary = (value) => {
+export const normalizeSalary = (value: unknown): number => {
   if (value === undefined || value === null || String(value).trim() === '') {
     const error = new Error(
       'El salario semanal es requerido para usuarios con horario'
@@ -91,7 +94,7 @@ export const normalizeSalary = (value) => {
   return roundMoney(salary)
 }
 
-export const authenticateUser = async ({ username, password }: any) => {
+export const authenticateUser = async ({ username, password }: { username?: unknown; password?: unknown }) => {
   if (!username || !password) {
     const error = new Error('Usuario y contraseña son requeridos')
     error.status = 400
@@ -136,6 +139,4 @@ export const authenticateUser = async ({ username, password }: any) => {
   }
 }
 
-export const hashPassword = (password) => bcrypt.hash(password, 10)
-
-// @ts-nocheck
+export const hashPassword = (password: string) => bcrypt.hash(password, 10)

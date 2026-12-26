@@ -11,19 +11,19 @@ import {
 } from '@/components/atoms/table'
 
 // Marks a column. children can be a fixed value or a function (row) => node.
-type ColumnProps = {
+interface ColumnProps<TRow = unknown> {
   header?: ReactNode
   primary?: boolean
   actions?: boolean
   aside?: boolean
   detail?: boolean
   align?: 'left' | 'center' | 'right'
-  children?: ReactNode | ((row: any) => ReactNode)
+  children?: ReactNode | ((row: TRow) => ReactNode)
 }
 
-export const Column = (_props: ColumnProps) => null
+export const Column = <TRow,>(_props: ColumnProps<TRow>) => null
 
-const cellValue = (column: ReactElement<ColumnProps>, row: any) => {
+const cellValue = <TRow,>(column: ReactElement<ColumnProps<TRow>>, row: TRow) => {
   const content = column.props.children
   if (typeof content === 'function') return content(row)
   return content
@@ -41,7 +41,19 @@ const gridClass = {
   3: 'grid-cols-3'
 }
 
-const DataList = ({
+interface DataListProps<TRow> {
+  rows: TRow[]
+  rowKey: ((row: TRow) => string | number) | string
+  total?: number
+  totalLabel?: ReactNode
+  mobileColumns?: number
+  hasNextPage?: boolean
+  fetchNextPage?: () => void
+  isFetchingNextPage?: boolean
+  children?: ReactNode
+}
+
+const DataList = <TRow extends object,>({
   rows,
   rowKey,
   total,
@@ -51,18 +63,8 @@ const DataList = ({
   fetchNextPage,
   isFetchingNextPage,
   children
-}: {
-  rows: any[]
-  rowKey: ((row: any) => string | number) | string
-  total?: number
-  totalLabel?: ReactNode
-  mobileColumns?: number
-  hasNextPage?: boolean
-  fetchNextPage?: () => void
-  isFetchingNextPage?: boolean
-  children?: ReactNode
-}) => {
-  const columns = Children.toArray(children).filter(isValidElement) as ReactElement<ColumnProps>[]
+}: DataListProps<TRow>) => {
+  const columns = Children.toArray(children).filter(isValidElement) as ReactElement<ColumnProps<TRow>>[]
   const primary =
     columns.find((column) => column.props.primary) ??
     columns.find((column) => !column.props.actions && !column.props.aside)
@@ -77,7 +79,7 @@ const DataList = ({
       !column.props.actions
   )
   const caption = totalLabel ?? `Total: ${total ?? rows.length}`
-  const keyOf = (row, index) => {
+  const keyOf = (row: TRow, index: number) => {
     if (typeof rowKey === 'function') return rowKey(row)
     return row?._id ?? index
   }

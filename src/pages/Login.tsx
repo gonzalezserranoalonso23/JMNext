@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { useFormik } from 'formik'
 import { Navigate } from '@/lib/router'
 import { jwtDecode } from 'jwt-decode'
@@ -170,4 +169,3 @@ const Login = () => {
 }
 
 export default Login
-// @ts-nocheck

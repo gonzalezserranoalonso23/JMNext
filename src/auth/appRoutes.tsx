@@ -1,10 +1,10 @@
 import { lazy, type ComponentType } from 'react'
 import { routeRules } from '@/auth/access'
 
-type RouteLoader = () => Promise<{ default: ComponentType<any> }>
+type RouteLoader = () => Promise<{ default: ComponentType<Record<string, never>> }>
 
 const loaders: Record<string, RouteLoader> = {
-  // '/hour-types': () => import('@/pages/payroll/PayrollCatalog'),
+  '/hour-types': () => import('@/pages/payroll/PayrollCatalog'),
   '/payment-history': () => import('@/pages/payroll/PaymentHistory'),
   '/home': () => import('@/pages/home/Home'),
   '/products': () => import('@/pages/products/Products'),

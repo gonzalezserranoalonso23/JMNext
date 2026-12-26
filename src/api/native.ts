@@ -66,10 +66,10 @@ import { getTodaySuppliers } from './controllers/supplierSchedule.controller'
 import {
   getHourTypes,
   getPayments,
+  saveHourType,
   savePayment,
   markPaymentPaid
 } from './controllers/payroll.controller'
-// import { saveHourType } from './controllers/payroll.controller'
 import { RELEASE_VERSION } from './config/release'
 import { logError } from './utils/logError'
 import {
@@ -90,27 +90,12 @@ import {
   updateRecordMovement
 } from './controllers/recordMovements.controller'
 import { getCashVault, updateCashVault } from './controllers/cashVault.controller'
+import type { ApiController, AuthClaims, NativeRequest } from './types'
 
-type NativeRequest = NextApiRequest & {
-  params: Record<string, string>
-  user?: Record<string, any>
-  userId?: string
-  isAdmin?: boolean
-}
-
-type SessionClaims = {
-  id: string
-  sv: string
-  tv?: number
-  isAdmin?: boolean
-}
-
-type Controller = (req: NativeRequest, res: NextApiResponse) => unknown
-
-type Route = {
+interface Route {
   method: string
   pattern: RegExp
-  controller: Controller
+  controller: ApiController
   auth?: boolean
   admin?: boolean
 }
@@ -118,7 +103,7 @@ type Route = {
 const route = (
   method: string,
   pattern: string,
-  controller: Controller,
+  controller: ApiController,
   options: Pick<Route, 'auth' | 'admin'> = {}
 ): Route => ({
   method,
@@ -138,8 +123,8 @@ const routes: Route[] = [
   route('DELETE', 'record-movements/([^/]+)', deleteRecordMovement, { auth: true }),
   route('GET', 'hour-types', getHourTypes, { auth: true, admin: true }),
   // Administración de tarifas pausada temporalmente.
-  // route('POST', 'hour-types', saveHourType, { auth: true, admin: true }),
-  // route('PUT', 'hour-types/([^/]+)', saveHourType, { auth: true, admin: true }),
+  route('POST', 'hour-types', saveHourType, { auth: true, admin: true }),
+  route('PUT', 'hour-types/([^/]+)', saveHourType, { auth: true, admin: true }),
   route('GET', 'payment-history', getPayments, { auth: true, admin: true }),
   route('POST', 'payment-history', savePayment, { auth: true, admin: true }),
   route('PATCH', 'payment-history/([^/]+)/paid', markPaymentPaid, {
@@ -275,7 +260,7 @@ const runAuth = async (
   try {
     const claims = jwt.verify(token, process.env.SECURITY_JM, {
       algorithms: ['HS256']
-    }) as SessionClaims
+    }) as AuthClaims
     if (!claims?.id || claims.sv !== RELEASE_VERSION)
       throw new Error('Invalid session')
 

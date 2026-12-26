@@ -6,14 +6,16 @@ import {
   accentInsensitiveRegex,
   assertUnpaginatedResultLimit,
   createPaginatedResponse,
-  MAX_UNPAGINATED_RESULTS
+  MAX_UNPAGINATED_RESULTS,
+  type Pagination,
+  type PaginationQuery
 } from '../utils/pagination'
 import {
   productTokenMatch,
   searchTokens
 } from '../utils/productSearch'
 
-const project = (fields) =>
+const project = (fields: string): Record<string, 1> =>
   Object.fromEntries(fields.split(' ').map((field) => [field, 1]))
 
 const lookupStages = () => [
@@ -43,8 +45,8 @@ const lookupStages = () => [
   }
 ]
 
-export const listProducts = async (queryParams: any = {}, pagination: any) => {
-  const search = queryParams?.search?.trim()
+export const listProducts = async (queryParams: PaginationQuery = {}, pagination: Pagination) => {
+  const search = typeof queryParams.search === 'string' ? queryParams.search.trim() : ''
   if (!search) {
     const query = ProductsModel.find()
       .populate('category', CATEGORY_FIELDS)

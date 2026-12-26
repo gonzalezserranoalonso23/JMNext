@@ -1,6 +1,43 @@
 import axios from '@/libs/axios'
 
-export const getPendingTasks = async ({ page, limit, signal }) => {
+export interface Task {
+  _id: string
+  title: string
+  description?: string
+  priority?: string
+  status?: string
+}
+
+export interface TaskPage {
+  data: Task[]
+  page: number
+  hasNextPage: boolean
+  total: number
+}
+
+export interface TaskQuery {
+  page: number
+  limit: number
+  signal?: AbortSignal
+}
+
+export interface TaskInput {
+  title: string
+  description?: string
+  priority?: string
+  assignedTo?: string | null
+}
+
+export interface TaskUpdateInput extends Partial<TaskInput> {
+  status?: string
+}
+
+export interface TaskMutationInput {
+  id: string
+  data: TaskUpdateInput
+}
+
+export const getPendingTasks = async ({ page, limit, signal }: TaskQuery): Promise<TaskPage> => {
   const { data } = await axios.get('/api/tasks/pending', {
     signal,
     params: { page, limit }
@@ -8,7 +45,7 @@ export const getPendingTasks = async ({ page, limit, signal }) => {
   return data
 }
 
-export const getCompletedTasks = async ({ page, limit, signal }) => {
+export const getCompletedTasks = async ({ page, limit, signal }: TaskQuery): Promise<TaskPage> => {
   const { data } = await axios.get('/api/tasks/completed', {
     signal,
     params: { page, limit }
@@ -16,17 +53,17 @@ export const getCompletedTasks = async ({ page, limit, signal }) => {
   return data
 }
 
-export const createTask = async (taskData) => {
+export const createTask = async (taskData: TaskInput): Promise<Task> => {
   const { data } = await axios.post('/api/tasks', taskData)
   return data
 }
 
-export const updateTask = async (id, taskData) => {
+export const updateTask = async (id: string, taskData: TaskUpdateInput): Promise<Task> => {
   const { data } = await axios.put(`/api/tasks/${id}`, taskData)
   return data
 }
 
-export const deleteTask = async (id) => {
+export const deleteTask = async (id: string): Promise<{ message: string }> => {
   const { data } = await axios.delete(`/api/tasks/${id}`)
   return data
 }

@@ -11,8 +11,9 @@ import {
 } from '../services/chat.service'
 import { sendPushToUser } from '../utils/pushService'
 import { logError } from '../utils/logError'
+import type { ApiResponse, NativeRequest } from '../types'
 
-export const getChatContacts = async (req, res) => {
+export const getChatContacts = async (req: NativeRequest, res: ApiResponse) => {
   try {
     res.status(200).json(await listChatContacts(req.userId))
   } catch (error) {
@@ -20,7 +21,7 @@ export const getChatContacts = async (req, res) => {
   }
 }
 
-export const getChatMessages = async (req, res) => {
+export const getChatMessages = async (req: NativeRequest, res: ApiResponse) => {
   try {
     res.status(200).json({
       messages: await listChatMessages(
@@ -34,7 +35,7 @@ export const getChatMessages = async (req, res) => {
   }
 }
 
-export const getChatUnread = async (req, res) => {
+export const getChatUnread = async (req: NativeRequest, res: ApiResponse) => {
   try {
     res.status(200).json({ count: await getChatUnreadCount(req.userId) })
   } catch (error) {
@@ -42,7 +43,7 @@ export const getChatUnread = async (req, res) => {
   }
 }
 
-export const getAdminChatHistory = async (req, res) => {
+export const getAdminChatHistory = async (req: NativeRequest, res: ApiResponse) => {
   try {
     res.status(200).json(
       await listAdminChatHistory({
@@ -58,7 +59,7 @@ export const getAdminChatHistory = async (req, res) => {
   }
 }
 
-export const getAdminChatUsers = async (req, res) => {
+export const getAdminChatUsers = async (req: NativeRequest, res: ApiResponse) => {
   try {
     res.status(200).json(await listAdminChatUsers(req.query))
   } catch (error) {
@@ -66,7 +67,7 @@ export const getAdminChatUsers = async (req, res) => {
   }
 }
 
-export const getAdminChatConversations = async (req, res) => {
+export const getAdminChatConversations = async (req: NativeRequest, res: ApiResponse) => {
   try {
     res.status(200).json(
       await listAdminChatConversations({
@@ -80,7 +81,7 @@ export const getAdminChatConversations = async (req, res) => {
   }
 }
 
-export const readChatMessages = async (req, res) => {
+export const readChatMessages = async (req: NativeRequest, res: ApiResponse) => {
   try {
     await markChatRead(req.userId, req.body?.senderId)
     res.status(204).end()
@@ -89,7 +90,7 @@ export const readChatMessages = async (req, res) => {
   }
 }
 
-export const postChatMessage = async (req, res) => {
+export const postChatMessage = async (req: NativeRequest, res: ApiResponse) => {
   try {
     const message = await createChatMessage({
       userId: req.userId,

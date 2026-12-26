@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { useEffect, useState } from 'react'
 import PageShell from '@/components/templates/PageShell'
 import { Alert } from '@/components/atoms/alert'
@@ -452,4 +451,3 @@ const Attendance = () => {
 }
 
 export default Attendance
-// @ts-nocheck

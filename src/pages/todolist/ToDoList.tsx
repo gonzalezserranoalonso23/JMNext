@@ -1,4 +1,3 @@
-// @ts-nocheck
 import PageShell from '@/components/templates/PageShell'
 import { useMemo, useState } from 'react'
 import { jwtDecode } from 'jwt-decode'
@@ -464,4 +463,3 @@ const ToDoList = () => (
 )
 
 export default ToDoList
-// @ts-nocheck

@@ -1,6 +1,24 @@
 import mongoose from 'mongoose'
 import { createSchema } from '../config/createSchema'
 
+export interface SupplierPaymentDocument {
+  supplier: mongoose.Types.ObjectId
+  amount: number
+}
+
+export interface AttendanceDocument {
+  user: mongoose.Types.ObjectId
+  date: string
+  checkInAt: Date
+  latitude?: number
+  longitude?: number
+  checkOutAt?: Date | null
+  closedAt?: Date | null
+  cashReceived?: number
+  cashCut?: number | null
+  supplierPayments: SupplierPaymentDocument[]
+}
+
 const supplierPaymentSchema = new mongoose.Schema(
   {
     supplier: {
@@ -76,7 +94,7 @@ attendanceSchema.index({ date: 1, checkInAt: 1 })
 attendanceSchema.index({ user: 1, date: 1, checkInAt: -1 })
 
 const Attendance =
-  mongoose.models.Attendance || mongoose.model('Attendance', attendanceSchema)
+  mongoose.models.Attendance || mongoose.model<AttendanceDocument>('Attendance', attendanceSchema)
 
 export const ensureAttendanceIndexes = async () => {
   const collection = Attendance.collection

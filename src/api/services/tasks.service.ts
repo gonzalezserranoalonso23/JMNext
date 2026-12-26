@@ -10,28 +10,57 @@ import {
 } from '../utils/pagination'
 import { sendPushToUser } from '../utils/pushService'
 import { logError } from '../utils/logError'
+import type { NativeRequest, RequestBody } from '../types'
+import type { TaskDocument, TaskStatus } from '../models/tasks.model'
 
-const asId = (value) => {
+interface TaskActor {
+  isAdmin?: boolean
+  userId?: string
+  id?: string
+}
+
+interface TaskQuery {
+  page?: unknown
+  limit?: unknown
+}
+
+interface TaskBody {
+  title?: unknown
+  description?: unknown
+  priority?: unknown
+  status?: unknown
+  assignedTo?: unknown
+}
+
+interface TaskMutationInput {
+  id: unknown
+  body: TaskBody
+  userId: string
+  isAdmin?: boolean
+  req?: NativeRequest
+}
+
+const asId = (value: unknown): string => {
   if (!value) return ''
   if (typeof value === 'object') return String(value._id || value)
   return String(value)
 }
 
-export const canManageTask = (task, req) => {
+export const canManageTask = (task: Partial<TaskDocument>, req: TaskActor) => {
   if (req.isAdmin === true) return true
   const userId = asId(req.userId || req.user?.id)
   if (!userId) return false
   return asId(task.createdBy) === userId || asId(task.assignedTo) === userId
 }
 
-const taskScope = ({ isAdmin, userId }: any = {}) => {
+const taskScope = ({ isAdmin, userId }: TaskActor = {}): RequestBody => {
   if (isAdmin === true) return {}
   const id = asId(userId)
   if (!id) return { _id: null }
   return { $or: [{ createdBy: id }, { assignedTo: id }] }
 }
 
-const assertSelfAssignment = (assignee, userId, isAdmin) => {
+const assertSelfAssignment = (assignee: unknown, userId: string, isAdmin?: boolean) => {
   if (isAdmin !== true && assignee && asId(assignee) !== asId(userId)) {
     const error = new Error('Solo puedes asignar pendientes a ti mismo')
     error.status = 403
@@ -39,7 +68,7 @@ const assertSelfAssignment = (assignee, userId, isAdmin) => {
   }
 }
 
-const notifyAssignee = (userId, task) => {
+const notifyAssignee = (userId: unknown, task: { title?: string; _id?: unknown } | null | undefined) => {
   const assigneeId = asId(userId)
   if (!assigneeId || !task) return
   sendPushToUser(assigneeId, {
@@ -56,13 +85,13 @@ const personPopulate = {
   select: USER_FIELDS
 }
 
-export const withUsers = (query) =>
+export const withUsers = (query: ReturnType<typeof Task.find>) =>
   query
     .populate({ path: 'createdBy', ...personPopulate })
     .populate({ path: 'assignedTo', ...personPopulate })
     .populate({ path: 'completedBy', ...personPopulate })
 
-export const resolveAssignee = async (value) => {
+export const resolveAssignee = async (value: unknown): Promise<unknown> => {
   if (value === undefined || value === null || value === '') return null
   if (!isValidObjectId(value)) return undefined
   const user = await User.findById(value).select('_id').lean()
@@ -70,7 +99,11 @@ export const resolveAssignee = async (value) => {
   return value
 }
 
-const pageOf = async (filter, sort, pagination) => {
+const pageOf = async (
+  filter: RequestBody,
+  sort: Record<string, 1 | -1>,
+  pagination: ReturnType<typeof getPagination>
+) => {
   const listed = () => withUsers(Task.find(filter)).sort(sort).lean()
   if (!pagination.requested) {
     const data = await listed().limit(MAX_UNPAGINATED_RESULTS + 1)
@@ -85,15 +118,15 @@ const pageOf = async (filter, sort, pagination) => {
   return createPaginatedResponse(data, total, pagination)
 }
 
-export const readPage = (query: any = {}) =>
+export const readPage = (query: TaskQuery = {}) =>
   getPagination({
     page: query.page ?? 1,
     limit: query.limit ?? 20
   })
 
 export const listTasks = async (
-  query: any = {},
-  { sort, pagination, actor }: any = {}
+  query: TaskQuery = {},
+  { sort, pagination, actor }: { sort?: Record<string, 1 | -1>; pagination?: ReturnType<typeof getPagination>; actor?: TaskActor } = {}
 ) => {
   const pg = pagination || getPagination(query)
   if (pg.error) {
@@ -105,9 +138,9 @@ export const listTasks = async (
 }
 
 export const listTasksByStatus = async (
-  status: any,
-  query: any = {},
-  actor: any = {}
+  status: TaskStatus,
+  query: TaskQuery = {},
+  actor: TaskActor = {}
 ) => {
   const pg = readPage(query)
   if (pg.error) {
@@ -120,7 +153,7 @@ export const listTasksByStatus = async (
   return pageOf({ status, ...taskScope(actor) }, sort, pg)
 }
 
-export const getTaskById = async (id: any, actor: any = {}) => {
+export const getTaskById = async (id: unknown, actor: TaskActor = {}) => {
   if (!isValidObjectId(id)) {
     const error = new Error('ID inválido')
     error.status = 400
@@ -140,7 +173,7 @@ export const getTaskById = async (id: any, actor: any = {}) => {
   return task
 }
 
-export const createTaskRecord = async ({ body, userId, isAdmin }: any) => {
+export const createTaskRecord = async ({ body, userId, isAdmin }: { body: TaskBody; userId: string; isAdmin?: boolean }) => {
   const { title, description, priority, assignedTo } = body
   if (!title) {
     const error = new Error('El título es requerido')
@@ -175,7 +208,7 @@ export const updateTaskRecord = async ({
   userId,
   isAdmin,
   req
-}: any) => {
+}: TaskMutationInput) => {
   if (!isValidObjectId(id)) {
     const error = new Error('ID inválido')
     error.status = 400
@@ -237,7 +270,7 @@ export const updateTaskRecord = async ({
   return updatedTask
 }
 
-export const deleteTaskRecord = async ({ id, req }: any) => {
+export const deleteTaskRecord = async ({ id, req }: { id: unknown; req: NativeRequest }) => {
   if (!isValidObjectId(id)) {
     const error = new Error('ID inválido')
     error.status = 400

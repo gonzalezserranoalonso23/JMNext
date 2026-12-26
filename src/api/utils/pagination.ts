@@ -1,6 +1,19 @@
 export const MAX_UNPAGINATED_RESULTS = 1000
 
-export const getPagination = (query: Record<string, any> = {}) => {
+export interface PaginationQuery {
+  page?: unknown
+  limit?: unknown
+  search?: unknown
+}
+
+export interface Pagination {
+  requested: boolean
+  page: number
+  limit: number
+  skip: number
+}
+
+export const getPagination = (query: PaginationQuery = {}) => {
   const requested =
     query.page !== undefined ||
     query.limit !== undefined ||
@@ -35,7 +48,7 @@ export const assertUnpaginatedResultLimit = (
   )
 }
 
-export const escapeRegex = (value) =>
+export const escapeRegex = (value: unknown) =>
   String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 // Match vowels with and without accents.
@@ -49,7 +62,7 @@ const ACCENT_GROUPS = {
   c: 'cçCÇ'
 }
 
-export const accentInsensitiveRegex = (value) =>
+export const accentInsensitiveRegex = (value: unknown) =>
   String(value)
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -61,7 +74,7 @@ export const accentInsensitiveRegex = (value) =>
     })
     .join('')
 
-export const createPaginatedResponse = (data, total, pagination) => ({
+export const createPaginatedResponse = <T>(data: T[], total: number, pagination: Pagination) => ({
   data,
   page: pagination.page,
   limit: pagination.limit,

@@ -13,17 +13,6 @@ export const verifyLogin = (values) => {
     return toast.error('El password no debe incluir espacios')
 }
 
-export const validateCategory = (values) => {
-  if (!values.categories) return toast.error('La categoría es requerida')
-  if (values.categories.length < 4)
-    return toast.error('La categoría debe contener al menos 4 caracteres')
-}
-
-export const validatePaymentType = (values) => {
-  if (!values.paymentType?.trim())
-    return toast.error('El método de pago es requerido')
-}
-
 export const validateSupplier = (values) => {
   if (!values.suppliersName)
     return toast.error('El nombre del proveedor es requerido')

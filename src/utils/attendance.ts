@@ -68,16 +68,6 @@ export const paidToSuppliers = (payments) =>
 export const supplierLabel = (supplier) =>
   supplier?.suppliersName || supplier?.name || 'Proveedor'
 
-export const paymentLabel = (payments) => {
-  const rows = payments ?? []
-  if (rows.length === 0) return '—'
-  const lines = rows.map(
-    (payment) =>
-      `${supplierLabel(payment.supplier)} ${formatMoney(payment.amount)}`
-  )
-  return `${lines.join(', ')} · Total ${formatMoney(paidToSuppliers(rows))}`
-}
-
 export const attendanceRows = (staff, records, userId) => {
   const byUser = records.reduce((acc, record) => {
     const id = String(record.user?._id || '')
@@ -144,7 +134,12 @@ export const attendancePages = (data) => {
   }
 }
 
-export const attendanceDay = (data: any = {}) => {
+interface AttendanceDayData {
+  staff?: unknown[]
+  records?: unknown[]
+}
+
+export const attendanceDay = (data: AttendanceDayData = {}) => {
   const { staff = [], records = [] } = data ?? {}
   return { staff, records }
 }

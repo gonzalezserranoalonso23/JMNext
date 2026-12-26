@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { useState } from 'react'
 import {
   useGetProductPages,
@@ -145,4 +144,3 @@ const SectionProducts = () => {
 }
 
 export default SectionProducts
-// @ts-nocheck

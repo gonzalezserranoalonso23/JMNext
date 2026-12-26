@@ -25,7 +25,7 @@ function useCoarsePointer() {
   return coarse
 }
 
-type TooltipProps = React.PropsWithChildren<Record<string, any>>
+type TooltipProps = React.PropsWithChildren<Record<string, unknown>>
 
 function TooltipProvider({ delayDuration = 0, children, ...props }: TooltipProps) {
   return (

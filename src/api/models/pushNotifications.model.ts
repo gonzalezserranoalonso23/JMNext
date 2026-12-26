@@ -1,6 +1,18 @@
 import mongoose from 'mongoose'
 import { createSchema } from '../config/createSchema'
 
+export interface PushSubscriptionDocument {
+  user: mongoose.Types.ObjectId
+  endpoint: string
+  keys: {
+    p256dh: string
+    auth: string
+  }
+  expirationTime?: Date | null
+  createdAt?: Date
+  updatedAt?: Date
+}
+
 const pushSubscriptionSchema = createSchema(
   {
     user: {
@@ -27,4 +39,4 @@ const pushSubscriptionSchema = createSchema(
 )
 
 export default (mongoose.models.PushSubscription ||
-  mongoose.model('PushSubscription', pushSubscriptionSchema)) as mongoose.Model<any>
+  mongoose.model<PushSubscriptionDocument>('PushSubscription', pushSubscriptionSchema)) as mongoose.Model<PushSubscriptionDocument>

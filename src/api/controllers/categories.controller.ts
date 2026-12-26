@@ -10,6 +10,7 @@
 import CategoriesModel from '../models/categories.model'
 import { isValidObjectId } from 'mongoose'
 import { logError } from '../utils/logError'
+import type { ApiResponse, NativeRequest } from '../types'
 import {
   assertUnpaginatedResultLimit,
   createPaginatedResponse,
@@ -17,7 +18,7 @@ import {
   MAX_UNPAGINATED_RESULTS
 } from '../utils/pagination'
 
-const getCategories = async (req, res) => {
+const getCategories = async (req: NativeRequest, res: ApiResponse) => {
   const pagination = getPagination(req.query)
   if (pagination.error) {
     return res.status(400).json({ message: pagination.error })
@@ -54,7 +55,7 @@ const getCategories = async (req, res) => {
   }
 }
 
-const getCategory = async (req, res) => {
+const getCategory = async (req: NativeRequest, res: ApiResponse) => {
   const { id } = req.params
   if (!isValidObjectId(id))
     return res.status(400).json({ message: 'ID inválido' })
@@ -69,7 +70,7 @@ const getCategory = async (req, res) => {
   }
 }
 
-const createCategory = async (req, res) => {
+const createCategory = async (req: NativeRequest, res: ApiResponse) => {
   const { categories } = req.body
   if (!categories)
     return res
@@ -85,7 +86,7 @@ const createCategory = async (req, res) => {
   }
 }
 
-const updateCategory = async (req, res) => {
+const updateCategory = async (req: NativeRequest, res: ApiResponse) => {
   const { id } = req.params
   const { categories } = req.body
   if (!isValidObjectId(id))
@@ -107,7 +108,7 @@ const updateCategory = async (req, res) => {
   }
 }
 
-const deleteCategory = async (req, res) => {
+const deleteCategory = async (req: NativeRequest, res: ApiResponse) => {
   const { id } = req.params
   if (!isValidObjectId(id))
     return res.status(400).json({ message: 'ID inválido' })

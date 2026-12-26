@@ -12,8 +12,8 @@ type DialogSurfaceProps = React.HTMLAttributes<HTMLDivElement> & {
   closeClassName?: string
   hasUnsavedChanges?: boolean
   trackChanges?: boolean
-  onInteractOutside?: (...args: any[]) => void
-  onEscapeKeyDown?: (...args: any[]) => void
+  onInteractOutside?: React.ComponentProps<typeof DialogPrimitive.Content>['onInteractOutside']
+  onEscapeKeyDown?: React.ComponentProps<typeof DialogPrimitive.Content>['onEscapeKeyDown']
 }
 
 const DialogOverlay = React.forwardRef<HTMLDivElement, DialogSurfaceProps>(({ className, ...props }, ref) => (

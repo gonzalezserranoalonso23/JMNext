@@ -1,4 +1,3 @@
-// @ts-nocheck
 import {
   Dialog,
   DialogContent,
@@ -152,4 +151,3 @@ const ModalSuppliers = ({
 }
 
 export default ModalSuppliers
-// @ts-nocheck

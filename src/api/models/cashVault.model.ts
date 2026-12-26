@@ -1,6 +1,15 @@
 import mongoose from 'mongoose'
 import { createSchema } from '../config/createSchema'
 
+export interface CashVaultDocument {
+  date: string
+  denominations: Record<string, number>
+  total: number
+  updatedBy: mongoose.Types.ObjectId
+  createdAt?: Date
+  updatedAt?: Date
+}
+
 const cashVaultSchema = createSchema(
   {
     date: {
@@ -30,4 +39,4 @@ const cashVaultSchema = createSchema(
 cashVaultSchema.index({ date: 1 }, { unique: true })
 
 export default (mongoose.models.CashVault ||
-  mongoose.model('CashVault', cashVaultSchema)) as mongoose.Model<any>
+  mongoose.model<CashVaultDocument>('CashVault', cashVaultSchema)) as mongoose.Model<CashVaultDocument>

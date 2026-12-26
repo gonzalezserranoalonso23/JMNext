@@ -5,6 +5,7 @@ import Skeleton from '@/components/atoms/skeleton'
 import { formatMoney } from '@/utils/commonFunctions'
 import { formatDate, isoDay } from '@/utils/dateDisplay'
 import { SalesCard } from './SalesCard'
+import DashboardError from './DashboardError'
 
 const numberOf = (value) => {
   const number = Number(value)
@@ -72,7 +73,7 @@ const monthLabel = (month) =>
     : 'Sin registros'
 
 const MonthlySalesTrendDashboard = () => {
-  const { data: dashboard, isLoading, isError } = useGetDailyInformationDashboard()
+  const { data: dashboard, isLoading, isError, refetch, isFetching } = useGetDailyInformationDashboard()
   const records = dashboard?.recent || []
   const trend = useMemo(() => monthlySalesTrend(records), [records])
   const isGrowth = trend.change >= 0
@@ -90,9 +91,11 @@ const MonthlySalesTrendDashboard = () => {
       }
     >
       {isError ? (
-        <Alert variant="destructive">
-          No se pudo cargar la tendencia mensual.
-        </Alert>
+        <DashboardError
+          message="No se pudo cargar la tendencia mensual."
+          onRetry={() => { void refetch() }}
+          isRetrying={isFetching}
+        />
       ) : isLoading ? (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           {[1, 2, 3].map((item) => (

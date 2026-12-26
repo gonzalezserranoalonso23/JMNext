@@ -15,12 +15,14 @@ const money = (amount: number) => new Intl.NumberFormat('es-MX', {
   style: 'currency', currency: 'MXN'
 }).format(amount)
 
-const localDateTime = (value: Date) => {
-  const local = new Date(value.getTime() - value.getTimezoneOffset() * 60000)
-  return local.toISOString().slice(0, 16)
+interface ApiFailure {
+  response?: { data?: { message?: string } }
 }
 
-const message = (error: any) => error?.response?.data?.message || 'No se pudo guardar. Intenta nuevamente.'
+const message = (error: unknown) => {
+  const failure = error as ApiFailure
+  return failure.response?.data?.message || 'No se pudo guardar. Intenta nuevamente.'
+}
 
 const paymentItems = (payment: Payment) => payment.items?.length ? payment.items :
   [{ type_salary_hour: payment.type_salary_hour, hours: payment.hours || 0, amount: payment.amount }]
@@ -44,13 +46,12 @@ function CatalogModal({ paymentMode, item, types, users, close }: {
     type_salary_hour: entry.type_salary_hour?._id || '', hours: String(entry.hours), amount: String(entry.amount)
   })) : [{ type_salary_hour: '', hours: '', amount: '' }])
   const total = items.reduce((sum, entry) => sum + Math.round((Number(entry.amount) + Number.EPSILON) * 100), 0) / 100
-  const [paidAt, setPaidAt] = useState(localDateTime(payment ? new Date(payment.paidAt) : new Date()))
   const [error, setError] = useState('')
   const [dirty, setDirty] = useState(false)
   const queryClient = useQueryClient()
   const mutation = useMutation({
     mutationFn: () => paymentMode
-      ? savePayment({ user, periodStart, periodEnd, items: items.map((entry) => ({ type_salary_hour: entry.type_salary_hour, hours: Number(entry.hours), amount: Number(entry.amount) })), paidAt: new Date(paidAt).toISOString() }, item?._id)
+      ? savePayment({ user, periodStart, periodEnd, items: items.map((entry) => ({ type_salary_hour: entry.type_salary_hour, hours: Number(entry.hours), amount: Number(entry.amount) })) }, item?._id)
       : saveHourType({ type: type.trim(), amout: Number(rate) }, item?._id),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['payroll'] })
@@ -76,7 +77,7 @@ function CatalogModal({ paymentMode, item, types, users, close }: {
     event.preventDefault()
     setError('')
     if (mutation.isPending) return
-    if (paymentMode && (!user || !periodStart || !periodEnd || periodEnd < periodStart || !paidAt || !items.length || items.some((entry) => !entry.type_salary_hour || !entry.hours || !Number.isFinite(Number(entry.hours)) || Number(entry.hours) <= 0 || entry.amount === '' || !Number.isFinite(Number(entry.amount)) || Number(entry.amount) < 0))) {
+    if (paymentMode && (!user || !periodStart || !periodEnd || periodEnd < periodStart || !items.length || items.some((entry) => !entry.type_salary_hour || !entry.hours || !Number.isFinite(Number(entry.hours)) || Number(entry.hours) <= 0 || entry.amount === '' || !Number.isFinite(Number(entry.amount)) || Number(entry.amount) < 0))) {
       setError('Completa un período válido y todos los conceptos con tipo de hora, cantidad y monto.')
       return
     }
@@ -127,9 +128,7 @@ function CatalogModal({ paymentMode, item, types, users, close }: {
               <Button type="button" variant="outline" disabled={mutation.isPending} onClick={() => { setItems((current) => [...current, { type_salary_hour: '', hours: '', amount: '' }]); setDirty(true) }}>Agregar horas</Button>
               <p className="text-sm text-muted-foreground">Cada importe se sugiere según tarifa × horas y se puede ajustar.</p>
               <p className="text-lg font-semibold" role="status">Total a pagar: {money(total)}</p>
-              <div><Label htmlFor="payment-date">Fecha de pago</Label>
-                <Input id="payment-date" type="datetime-local" required value={paidAt} disabled={mutation.isPending} onChange={(event) => setPaidAt(event.target.value)} />
-              </div>
+              <p className="text-sm text-muted-foreground">La fecha y hora se asignan en el controlador con la zona horaria operativa de Ciudad de México.</p>
             </> : <>
               <div><Label htmlFor="hour-type-name">Tipo de hora</Label><Input id="hour-type-name" required value={type} disabled={mutation.isPending} onChange={(event) => setType(event.target.value)} /></div>
               <div><Label htmlFor="hour-type-rate">Tarifa por hora (MXN)</Label><Input id="hour-type-rate" type="number" min="0" step="0.01" required value={rate} disabled={mutation.isPending} onChange={(event) => setRate(event.target.value)} /></div>

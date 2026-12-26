@@ -1,6 +1,11 @@
 import mongoose from 'mongoose'
 import { createSchema } from '../config/createSchema'
 
+export interface TypeSalaryHourDocument {
+  type: string
+  amout: number
+}
+
 const typeSalaryHourSchema = createSchema({
   type: {
     type: String,
@@ -13,4 +18,4 @@ const typeSalaryHourSchema = createSchema({
 })
 
 export default (mongoose.models.TypeSalaryHour ||
-  mongoose.model('TypeSalaryHour', typeSalaryHourSchema, 'type_salary_hour')) as mongoose.Model<any>
+  mongoose.model<TypeSalaryHourDocument>('TypeSalaryHour', typeSalaryHourSchema, 'type_salary_hour')) as mongoose.Model<TypeSalaryHourDocument>

@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { useState } from 'react'
 import { useGetDailyInformationPages } from '@/features/dailyInformation.features'
 import { Alert } from '@/components/atoms/alert'
@@ -141,4 +140,3 @@ const ReportsSalesAndMovements = () => {
 }
 
 export default ReportsSalesAndMovements
-// @ts-nocheck

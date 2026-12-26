@@ -17,8 +17,9 @@ import {
   getPagination,
   MAX_UNPAGINATED_RESULTS
 } from '../utils/pagination'
+import type { ApiResponse, NativeRequest, RequestBody } from '../types'
 
-const getSuppliers = async (req, res) => {
+const getSuppliers = async (req: NativeRequest, res: ApiResponse) => {
   const pagination = getPagination(req.query)
   if (pagination.error) {
     return res.status(400).json({ message: pagination.error })
@@ -26,7 +27,7 @@ const getSuppliers = async (req, res) => {
 
   try {
     const search = req.query?.search?.trim()
-    const filter: any = {}
+    const filter: RequestBody = {}
     if (search) {
       const regex = { $regex: escapeRegex(search), $options: 'i' }
       filter.$or = [
@@ -68,7 +69,7 @@ const getSuppliers = async (req, res) => {
   }
 }
 
-const getSupplier = async (req, res) => {
+const getSupplier = async (req: NativeRequest, res: ApiResponse) => {
   const { id } = req.params
   if (!isValidObjectId(id))
     return res.status(400).json({ message: 'ID inválido' })
@@ -83,7 +84,7 @@ const getSupplier = async (req, res) => {
   }
 }
 
-const createSupplier = async (req, res) => {
+const createSupplier = async (req: NativeRequest, res: ApiResponse) => {
   const {
     suppliersName,
     supplierPhone,
@@ -113,7 +114,7 @@ const createSupplier = async (req, res) => {
   }
 }
 
-const updateSupplier = async (req, res) => {
+const updateSupplier = async (req: NativeRequest, res: ApiResponse) => {
   const { id } = req.params
   const {
     suppliersName,
@@ -149,7 +150,7 @@ const updateSupplier = async (req, res) => {
   }
 }
 
-const deleteSupplier = async (req, res) => {
+const deleteSupplier = async (req: NativeRequest, res: ApiResponse) => {
   const { id } = req.params
   if (!isValidObjectId(id))
     return res.status(400).json({ message: 'ID inválido' })

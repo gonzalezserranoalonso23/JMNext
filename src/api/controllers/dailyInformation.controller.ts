@@ -17,6 +17,7 @@ import {
   createPaginatedResponse,
   getPagination
 } from '../utils/pagination'
+import type { ApiResponse, NativeRequest, RequestBody } from '../types'
 
 const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})$/
 
@@ -47,7 +48,7 @@ const normalizeDailyPayload = (body: DailyInformationInput = {}) => {
   }
 }
 
-const dateKeys = (value) => {
+const dateKeys = (value: unknown): string[] => {
   const iso = String(value || '').trim()
   const match = ISO_DAY.exec(iso)
   if (!match) return [iso]
@@ -59,7 +60,7 @@ const dateKeys = (value) => {
   ]
 }
 
-const getDailyInformations = async (req, res) => {
+const getDailyInformations = async (req: NativeRequest, res: ApiResponse) => {
   const query = req.query || {}
 
   try {
@@ -78,7 +79,7 @@ const getDailyInformations = async (req, res) => {
     const search = String(query.search || '').trim()
     const from = String(query.from || '').trim()
     const to = String(query.to || '').trim()
-    const filter: any = search
+    const filter: RequestBody = search
       ? { date: { $regex: accentInsensitiveRegex(search), $options: 'i' } }
       : {}
     if (from || to) {
@@ -115,7 +116,7 @@ const getDailyInformations = async (req, res) => {
   }
 }
 
-const getDailyInformation = (req, res) => {
+const getDailyInformation = (req: NativeRequest, res: ApiResponse) => {
   const { id } = req.params
   if (!isValidObjectId(id))
     return res.status(400).json({ message: 'ID inválido' })
@@ -136,7 +137,7 @@ const getDailyInformation = (req, res) => {
     })
 }
 
-const createDailyInformation = async (req, res) => {
+const createDailyInformation = async (req: NativeRequest, res: ApiResponse) => {
   try {
     const data = await DailyInformation.create(normalizeDailyPayload(req.body))
     return res.status(201).json(data)
@@ -148,7 +149,7 @@ const createDailyInformation = async (req, res) => {
   }
 }
 
-const updateDailyInformation = async (req, res) => {
+const updateDailyInformation = async (req: NativeRequest, res: ApiResponse) => {
   const { id } = req.params
   if (!isValidObjectId(id))
     return res.status(400).json({ message: 'ID inválido' })
@@ -168,7 +169,7 @@ const updateDailyInformation = async (req, res) => {
   }
 }
 
-const deleteDailyInformation = (req, res) => {
+const deleteDailyInformation = (req: NativeRequest, res: ApiResponse) => {
   const { id } = req.params
   if (!isValidObjectId(id))
     return res.status(400).json({ message: 'ID inválido' })

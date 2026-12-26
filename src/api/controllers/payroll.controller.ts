@@ -6,8 +6,9 @@ import User from '../models/users.model'
 import { createPaginatedResponse, getPagination } from '../utils/pagination'
 import { normalizeError } from '../middleware/handleErrors'
 import { logError } from '../utils/logError'
+import type { ApiResponse, NativeRequest, RequestBody } from '../types'
 
-const failure = (res, error) => {
+const failure = (res: ApiResponse, error: unknown) => {
   const normalized = normalizeError(error)
   if (normalized.status >= 500) logError('payroll', error)
   return res.status(normalized.status).json({
@@ -15,7 +16,7 @@ const failure = (res, error) => {
   })
 }
 
-const validNumber = (value, positive = false) =>
+const validNumber = (value: unknown, positive = false) =>
   typeof value === 'number' && Number.isFinite(value) &&
   (positive ? value > 0 : value >= 0)
 
@@ -42,15 +43,13 @@ const ensurePaymentsStartPending = async () => {
   await paymentStatusMigrationPromise
 }
 
-export const getHourTypes = async (_req, res) => {
+export const getHourTypes = async (_req: NativeRequest, res: ApiResponse) => {
   try {
     return res.json(await TypeSalaryHour.find().sort({ type: 1 }).lean())
   } catch (error) { return failure(res, error) }
 }
 
-// Administración de tarifas pausada temporalmente. La consulta sigue activa para pagos.
-/*
-export const saveHourType = async (req, res) => {
+export const saveHourType = async (req: NativeRequest, res: ApiResponse) => {
   const { id } = req.params
   const { type, amout } = req.body || {}
   if (id && !isValidObjectId(id)) return res.status(400).json({ message: 'ID inválido' })
@@ -67,9 +66,7 @@ export const saveHourType = async (req, res) => {
   } catch (error) { return failure(res, error) }
 }
 
-*/
-
-export const getPayments = async (req, res) => {
+export const getPayments = async (req: NativeRequest, res: ApiResponse) => {
   const pagination = getPagination({ ...req.query, page: req.query?.page ?? 1 })
   if (pagination.error) return res.status(400).json({ message: pagination.error })
   try {
@@ -87,13 +84,14 @@ export const getPayments = async (req, res) => {
   } catch (error) { return failure(res, error) }
 }
 
-const validDay = (value) => typeof value === 'string' &&
+const validDay = (value: unknown) => typeof value === 'string' &&
   /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) &&
   new Date(value).toISOString().slice(0, 10) === value
 
-export const savePayment = async (req, res) => {
+export const savePayment = async (req: NativeRequest, res: ApiResponse) => {
   const { id } = req.params
-  const { user, items, periodStart, periodEnd, paidAt } = req.body || {}
+  const body = (req.body && typeof req.body === 'object' ? req.body : {}) as RequestBody
+  const { user, items, periodStart, periodEnd } = body
   if ((id && !isValidObjectId(id)) || typeof user !== 'string' ||
     !isValidObjectId(user)) {
     return res.status(400).json({ message: 'Selecciona un usuario válido' })
@@ -106,9 +104,7 @@ export const savePayment = async (req, res) => {
     !validNumber(item.hours, true) || !validNumber(item.amount))) {
     return res.status(400).json({ message: 'Agrega horas mayores que cero, tipo de hora y monto no negativo en cada concepto' })
   }
-  if (typeof paidAt !== 'string' || !paidAt.trim() || !Number.isFinite(Date.parse(paidAt))) {
-    return res.status(400).json({ message: 'Indica una fecha de pago válida' })
-  }
+  if (!Array.isArray(items)) return res.status(400).json({ message: 'Agrega al menos un concepto' })
   const normalizedItems = items.map((item) => ({
     type_salary_hour: item.type_salary_hour,
     hours: item.hours,
@@ -126,16 +122,16 @@ export const savePayment = async (req, res) => {
     if (references.some((reference) => !reference)) {
       return res.status(400).json({ message: 'El usuario o tipo de hora ya no existe' })
     }
-    const body = { user, periodStart, periodEnd, items: normalizedItems, amount: cents / 100, paidAt: new Date(paidAt) }
+    const paymentBody = { user, periodStart, periodEnd, items: normalizedItems, amount: cents / 100, paidAt: new Date() }
     const data = id
-      ? await PaymentHistory.findByIdAndUpdate(id, { $set: body, $unset: { type_salary_hour: '', hours: '' } }, { returnDocument: 'after', runValidators: true })
-      : await PaymentHistory.create({ ...body, status: 'pendiente' })
+      ? await PaymentHistory.findByIdAndUpdate(id, { $set: paymentBody, $unset: { type_salary_hour: '', hours: '' } }, { returnDocument: 'after', runValidators: true })
+      : await PaymentHistory.create({ ...paymentBody, status: 'pendiente' })
     if (!data) return res.status(404).json({ message: 'Pago no encontrado' })
     return res.status(id ? 200 : 201).json(data)
   } catch (error) { return failure(res, error) }
 }
 
-export const markPaymentPaid = async (req, res) => {
+export const markPaymentPaid = async (req: NativeRequest, res: ApiResponse) => {
   const { id } = req.params
   if (!isValidObjectId(id)) return res.status(400).json({ message: 'ID inválido' })
   try {

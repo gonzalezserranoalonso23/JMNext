@@ -10,13 +10,14 @@ import {
   updateTask,
   deleteTask
 } from '@/services/tasks.services'
+import type { Task, TaskInput, TaskMutationInput, TaskUpdateInput } from '@/services/tasks.services'
 import toast from 'react-hot-toast'
 import { notifyError } from '@/libs/handleErrors'
 
 const FIVE_MINUTES = 5 * 60 * 1000
 const PAGE = 20
 
-const taskList = (query) => {
+const taskList = (query: { data?: { pages: { data?: Task[]; total?: number }[] } }) => {
   const tasks = query.data
     ? query.data.pages.flatMap((page) => page.data || [])
     : undefined
@@ -59,7 +60,7 @@ export const useGetCompletedTasks = (enabled = true) =>
 export const useCreateTask = () => {
   const queryClient = useQueryClient()
 
-  return useMutation<any, Error, any>({
+  return useMutation<Task, Error, TaskInput>({
     mutationFn: createTask,
     onSuccess: () => {
       toast.success('Pendiente creado')
@@ -75,8 +76,8 @@ export const useCreateTask = () => {
 export const useUpdateTask = () => {
   const queryClient = useQueryClient()
 
-  return useMutation<any, Error, any>({
-    mutationFn: ({ id, data }) => updateTask(id, data),
+  return useMutation<Task, Error, TaskMutationInput>({
+    mutationFn: ({ id, data }: TaskMutationInput) => updateTask(id, data),
     onSuccess: () => {
       toast.success('Pendiente actualizado')
       queryClient.invalidateQueries({ queryKey: ['tasks'] })

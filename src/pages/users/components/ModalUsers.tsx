@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { useState } from 'react'
 import {
   Dialog,
@@ -309,4 +308,3 @@ const ModalUsers = ({
 }
 
 export default ModalUsers
-// @ts-nocheck

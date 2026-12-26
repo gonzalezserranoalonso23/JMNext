@@ -568,11 +568,6 @@ body::-webkit-scrollbar {
     padding: 0 !important;
   }
 
-  .cash-calculator-layout {
-    grid-template-columns: minmax(0, 1.4fr) minmax(17rem, 1fr) !important;
-    break-inside: avoid;
-  }
-
   body {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
@@ -729,49 +724,10 @@ html body[data-scroll-locked] .width-before-scroll-bar {
     min-width: 2.75rem;
   }
 
-  .cash-column-headings,
-  .cash-denomination-row {
-    grid-template-columns: minmax(0, 1fr) 9.375rem minmax(3.5rem, 0.6fr);
-  }
-
-  .cash-quantity-control {
-    display: grid;
-    grid-template-columns: 2.75rem 3.75rem 2.75rem;
-    width: 9.375rem;
-    height: 2.75rem;
-  }
-
-  .cash-step-button {
-    width: 2.75rem;
-    min-width: 2.75rem;
-    height: 2.75rem;
-    min-height: 2.75rem;
-  }
-
-  .cash-quantity-input {
-    width: 3.75rem;
-    min-width: 3.75rem;
-    height: 2.5rem;
-    min-height: 2.5rem;
-  }
-
   .app-tab-bar a,
   .app-tab-bar button {
     min-width: 0;
     min-height: 0;
-  }
-}
-
-@media (max-width: 359px) {
-  .cash-column-headings,
-  .cash-denomination-row {
-    grid-template-columns: minmax(0, 1fr) 9.375rem;
-  }
-
-  .cash-column-headings > :last-child,
-  .cash-denomination-row > :last-child {
-    grid-column: 1 / -1;
-    justify-self: end;
   }
 }
 

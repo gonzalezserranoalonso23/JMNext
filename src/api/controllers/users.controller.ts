@@ -20,6 +20,7 @@ import {
 } from '../utils/pagination'
 import { getVisiblePayment } from '../services/paymentVisibility.service'
 import { logError } from '../utils/logError'
+import type { ApiResponse, NativeRequest } from '../types'
 
 const sendUserError = (res, error, fallback) => {
   if (!error.status) logError('users', error)
@@ -37,7 +38,7 @@ const setAuthCookie = (res, token, maxAge) => {
   )
 }
 
-const getAssignableUsers = async (req, res) => {
+const getAssignableUsers = async (req: NativeRequest, res: ApiResponse) => {
   try {
     const users = await listAssignableUsers()
     res.status(200).json(users)
@@ -50,7 +51,7 @@ const getAssignableUsers = async (req, res) => {
   }
 }
 
-const getUsers = async (req, res) => {
+const getUsers = async (req: NativeRequest, res: ApiResponse) => {
   const pagination = getPagination(req.query)
   if (pagination.error) {
     return res.status(400).json({ message: pagination.error })
@@ -92,7 +93,7 @@ const getUsers = async (req, res) => {
   }
 }
 
-const getCurrentUser = async (req, res) => {
+const getCurrentUser = async (req: NativeRequest, res: ApiResponse) => {
   try {
     const data = await UserModel.findById(req.userId)
       .select('-password -tokenVersion')
@@ -107,7 +108,7 @@ const getCurrentUser = async (req, res) => {
   }
 }
 
-const getUser = async (req, res) => {
+const getUser = async (req: NativeRequest, res: ApiResponse) => {
   const { id } = req.params
   if (!isValidObjectId(id))
     return res.status(400).json({ message: 'ID inválido' })
@@ -124,7 +125,7 @@ const getUser = async (req, res) => {
   }
 }
 
-const loginUser = async (req, res) => {
+const loginUser = async (req: NativeRequest, res: ApiResponse) => {
   try {
     const result = await authenticateUser(req.body || {})
     setAuthCookie(res, result.token, 60 * 60 * 24 * 7)
@@ -134,7 +135,7 @@ const loginUser = async (req, res) => {
   }
 }
 
-const registerUser = async (req, res) => {
+const registerUser = async (req: NativeRequest, res: ApiResponse) => {
   const { username, password, fullName } = req.body
   if (!username || !password)
     return res
@@ -166,7 +167,7 @@ const registerUser = async (req, res) => {
   }
 }
 
-const updateUser = async (req, res) => {
+const updateUser = async (req: NativeRequest, res: ApiResponse) => {
   const { id } = req.params
   if (!isValidObjectId(id))
     return res.status(400).json({ message: 'ID inválido' })
@@ -219,7 +220,7 @@ const updateUser = async (req, res) => {
   }
 }
 
-const logoutUser = async (req, res) => {
+const logoutUser = async (req: NativeRequest, res: ApiResponse) => {
   try {
     await UserModel.updateOne(
       { _id: req.userId },
@@ -233,7 +234,7 @@ const logoutUser = async (req, res) => {
   }
 }
 
-const revokeUserSessions = async (req, res) => {
+const revokeUserSessions = async (req: NativeRequest, res: ApiResponse) => {
   const { id } = req.params
   if (!isValidObjectId(id))
     return res.status(400).json({ message: 'ID inválido' })
@@ -249,7 +250,7 @@ const revokeUserSessions = async (req, res) => {
   }
 }
 
-const deleteUser = async (req, res) => {
+const deleteUser = async (req: NativeRequest, res: ApiResponse) => {
   const { id } = req.params
   if (!isValidObjectId(id))
     return res.status(400).json({ message: 'ID inválido' })

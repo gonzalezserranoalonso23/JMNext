@@ -1,5 +1,6 @@
 import CashVault from '../models/cashVault.model'
 import { logError } from '../utils/logError'
+import type { ApiResponse, NativeRequest } from '../types'
 
 const DENOMINATIONS = [1000, 500, 200, 100, 50, 20, 10, 5, 2, 1, 0.5]
 
@@ -39,7 +40,7 @@ const sendError = (res, error) => {
   })
 }
 
-export const getCashVault = async (_req, res) => {
+export const getCashVault = async (_req: NativeRequest, res: ApiResponse) => {
   try {
     const data = await CashVault.findOne({ date: todayMexico() })
       .populate('updatedBy', 'username fullName')
@@ -50,7 +51,7 @@ export const getCashVault = async (_req, res) => {
   }
 }
 
-export const updateCashVault = async (req, res) => {
+export const updateCashVault = async (req: NativeRequest, res: ApiResponse) => {
   try {
     const denominations = normalizeDenominations(req.body?.denominations)
     const date = todayMexico()

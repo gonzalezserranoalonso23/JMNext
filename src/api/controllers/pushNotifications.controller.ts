@@ -8,8 +8,9 @@
 import PushSubscription from '../models/pushNotifications.model'
 import { readVapidKeys } from '../utils/webPush'
 import { logError } from '../utils/logError'
+import type { ApiResponse, NativeRequest, RequestBody } from '../types'
 
-export const getVapidKey = (req, res) => {
+export const getVapidKey = (_req: NativeRequest, res: ApiResponse) => {
   const keys = readVapidKeys()
   if (!keys.valid) {
     return res.status(503).json({
@@ -20,7 +21,7 @@ export const getVapidKey = (req, res) => {
   return res.status(200).json({ publicKey: keys.publicKey })
 }
 
-export const subscribePush = async (req, res) => {
+export const subscribePush = async (req: NativeRequest, res: ApiResponse) => {
   const { endpoint, keys, expirationTime } = req.body || {}
 
   let endpointUrl
@@ -74,9 +75,9 @@ export const subscribePush = async (req, res) => {
   }
 }
 
-export const unsubscribePush = async (req, res) => {
+export const unsubscribePush = async (req: NativeRequest, res: ApiResponse) => {
   const { endpoint } = req.body || {}
-  const filter: any = { user: req.userId }
+  const filter: RequestBody = { user: req.userId }
   if (endpoint) filter.endpoint = endpoint
 
   try {

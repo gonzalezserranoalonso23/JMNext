@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { limitNumberInputDecimals } from '@/utils/commonFunctions'
 
-const measureCssHeight = (heightValue) => {
+const measureCssHeight = (heightValue: string): number => {
   const probe = document.createElement('div')
   probe.setAttribute('aria-hidden', 'true')
   probe.style.cssText = `position:fixed;top:0;left:0;width:0;height:${heightValue};visibility:hidden;pointer-events:none`
@@ -39,7 +39,11 @@ export default function ClientViewport() {
     const standalone = window.matchMedia(
       '(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)'
     )
-    const onInput = (event) => limitNumberInputDecimals(event.target)
+    const onInput = (event: Event) => {
+      if (event.target instanceof HTMLInputElement) {
+        limitNumberInputDecimals(event.target)
+      }
+    }
 
     setHeight()
     window.addEventListener('resize', schedule)

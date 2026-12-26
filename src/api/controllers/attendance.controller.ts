@@ -10,6 +10,7 @@ import {
   mexicoCityWeekday
 } from '../services/attendance.service'
 import { logError } from '../utils/logError'
+import type { ApiResponse, NativeRequest } from '../types'
 
 export { mexicoCityDate, mexicoCityWeekday }
 
@@ -20,7 +21,7 @@ const sendError = (res, error, fallback) => {
   })
 }
 
-const getMyAttendance = async (req, res) => {
+const getMyAttendance = async (req: NativeRequest, res: ApiResponse) => {
   try {
     const data = await getMyAttendanceData(req.userId, req.query)
     res.status(200).json(data)
@@ -29,7 +30,7 @@ const getMyAttendance = async (req, res) => {
   }
 }
 
-const getAttendanceDay = async (req, res) => {
+const getAttendanceDay = async (req: NativeRequest, res: ApiResponse) => {
   try {
     const date = String(req.query?.date || '').trim()
     const data = await getAttendanceDayData(req.isAdmin, date)
@@ -39,7 +40,7 @@ const getAttendanceDay = async (req, res) => {
   }
 }
 
-const checkIn = async (req, res) => {
+const checkIn = async (req: NativeRequest, res: ApiResponse) => {
   try {
     const record = await checkInUser({
       userId: req.userId,
@@ -52,7 +53,7 @@ const checkIn = async (req, res) => {
   }
 }
 
-const checkOut = async (req, res) => {
+const checkOut = async (req: NativeRequest, res: ApiResponse) => {
   try {
     const record = await checkOutUser({
       userId: req.userId,

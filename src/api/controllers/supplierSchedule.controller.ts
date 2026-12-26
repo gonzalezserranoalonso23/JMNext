@@ -1,6 +1,7 @@
 import Suppliers from '../models/suppliers.model'
 import { accentInsensitiveRegex } from '../utils/pagination'
 import { logError } from '../utils/logError'
+import type { ApiResponse, NativeRequest } from '../types'
 
 export const supplierDay = (now = new Date()) => new Intl.DateTimeFormat('es-MX', {
   weekday: 'long', timeZone: 'America/Mexico_City'
@@ -11,7 +12,7 @@ export const supplierDayFilter = (field: 'raiseOrder' | 'deliverOrder', day: str
   [field]: { $regex: `\\b${accentInsensitiveRegex(day)}\\b`, $options: 'i' }
 })
 
-export const getTodaySuppliers = async (_req, res) => {
+export const getTodaySuppliers = async (_req: NativeRequest, res: ApiResponse) => {
   const day = supplierDay()
   try {
     const fields = 'suppliersName suppliersContact supplierPhone raiseOrder deliverOrder'

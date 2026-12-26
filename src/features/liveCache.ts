@@ -1,4 +1,3 @@
-// @ts-nocheck
 export const idOf = (value) => {
   if (!value) return ''
   if (typeof value === 'object') return String(value._id || '')
@@ -143,4 +142,3 @@ export const removeProduct = (current, id) => {
   return current
 }
 
-// @ts-nocheck

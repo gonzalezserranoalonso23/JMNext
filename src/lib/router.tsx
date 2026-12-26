@@ -1,6 +1,6 @@
 import NextLink from 'next/link'
 import { useRouter } from 'next/router'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ComponentProps, type ReactNode } from 'react'
 import type { MouseEvent } from 'react'
 import { prefetchRoute } from '@/auth/appRoutes'
 
@@ -10,13 +10,13 @@ const fallbackRouter = () => ({
     typeof window === 'undefined'
       ? '/'
       : window.location.pathname + window.location.search,
-  push: (destination) => {
+  push: (destination: string) => {
     if (typeof window === 'undefined') return Promise.resolve(true)
     window.history.pushState({}, '', destination)
     window.dispatchEvent(new PopStateEvent('popstate'))
     return Promise.resolve(true)
   },
-  replace: (destination) => {
+  replace: (destination: string) => {
     if (typeof window === 'undefined') return Promise.resolve(true)
     window.history.replaceState({}, '', destination)
     window.dispatchEvent(new PopStateEvent('popstate'))
@@ -32,7 +32,7 @@ const useSafeRouter = () => {
   }
 }
 
-const pathMatches = (pathname, target, end = false) =>
+const pathMatches = (pathname: string, target: string, end = false) =>
   end ? pathname === target : pathname === target || pathname.startsWith(`${target}/`)
 
 const isPwaMode = () =>
@@ -41,7 +41,7 @@ const isPwaMode = () =>
     '(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)'
   ).matches ||
     // iOS Safari exposes the standalone state outside matchMedia.
-    (window.navigator as any).standalone === true)
+    (window.navigator as Navigator & { standalone?: boolean }).standalone === true)
 
 const pwaDestination = (destination: string) => {
   if (!isPwaMode() || !destination.startsWith('/')) return destination
@@ -50,19 +50,20 @@ const pwaDestination = (destination: string) => {
   return `${url.pathname}${url.search}${url.hash}`
 }
 
+interface LinkProps extends Omit<ComponentProps<typeof NextLink>, 'href' | 'onClick'> {
+  to?: string
+  href?: string
+  prefetch?: boolean
+  onClick?: (event: MouseEvent<HTMLAnchorElement>) => void
+}
+
 export const Link = ({
   to,
   href,
   prefetch = false,
   onClick,
   ...props
-}: {
-  to?: string
-  href?: string
-  prefetch?: boolean
-  onClick?: (event: MouseEvent<HTMLAnchorElement>) => void
-  [key: string]: any
-}) => {
+}: LinkProps) => {
   const router = useSafeRouter()
   const [standalonePwa, setStandalonePwa] = useState(false)
   const destination = href || to || '/'
@@ -80,7 +81,7 @@ export const Link = ({
     prefetchRoute(pathname)
   }
 
-  const handleClick = (event) => {
+  const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
     onClick?.(event)
     if (
       event.defaultPrevented ||
@@ -119,7 +120,14 @@ export const Link = ({
   )
 }
 
-export const NavLink = ({ to, end, className, children, ...props }) => {
+interface NavLinkProps extends Omit<LinkProps, 'className' | 'children'> {
+  to: string
+  end?: boolean
+  className?: string | ((state: { isActive: boolean }) => string)
+  children?: ReactNode | ((state: { isActive: boolean }) => ReactNode)
+}
+
+export const NavLink = ({ to, end, className, children, ...props }: NavLinkProps) => {
   const router = useSafeRouter()
   const isActive = pathMatches(router.pathname, to, end)
   const resolvedClassName =
@@ -158,7 +166,7 @@ export const useNavigate = () => {
   }, [router])
 }
 
-export const Navigate = ({ to, replace = false }) => {
+export const Navigate = ({ to, replace = false }: { to: string; replace?: boolean }) => {
   const { pathname } = useLocation()
   const navigate = useNavigate()
 

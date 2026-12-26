@@ -1,8 +1,8 @@
 import axios from '@/libs/axios'
 
-export type HourType = { _id: string; type: string; amout: number }
-export type PayrollUser = { _id: string; username: string; fullName?: string }
-export type Payment = {
+export interface HourType { _id: string; type: string; amout: number }
+export interface PayrollUser { _id: string; username: string; fullName?: string }
+export interface Payment {
   _id: string
   user: PayrollUser | null
   periodStart?: string
@@ -14,12 +14,11 @@ export type Payment = {
   status: 'pendiente' | 'pagado'
   paidAt: string
 }
-export type PaymentInput = {
+export interface PaymentInput {
   user: string
   periodStart: string
   periodEnd: string
   items: { type_salary_hour: string; hours: number; amount: number }[]
-  paidAt: string
 }
 export const getHourTypes = async (): Promise<HourType[]> =>
   (await axios.get('/api/hour-types')).data

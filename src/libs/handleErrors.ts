@@ -1,4 +1,18 @@
 import { toast } from 'react-hot-toast'
+import type { AxiosError } from 'axios'
+
+interface ErrorResponse {
+  message?: string
+}
+
+interface HandledError {
+  message: string
+  status: number
+  ignore?: boolean
+  offline?: boolean
+  logout?: boolean
+  redirectTo?: string | null
+}
 
 const STATUS_MESSAGES = {
   400: 'La solicitud no es válida',
@@ -15,13 +29,13 @@ const STATUS_MESSAGES = {
   504: 'El servidor tardó demasiado en responder'
 }
 
-const serverMessage = (data) => {
+const serverMessage = (data: unknown): string => {
   if (!data) return ''
   if (typeof data === 'string') return data
-  return data.message || ''
+  return typeof data === 'object' && data !== null && 'message' in data && typeof data.message === 'string' ? data.message : ''
 }
 
-const safeRedirect = (location) => {
+const safeRedirect = (location: unknown): string | null => {
   if (typeof location !== 'string' || !location) return null
   if (location.startsWith('/') && !location.startsWith('//')) return location
   try {
@@ -37,7 +51,7 @@ const isOffline = () =>
   typeof navigator !== 'undefined' && navigator.onLine === false
 
 // Classify any request failure: offline, 3xx, 4xx, and 5xx.
-export const handleErrors = (error) => {
+export const handleErrors = (error: AxiosError<ErrorResponse> & { handled?: HandledError }): HandledError => {
   if (error?.code === 'ERR_CANCELED' || error?.name === 'CanceledError') {
     return { message: '', status: 0, ignore: true }
   }
@@ -89,7 +103,7 @@ export const handleErrors = (error) => {
 }
 
 // The text the person sees. The fallback only covers a 400 or 409 without a message.
-export const errorMessage = (error, fallback) => {
+export const errorMessage = (error: AxiosError<ErrorResponse> & { handled?: HandledError }, fallback?: string) => {
   const handled = error?.handled ?? handleErrors(error)
   if (handled.ignore) return ''
   if (!error?.response) return handled.message
@@ -102,7 +116,7 @@ export const errorMessage = (error, fallback) => {
   return handled.message || fallback || ''
 }
 
-export const notifyError = (error, fallback) => {
+export const notifyError = (error: AxiosError<ErrorResponse> & { handled?: HandledError }, fallback?: string) => {
   const handled = error?.handled ?? handleErrors(error)
   if (handled.ignore) return
   const message = errorMessage(error, fallback)

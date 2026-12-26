@@ -1,6 +1,18 @@
 import mongoose from 'mongoose'
 import { createSchema } from '../config/createSchema'
 
+export interface ProductDocument {
+  productName: string
+  productDescription: string
+  purchasePrice: number
+  productPrice: number
+  productStock: number
+  minimumProductStock: number
+  supplier: mongoose.Types.ObjectId
+  category: mongoose.Types.ObjectId
+  isActive: boolean
+}
+
 const maxThreeDecimals = {
   validator: (v) => Math.abs(v * 1000 - Math.round(v * 1000)) < 1e-6,
   message: 'Solo se permiten hasta 3 decimales'
@@ -56,4 +68,4 @@ const ProductSchema = createSchema({
 ProductSchema.index({ productName: 1 })
 ProductSchema.index({ category: 1, isActive: 1, productName: 1 })
 
-export default (mongoose.models.Product || mongoose.model('Product', ProductSchema)) as mongoose.Model<any>
+export default (mongoose.models.Product || mongoose.model<ProductDocument>('Product', ProductSchema)) as mongoose.Model<ProductDocument>

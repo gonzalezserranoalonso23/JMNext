@@ -1,6 +1,15 @@
 import mongoose from 'mongoose'
 import { createSchema } from '../config/createSchema'
 
+export interface SupplierDocument {
+  suppliersName: string
+  suppliersContact: string
+  supplierPhone: string
+  raiseOrder?: string
+  deliverOrder?: string
+  isActive?: boolean
+}
+
 const supplierSchema = createSchema({
   suppliersName: {
     type: String,
@@ -27,4 +36,4 @@ const supplierSchema = createSchema({
   }
 })
 
-export default (mongoose.models.Supplier || mongoose.model('Supplier', supplierSchema)) as mongoose.Model<any>
+export default (mongoose.models.Supplier || mongoose.model<SupplierDocument>('Supplier', supplierSchema)) as mongoose.Model<SupplierDocument>

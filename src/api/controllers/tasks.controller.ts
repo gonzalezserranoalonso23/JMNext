@@ -13,8 +13,9 @@ import {
   readPage,
   updateTaskRecord
 } from '../services/tasks.service'
+import type { ApiResponse, NativeRequest } from '../types'
 
-export const getTasks = async (req, res) => {
+export const getTasks = async (req: NativeRequest, res: ApiResponse) => {
   const pagination = getPagination(req.query)
   if (pagination.error) {
     return res.status(400).json({ message: pagination.error })
@@ -34,7 +35,7 @@ export const getTasks = async (req, res) => {
   }
 }
 
-export const getTask = async (req, res) => {
+export const getTask = async (req: NativeRequest, res: ApiResponse) => {
   try {
     const task = await getTaskById(req.params.id, {
       isAdmin: req.isAdmin,
@@ -48,7 +49,7 @@ export const getTask = async (req, res) => {
   }
 }
 
-export const createTask = async (req, res) => {
+export const createTask = async (req: NativeRequest, res: ApiResponse) => {
   try {
     const populatedTask = await createTaskRecord({
       body: req.body,
@@ -63,7 +64,7 @@ export const createTask = async (req, res) => {
   }
 }
 
-export const updateTask = async (req, res) => {
+export const updateTask = async (req: NativeRequest, res: ApiResponse) => {
   try {
     const updatedTask = await updateTaskRecord({
       id: req.params.id,
@@ -80,7 +81,7 @@ export const updateTask = async (req, res) => {
   }
 }
 
-export const deleteTask = async (req, res) => {
+export const deleteTask = async (req: NativeRequest, res: ApiResponse) => {
   try {
     await deleteTaskRecord({ id: req.params.id, req })
     res.status(200).json({ message: 'Pendiente eliminado' })
@@ -91,7 +92,7 @@ export const deleteTask = async (req, res) => {
   }
 }
 
-export const getPendingTasks = async (req, res) => {
+export const getPendingTasks = async (req: NativeRequest, res: ApiResponse) => {
   const pagination = readPage(req.query)
   if (pagination.error) {
     return res.status(400).json({ message: pagination.error })
@@ -114,7 +115,7 @@ export const getPendingTasks = async (req, res) => {
   }
 }
 
-export const getCompletedTasks = async (req, res) => {
+export const getCompletedTasks = async (req: NativeRequest, res: ApiResponse) => {
   const pagination = readPage(req.query)
   if (pagination.error) {
     return res.status(400).json({ message: pagination.error })

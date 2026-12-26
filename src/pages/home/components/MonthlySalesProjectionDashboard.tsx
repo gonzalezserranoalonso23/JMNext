@@ -4,6 +4,7 @@ import { Alert } from '@/components/atoms/alert'
 import Skeleton from '@/components/atoms/skeleton'
 import { formatMoney } from '@/utils/commonFunctions'
 import { SalesCard } from './SalesCard'
+import DashboardError from './DashboardError'
 
 const MONTHS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
 
@@ -30,7 +31,7 @@ export const monthlySalesProjection = (monthly, latestDay = '') => {
 }
 
 const MonthlySalesProjectionDashboard = () => {
-  const { data: dashboard, isLoading, isError } = useGetDailyInformationDashboard()
+  const { data: dashboard, isLoading, isError, refetch, isFetching } = useGetDailyInformationDashboard()
   const { history, average, projection, currentMonth, isPartialMonth, elapsedDays, daysInMonth } = useMemo(
     () => monthlySalesProjection(dashboard?.monthly || [], dashboard?.latest?.date || ''),
     [dashboard]
@@ -43,7 +44,11 @@ const MonthlySalesProjectionDashboard = () => {
       aside={<p className="text-sm text-muted-foreground">Histórico por mes</p>}
     >
       {isError ? (
-        <Alert variant="destructive">No se pudo cargar el histórico mensual.</Alert>
+        <DashboardError
+          message="No se pudo cargar el histórico mensual."
+          onRetry={() => { void refetch() }}
+          isRetrying={isFetching}
+        />
       ) : isLoading ? (
         <Skeleton className="h-72 w-full" />
       ) : !history.length ? (

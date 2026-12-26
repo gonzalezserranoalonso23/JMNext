@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { Alert } from '@/components/atoms/alert'
 import { Button } from '@/components/atoms/button'
 import { Card } from '@/components/atoms/card'
@@ -185,4 +184,3 @@ const SectionUsers = () => {
 }
 
 export default SectionUsers
-// @ts-nocheck

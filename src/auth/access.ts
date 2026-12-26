@@ -1,10 +1,15 @@
-export const hasFullAccess = (isAdmin) => isAdmin === true
+export interface RouteRule {
+  path: string
+  adminOnly?: boolean
+}
 
-export const sessionRole = (storeIsAdmin, me) =>
+export const hasFullAccess = (isAdmin: unknown) => isAdmin === true
+
+export const sessionRole = (storeIsAdmin: unknown, me: { isAdmin?: unknown } | null | undefined) =>
   typeof me?.isAdmin === 'boolean' ? me.isAdmin : Boolean(storeIsAdmin)
 
-export const routeRules = [
-  // { path: '/hour-types', adminOnly: true }, // Catálogo pausado.
+export const routeRules: RouteRule[] = [
+  { path: '/hour-types', adminOnly: true },
   { path: '/payment-history', adminOnly: true },
   { path: '/home' },
   { path: '/products' },
@@ -22,10 +27,10 @@ export const routeRules = [
   { path: '/chat' }
 ]
 
-export const matchRoute = (pathname) =>
+export const matchRoute = (pathname: string) =>
   routeRules.find((rule) => rule.path === pathname)
 
-export const canVisit = (isAdmin, pathname) => {
+export const canVisit = (isAdmin: unknown, pathname: string) => {
   const rule = matchRoute(pathname)
   if (typeof isAdmin !== 'boolean' || !rule) return false
   return !rule.adminOnly || hasFullAccess(isAdmin)

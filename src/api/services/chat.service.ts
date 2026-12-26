@@ -2,10 +2,46 @@ import mongoose from 'mongoose'
 import ChatMessage from '../models/chatMessage.model'
 import User from '../models/users.model'
 
+interface ChatPerson {
+  _id?: unknown
+  username?: string
+  fullName?: string
+}
+
+interface ChatMessageLike {
+  _id?: { getTimestamp?: () => Date } | unknown
+  id?: unknown
+  body?: string
+  createdAt?: { $date?: unknown } | unknown
+  readAt?: unknown
+  sender?: ChatPerson | unknown
+  recipient?: ChatPerson | unknown
+}
+
+interface AdminChatHistoryQuery {
+  page?: unknown
+  limit?: unknown
+  search?: unknown
+  senderId?: unknown
+  recipientId?: unknown
+}
+
+interface AdminChatUsersQuery {
+  page?: unknown
+  limit?: unknown
+  search?: unknown
+}
+
+interface AdminChatConversationsQuery {
+  userId?: unknown
+  page?: unknown
+  limit?: unknown
+}
+
 const escapeRegex = (value: string) =>
   value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-const messageCreatedAt = (message: any) => {
+const messageCreatedAt = (message: ChatMessageLike) => {
   const rawCreatedAt =
     message.createdAt && typeof message.createdAt === 'object'
       ? message.createdAt.$date
@@ -25,7 +61,7 @@ const messageCreatedAt = (message: any) => {
   return null
 }
 
-const formatMessage = (message: any) => ({
+const formatMessage = (message: ChatMessageLike) => ({
   id: String(message._id),
   body: message.body,
   createdAt: messageCreatedAt(message),
@@ -74,11 +110,11 @@ export const listAdminChatHistory = async ({
   search = '',
   senderId = '',
   recipientId = ''
-}: any = {}) => {
+}: AdminChatHistoryQuery = {}) => {
   const safePage = Math.max(Number(page) || 1, 1)
   const safeLimit = Math.min(Math.max(Number(limit) || 50, 1), 100)
   const cleanSearch = String(search || '').trim().slice(0, 100)
-  const filter: any = {}
+  const filter: Record<string, unknown> = {}
 
   if (senderId) {
     filter.sender = mongoose.isValidObjectId(senderId)
@@ -126,7 +162,7 @@ export const listAdminChatHistory = async ({
   }
 }
 
-const pagedAggregation = async (pipeline: any[], page = 1, limit = 50) => {
+const pagedAggregation = async (pipeline: mongoose.PipelineStage[], page = 1, limit = 50) => {
   const safePage = Math.max(Number(page) || 1, 1)
   const safeLimit = Math.min(Math.max(Number(limit) || 50, 1), 100)
   const result = await ChatMessage.aggregate([
@@ -149,9 +185,9 @@ const pagedAggregation = async (pipeline: any[], page = 1, limit = 50) => {
   }
 }
 
-export const listAdminChatUsers = async ({ page = 1, limit = 50, search = '' } = {}) => {
+export const listAdminChatUsers = async ({ page = 1, limit = 50, search = '' }: AdminChatUsersQuery = {}) => {
   const cleanSearch = String(search || '').trim().slice(0, 100)
-  const pipeline: any[] = [
+  const pipeline: mongoose.PipelineStage[] = [
     { $sort: { _id: -1 } },
     {
       $project: {
@@ -204,11 +240,11 @@ export const listAdminChatUsers = async ({ page = 1, limit = 50, search = '' } =
   return pagedAggregation(pipeline, page, limit)
 }
 
-export const listAdminChatConversations = async ({ userId, page = 1, limit = 50 }: any = {}) => {
+export const listAdminChatConversations = async ({ userId, page = 1, limit = 50 }: AdminChatConversationsQuery = {}) => {
   if (!mongoose.isValidObjectId(userId))
     return { data: [], page: 1, limit: Number(limit) || 50, total: 0, hasNextPage: false }
   const selectedUser = new mongoose.Types.ObjectId(userId)
-  const pipeline: any[] = [
+  const pipeline: mongoose.PipelineStage[] = [
     { $match: { $or: [{ sender: selectedUser }, { recipient: selectedUser }] } },
     { $sort: { _id: -1 } },
     {

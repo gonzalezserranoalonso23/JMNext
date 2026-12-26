@@ -1,11 +1,20 @@
-// @ts-nocheck
-import axios from 'axios'
+import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios'
 import { isTokenExpired, useAuthStore } from '@/store/auth'
 import { handleErrors } from '@/libs/handleErrors'
 
 // On macOS a connection to a stopped server can hang forever.
 // This deadline aborts the request even when the browser does not time out.
 const REQUEST_TIMEOUT = 6000
+
+interface DeadlineConfig extends InternalAxiosRequestConfig {
+  timedOut?: boolean
+  clearDeadline?: () => void
+}
+
+interface HandledAxiosError extends AxiosError {
+  config?: DeadlineConfig
+  handled?: ReturnType<typeof handleErrors>
+}
 
 const authApi = axios.create({
   // Los servicios ya incluyen el prefijo /api en cada endpoint.
@@ -14,7 +23,7 @@ const authApi = axios.create({
   timeout: REQUEST_TIMEOUT
 })
 
-const startDeadline = (config) => {
+const startDeadline = (config: DeadlineConfig): DeadlineConfig => {
   const timeout = config.timeout ?? REQUEST_TIMEOUT
   const controller = new AbortController()
   const timer = setTimeout(() => {
@@ -60,7 +69,7 @@ authApi.interceptors.response.use(
     response.config.clearDeadline?.()
     return response
   },
-  (error) => {
+  (error: HandledAxiosError) => {
     error.config?.clearDeadline?.()
     if (error.config?.timedOut) error.code = 'ECONNABORTED'
     const handled = handleErrors(error)
@@ -80,4 +89,3 @@ authApi.interceptors.response.use(
 )
 
 export default authApi
-// @ts-nocheck

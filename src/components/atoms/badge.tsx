@@ -27,7 +27,7 @@ const badgeVariants = cva(
 )
 
 function Badge({ className, variant = 'default', asChild = false, ...props }: React.HTMLAttributes<HTMLSpanElement> & VariantProps<typeof badgeVariants> & { asChild?: boolean }) {
-  const Comp: any = asChild ? Slot.Root : 'span'
+  const Comp: React.ElementType = asChild ? Slot.Root : 'span'
 
   return (
     <Comp

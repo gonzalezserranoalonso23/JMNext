@@ -3,7 +3,7 @@ import { canVisit, routeRules } from './access'
 
 describe('acceso por rol', () => {
   it('reserva los catálogos de pagos para administradores', () => {
-    expect(canVisit(true, '/hour-types')).toBe(false)
+    expect(canVisit(true, '/hour-types')).toBe(true)
     for (const path of ['/payment-history']) {
       expect(canVisit(false, path)).toBe(false)
       expect(canVisit(true, path)).toBe(true)

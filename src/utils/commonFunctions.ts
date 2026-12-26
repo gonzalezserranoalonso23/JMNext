@@ -28,20 +28,6 @@ export const formatCurrency = (amount) =>
     currency: 'MXN'
   })
 
-export const formatPercent = (value) =>
-  `${Number(value || 0).toLocaleString('es-MX', {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2
-  })}%`
-
-// quantity x price as text with 2 decimals; '' when either value is not a number.
-export const calcLineTotal = (quantity, price) => {
-  const qty = parseFloat(quantity)
-  const unit = parseFloat(price)
-  if (!Number.isFinite(qty) || !Number.isFinite(unit)) return ''
-  return (qty * unit).toFixed(2)
-}
-
 // Quantity or stock with at most 3 decimals and no trailing zeros: 0.30000000000000004 -> 0.3
 export const formatQty = (value) => roundTo(value, 3)
 
@@ -64,17 +50,10 @@ export const clampNumberInputValue = (value) => {
   return match ? match[1] : value
 }
 
-export const limitNumberInputDecimals = (input) => {
+export const limitNumberInputDecimals = (input: HTMLInputElement): void => {
   if (input?.tagName !== 'INPUT' || input.type !== 'number') return
   const next = clampNumberInputValue(input.value)
   if (next === input.value) return
   input.value = next
 }
 
-export const sumBy = (items, getValue) =>
-  items.reduce((sum, item) => sum + toNumber(getValue(item)), 0)
-
-export const createTempId = () => `${Date.now()}-${Math.random()}`
-
-export const confirmDiscardChanges = () =>
-  window.confirm('Hay cambios sin guardar. ¿Deseas cerrar y descartarlos?')

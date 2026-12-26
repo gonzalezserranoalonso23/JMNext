@@ -1,13 +1,14 @@
-// One error shape, including a 3xx when the error carries a redirect.
+import { logError } from '../utils/logError'
+import type { ApiResponse, HttpError, RequestBody } from '../types'
+
 const PUBLIC_FIELDS = [
   'availableStock',
   'requestedQuantity',
   'productName',
   'failedAt'
-]
-import { logError } from '../utils/logError'
+] as const
 
-const STATUS_MESSAGES = {
+const STATUS_MESSAGES: Record<number, string> = {
   400: 'La solicitud no es válida',
   401: 'Token inválido o expirado',
   403: 'No tienes permiso para esta acción',
@@ -17,14 +18,27 @@ const STATUS_MESSAGES = {
   429: 'Demasiados intentos. Espera un momento.'
 }
 
-const withPublicFields = (source, target) => {
+interface ValidationError extends HttpError {
+  errors?: Record<string, { message?: string }>
+}
+
+const asHttpError = (value: unknown): HttpError | null =>
+  value instanceof Error ? value as HttpError : null
+
+const withPublicFields = (source: HttpError | RequestBody, target: RequestBody) => {
   for (const field of PUBLIC_FIELDS) {
-    if (source?.[field] !== undefined) target[field] = source[field]
+    if (source[field] !== undefined) target[field] = source[field]
   }
   return target
 }
 
-export const normalizeError = (err) => {
+export const normalizeError = (value: unknown): RequestBody & {
+  status: number
+  message: string
+  redirect?: boolean
+  location?: string
+} => {
+  const err = asHttpError(value)
   if (!err) return { status: 500, message: 'Error del servidor' }
 
   if (err.status >= 300 && err.status < 400) {
@@ -52,9 +66,9 @@ export const normalizeError = (err) => {
 
   if (err.name === 'ValidationError') {
     const message =
-      Object.values(err.errors || {})
-        .map((item: any) => item.message)
-        .filter(Boolean)
+      Object.values((err as ValidationError).errors || {})
+        .map((item) => item.message)
+        .filter((message): message is string => Boolean(message))
         .join(', ') || STATUS_MESSAGES[400]
     return { status: 400, message }
   }
@@ -76,28 +90,32 @@ export const normalizeError = (err) => {
       status: err.status,
       message:
         err.message || STATUS_MESSAGES[err.status] || 'Error del servidor'
-    })
+    }) as RequestBody & { status: number; message: string }
   }
 
   return { status: 500, message: 'Error del servidor' }
 }
 
-export const notFound = (req, res, next) => {
-  const error = new Error('Ruta no encontrada')
-  error.status = 404
-  next(error)
-}
-
-export const publicFailure = (res, status, message, error) => {
+export const publicFailure = (
+  res: ApiResponse,
+  status: number,
+  message: string,
+  error: unknown
+) => {
   if (status >= 500) logError('api.failure', error)
   return res.status(status).json({ message })
 }
 
-export const handleErrors = (err, req, res, next) => {
+export const handleErrors = (
+  err: unknown,
+  _req: unknown,
+  res: ApiResponse,
+  next: (error: unknown) => void
+) => {
   if (res.headersSent) return next(err)
 
   const normalized = normalizeError(err)
-  if (normalized.redirect) {
+  if (normalized.redirect && normalized.location) {
     return res.redirect(normalized.status, normalized.location)
   }
 
@@ -107,8 +125,8 @@ export const handleErrors = (err, req, res, next) => {
   })
 
   if (process.env.NODE_ENV === 'development' && normalized.status >= 500) {
-    payload.error = err?.message
+    payload.error = err instanceof Error ? err.message : String(err)
   }
 
-  res.status(normalized.status).json(payload)
+  return res.status(normalized.status).json(payload)
 }

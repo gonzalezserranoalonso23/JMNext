@@ -19,6 +19,7 @@ import {
   deleteUser,
   revokeUserSessions
 } from '@/services/users.services'
+import type { UserInput, UserMutationInput } from '@/services/users.services'
 import { useNavigate } from '@/lib/router'
 
 export const useLogin = () => {
@@ -91,7 +92,7 @@ export const useGetUserPages = (search = '') =>
 
 export const useRegisterUser = () => {
   const queryClient = useQueryClient()
-  return useMutation<any, Error, any>({
+  return useMutation<unknown, Error, UserInput>({
     mutationFn: registerUser,
     onSuccess: () => {
       toast.success('Usuario registrado exitosamente')
@@ -105,8 +106,8 @@ export const useRegisterUser = () => {
 
 export const useUpdateUser = () => {
   const queryClient = useQueryClient()
-  return useMutation<any, Error, any>({
-    mutationFn: ({ id, data }) => updateUser(id, data),
+  return useMutation<unknown, Error, UserMutationInput>({
+    mutationFn: ({ id, data }: UserMutationInput) => updateUser(id, data),
     onSuccess: () => {
       toast.success('Usuario actualizado exitosamente')
       queryClient.invalidateQueries({ queryKey: ['users'] })

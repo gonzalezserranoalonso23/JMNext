@@ -6,10 +6,12 @@ import {
 import { Input } from '@/components/atoms/input'
 import { formatMoney } from '@/utils/commonFunctions'
 import { SalesCard, SalesFigures } from './SalesCard'
+import DashboardError from './DashboardError'
 
 const DailyInformationDashboard = () => {
   const [selectedDate, setSelectedDate] = useState('')
-  const { data: dashboard, isLoading, isError } = useGetDailyInformationDashboard()
+  const dashboardQuery = useGetDailyInformationDashboard()
+  const { data: dashboard, isLoading, isError } = dashboardQuery
   const selected = selectedDate || dashboard?.latest?.date || ''
   const dailyQuery = useGetDailyInformation(selectedDate)
   const record = selectedDate ? dailyQuery.data : dashboard?.latest
@@ -35,11 +37,11 @@ const DailyInformationDashboard = () => {
         </div>
       }
     >
-      {recordError && (
-        <p className="mb-4 text-sm text-destructive">
-          No se pudieron cargar las ventas anteriores.
-        </p>
-      )}
+      {recordError && <DashboardError
+        message="No se pudieron cargar las ventas anteriores."
+        onRetry={() => { void (selectedDate ? dailyQuery.refetch() : dashboardQuery.refetch()) }}
+        isRetrying={selectedDate ? dailyQuery.isFetching : dashboardQuery.isFetching}
+      />}
       {!recordLoading && !recordError && !record && (
         <p className="mb-4 text-sm text-muted-foreground">
           No hay ventas anteriores para esta fecha.

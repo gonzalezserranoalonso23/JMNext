@@ -9,8 +9,9 @@ import {
   listProducts
 } from '../services/products.service'
 import { logError } from '../utils/logError'
+import type { ApiResponse, NativeRequest } from '../types'
 
-const getProducts = async (req, res) => {
+const getProducts = async (req: NativeRequest, res: ApiResponse) => {
   const pagination = getPagination(req.query)
   if (pagination.error) {
     return res.status(400).json({ message: pagination.error })
@@ -28,7 +29,7 @@ const getProducts = async (req, res) => {
   }
 }
 
-const getProduct = async (req, res) => {
+const getProduct = async (req: NativeRequest, res: ApiResponse) => {
   const { id } = req.params
   if (!isValidObjectId(id))
     return res.status(400).json({ message: 'ID inválido' })
@@ -46,7 +47,7 @@ const getProduct = async (req, res) => {
   }
 }
 
-const createProduct = async (req, res) => {
+const createProduct = async (req: NativeRequest, res: ApiResponse) => {
   const {
     productName,
     productDescription,
@@ -98,7 +99,7 @@ const createProduct = async (req, res) => {
   }
 }
 
-const updateProduct = async (req, res) => {
+const updateProduct = async (req: NativeRequest, res: ApiResponse) => {
   const { id } = req.params
   const {
     productName,
@@ -142,7 +143,7 @@ const updateProduct = async (req, res) => {
   }
 }
 
-const deleteProduct = async (req, res) => {
+const deleteProduct = async (req: NativeRequest, res: ApiResponse) => {
   const { id } = req.params
   if (!isValidObjectId(id))
     return res.status(400).json({ message: 'ID inválido' })

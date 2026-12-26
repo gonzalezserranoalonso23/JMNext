@@ -1,16 +1,31 @@
 import mongoose from 'mongoose'
 import { createSchema } from '../config/createSchema'
 
+export interface TaskDocument {
+  title: string
+  description?: string
+  status: TaskStatus
+  priority: TaskPriority
+  createdBy: mongoose.Types.ObjectId
+  assignedTo?: mongoose.Types.ObjectId | null
+  completedBy?: mongoose.Types.ObjectId | null
+  completedAt?: Date | null
+  createdAt?: Date
+}
+
 export const TASK_STATUS = {
   pending: 'pending',
   completed: 'completed'
-}
+} as const
 
 export const TASK_PRIORITY = {
   low: 'low',
   medium: 'medium',
   high: 'high'
-}
+} as const
+
+export type TaskStatus = typeof TASK_STATUS[keyof typeof TASK_STATUS]
+export type TaskPriority = typeof TASK_PRIORITY[keyof typeof TASK_PRIORITY]
 
 const taskSchema = createSchema(
   {
@@ -59,4 +74,4 @@ const taskSchema = createSchema(
 taskSchema.index({ status: 1, createdAt: -1 })
 taskSchema.index({ status: 1, completedAt: -1 })
 
-export default (mongoose.models.Task || mongoose.model('Task', taskSchema)) as mongoose.Model<any>
+export default (mongoose.models.Task || mongoose.model<TaskDocument>('Task', taskSchema)) as mongoose.Model<TaskDocument>

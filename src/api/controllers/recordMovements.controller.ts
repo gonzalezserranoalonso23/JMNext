@@ -1,14 +1,15 @@
 import { isValidObjectId } from 'mongoose'
 import RecordMovement, { RECORD_MOVEMENT_TYPES } from '../models/recordMovement.model'
 import { logError } from '../utils/logError'
+import type { ApiResponse, NativeRequest, RequestBody } from '../types'
 import {
   assertUnpaginatedResultLimit,
   createPaginatedResponse,
   getPagination
 } from '../utils/pagination'
 
-const fail = (message) => Object.assign(new Error(message), { status: 400 })
-const validDate = (value) => {
+const fail = (message: string) => Object.assign(new Error(message), { status: 400 })
+const validDate = (value: unknown): string => {
   const date = String(value || '')
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(`${date}T00:00:00Z`))) {
     throw fail('La fecha debe tener formato YYYY-MM-DD')
@@ -23,7 +24,7 @@ const todayMexico = () => {
   month: '2-digit',
   day: '2-digit'
   }).formatToParts(new Date())
-  const value = (type) => parts.find((part) => part.type === type)?.value
+  const value = (type: string) => parts.find((part) => part.type === type)?.value
   return `${value('year')}-${value('month')}-${value('day')}`
 }
 
@@ -35,12 +36,12 @@ const todayFilter = () => {
   return { $or: [{ date: today }, { createdAt: { $gte: start, $lt: end } }] }
 }
 
-const normalizePayload = (body: Record<string, any> = {}, dateOverride = todayMexico()) => {
+const normalizePayload = (body: RequestBody = {}, dateOverride = todayMexico()) => {
   const type = String(body.type || '')
   const date = validDate(dateOverride)
   const amount = Number(body.amount)
   const description = String(body.description || '').trim()
-  if (!Object.values(RECORD_MOVEMENT_TYPES).includes(type as any)) {
+  if (!Object.values(RECORD_MOVEMENT_TYPES).some((movementType) => movementType === type)) {
     throw fail('El movimiento debe ser una entrada o una salida')
   }
   if (!Number.isFinite(amount) || amount <= 0) {
@@ -58,18 +59,20 @@ const normalizePayload = (body: Record<string, any> = {}, dateOverride = todayMe
   }
 }
 
-const sendError = (res, error, fallback) => {
-  if (!error.status) logError('record-movements', error)
-  return res.status(error.status || 500).json({
-    message: error.status ? error.message : fallback
+const sendError = (res: ApiResponse, error: unknown, fallback: string) => {
+  const status = error instanceof Error && error.status ? error.status : 500
+  const message = error instanceof Error ? error.message : fallback
+  if (status === 500) logError('record-movements', error)
+  return res.status(status).json({
+    message: status === 500 ? fallback : message
   })
 }
 
-export const getRecordMovements = async (req, res) => {
+export const getRecordMovements = async (req: NativeRequest, res: ApiResponse) => {
   try {
     const pagination = getPagination(req.query)
     if (pagination.error) return res.status(400).json({ message: pagination.error })
-    const filter: Record<string, any> = {}
+    const filter: Record<string, unknown> = {}
     if (req.isAdmin !== true) Object.assign(filter, todayFilter())
     const from = String(req.query?.from || '').trim()
     const to = String(req.query?.to || '').trim()
@@ -80,7 +83,7 @@ export const getRecordMovements = async (req, res) => {
       filter.date = { ...(from ? { $gte: from } : {}), ...(to ? { $lte: to } : {}) }
     }
     if (req.query?.type) {
-      if (!Object.values(RECORD_MOVEMENT_TYPES).includes(String(req.query.type) as any)) {
+      if (!Object.values(RECORD_MOVEMENT_TYPES).some((movementType) => movementType === String(req.query.type))) {
         return res.status(400).json({ message: 'El tipo de movimiento no es válido' })
       }
       filter.type = String(req.query.type)
@@ -103,7 +106,7 @@ export const getRecordMovements = async (req, res) => {
   }
 }
 
-export const getRecordMovement = async (req, res) => {
+export const getRecordMovement = async (req: NativeRequest, res: ApiResponse) => {
   if (!isValidObjectId(req.params.id)) return res.status(400).json({ message: 'ID inválido' })
   try {
     const data = await RecordMovement.findById(req.params.id)
@@ -116,7 +119,7 @@ export const getRecordMovement = async (req, res) => {
   }
 }
 
-export const createRecordMovement = async (req, res) => {
+export const createRecordMovement = async (req: NativeRequest, res: ApiResponse) => {
   try {
     const data = await RecordMovement.create({ ...normalizePayload(req.body), createdBy: req.userId })
     return res.status(201).json(data)
@@ -125,10 +128,10 @@ export const createRecordMovement = async (req, res) => {
   }
 }
 
-export const deleteRecordMovement = async (req, res) => {
+export const deleteRecordMovement = async (req: NativeRequest, res: ApiResponse) => {
   if (!isValidObjectId(req.params.id)) return res.status(400).json({ message: 'ID inválido' })
   try {
-    const filter: Record<string, any> = { _id: req.params.id }
+    const filter: Record<string, unknown> = { _id: req.params.id }
     if (req.isAdmin !== true) {
       filter.createdBy = req.userId
       Object.assign(filter, todayFilter())
@@ -141,10 +144,10 @@ export const deleteRecordMovement = async (req, res) => {
   }
 }
 
-export const updateRecordMovement = async (req, res) => {
+export const updateRecordMovement = async (req: NativeRequest, res: ApiResponse) => {
   if (!isValidObjectId(req.params.id)) return res.status(400).json({ message: 'ID inválido' })
   try {
-    const filter: Record<string, any> = { _id: req.params.id }
+    const filter: Record<string, unknown> = { _id: req.params.id }
     if (req.isAdmin !== true) {
       filter.createdBy = req.userId
       Object.assign(filter, todayFilter())

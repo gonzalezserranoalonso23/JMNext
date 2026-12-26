@@ -5,19 +5,23 @@ import { cn } from '@/lib/utils'
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from 'lucide-react'
 import { Select as SelectPrimitive } from 'radix-ui'
 
-function Select({ ...props }) {
+function Select({ ...props }: React.ComponentProps<typeof SelectPrimitive.Root>) {
   return <SelectPrimitive.Root data-slot="select" {...props} />
 }
 
-function SelectGroup({ ...props }) {
+function SelectGroup({ ...props }: React.ComponentProps<typeof SelectPrimitive.Group>) {
   return <SelectPrimitive.Group data-slot="select-group" {...props} />
 }
 
-function SelectValue({ ...props }) {
+function SelectValue({ ...props }: React.ComponentProps<typeof SelectPrimitive.Value>) {
   return <SelectPrimitive.Value data-slot="select-value" {...props} />
 }
 
-function SelectTrigger({ className, size = 'default', children, ...props }: Record<string, any>) {
+interface SelectTriggerProps extends React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger> {
+  size?: 'sm' | 'default'
+}
+
+function SelectTrigger({ className, size = 'default', children, ...props }: SelectTriggerProps) {
   return (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
@@ -42,7 +46,10 @@ function SelectContent({
   position = 'popper',
   align = 'start',
   ...props
-}: Record<string, any>) {
+}: React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content> & {
+  position?: 'item-aligned' | 'popper'
+  align?: 'start' | 'center' | 'end'
+}) {
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
@@ -52,8 +59,8 @@ function SelectContent({
           'not-data-[side]:invisible',
           className
         )}
-        position={position as any}
-        align={align as any}
+        position={position}
+        align={align}
         sideOffset={4}
         collisionPadding={8}
         {...props}
@@ -74,7 +81,7 @@ function SelectContent({
   )
 }
 
-function SelectLabel({ className, ...props }: Record<string, any>) {
+function SelectLabel({ className, ...props }: React.ComponentPropsWithoutRef<typeof SelectPrimitive.Label>) {
   return (
     <SelectPrimitive.Label
       data-slot="select-label"
@@ -84,7 +91,7 @@ function SelectLabel({ className, ...props }: Record<string, any>) {
   )
 }
 
-function SelectItem({ className, children, value, ...props }: Record<string, any>) {
+function SelectItem({ className, children, value, ...props }: React.ComponentPropsWithoutRef<typeof SelectPrimitive.Item>) {
   return (
     <SelectPrimitive.Item
       data-slot="select-item"
@@ -108,7 +115,7 @@ function SelectItem({ className, children, value, ...props }: Record<string, any
   )
 }
 
-function SelectSeparator({ className, ...props }: Record<string, any>) {
+function SelectSeparator({ className, ...props }: React.ComponentPropsWithoutRef<typeof SelectPrimitive.Separator>) {
   return (
     <SelectPrimitive.Separator
       data-slot="select-separator"
@@ -118,7 +125,7 @@ function SelectSeparator({ className, ...props }: Record<string, any>) {
   )
 }
 
-function SelectScrollUpButton({ className, ...props }: Record<string, any>) {
+function SelectScrollUpButton({ className, ...props }: React.ComponentPropsWithoutRef<typeof SelectPrimitive.ScrollUpButton>) {
   return (
     <SelectPrimitive.ScrollUpButton
       data-slot="select-scroll-up-button"
@@ -133,7 +140,7 @@ function SelectScrollUpButton({ className, ...props }: Record<string, any>) {
   )
 }
 
-function SelectScrollDownButton({ className, ...props }: Record<string, any>) {
+function SelectScrollDownButton({ className, ...props }: React.ComponentPropsWithoutRef<typeof SelectPrimitive.ScrollDownButton>) {
   return (
     <SelectPrimitive.ScrollDownButton
       data-slot="select-scroll-down-button"

@@ -1,6 +1,34 @@
 import mongoose from 'mongoose'
 import { createSchema } from '../config/createSchema'
 
+export interface Shift {
+  enabled: boolean
+  start: string
+  end: string
+}
+
+export interface UserSchedule {
+  monday: Shift
+  tuesday: Shift
+  wednesday: Shift
+  thursday: Shift
+  friday: Shift
+  saturday: Shift
+  sunday: Shift
+  [weekday: string]: Shift
+}
+
+export interface UserDocument {
+  username: string
+  password: string
+  fullName?: string
+  isAdmin: boolean
+  haveSchedule: boolean
+  schedule?: UserSchedule
+  salary?: number
+  tokenVersion: number
+}
+
 const shiftSchema = new mongoose.Schema(
   {
     enabled: { type: Boolean, default: false },
@@ -73,7 +101,11 @@ userSchema.statics.findAuthState = function (id) {
     .lean()
 }
 
-const UserModel = (mongoose.models.User || mongoose.model('User', userSchema)) as mongoose.Model<any> & Record<string, any>
+interface UserModel extends mongoose.Model<UserDocument> {
+  findAuthState(id: string): mongoose.Query<Pick<UserDocument, 'tokenVersion' | 'isAdmin'> | null, UserDocument>
+}
+
+const UserModel = (mongoose.models.User || mongoose.model<UserDocument>('User', userSchema)) as UserModel
 
 export const migrateUsers = async () => {
   await UserModel.updateMany(

@@ -1,6 +1,23 @@
-// @ts-nocheck
 import Attendance from '../models/attendance.model'
-import User from '../models/users.model'
+import User, { type UserDocument } from '../models/users.model'
+import type { RequestBody } from '../types'
+
+interface AttendanceQuery {
+  page?: unknown
+  from?: unknown
+  to?: unknown
+}
+
+interface LocationBody extends RequestBody {
+  latitude?: unknown
+  longitude?: unknown
+}
+
+interface PunchInput {
+  userId: string
+  isAdmin?: boolean
+  body?: LocationBody
+}
 
 export const CLIENT_DATE = /^\d{4}-\d{2}-\d{2}$/
 export const USER_FIELDS = 'username fullName'
@@ -14,7 +31,7 @@ export const mexicoCityDate = (instant = new Date()) => {
     month: '2-digit',
     day: '2-digit'
   }).formatToParts(instant)
-  const value = (type) => parts.find((part) => part.type === type)?.value
+  const value = (type: string) => parts.find((part) => part.type === type)?.value
   return `${value('year')}-${value('month')}-${value('day')}`
 }
 
@@ -26,17 +43,17 @@ export const mexicoCityWeekday = (instant = new Date()) =>
     .format(instant)
     .toLowerCase()
 
-const weekdayOfClientDate = (date) =>
+const weekdayOfClientDate = (date: string) =>
   mexicoCityWeekday(new Date(`${date}T12:00:00-06:00`))
 
-export const worksToday = (user, instant = new Date()) =>
+export const worksToday = (user: Pick<UserDocument, 'haveSchedule' | 'schedule'> | null, instant = new Date()) =>
   user?.haveSchedule === true &&
   user.schedule?.[mexicoCityWeekday(instant)]?.enabled === true
 
-export const worksOnDate = (user, date) =>
+export const worksOnDate = (user: Pick<UserDocument, 'schedule'>, date: string) =>
   user?.schedule?.[weekdayOfClientDate(date)]?.enabled === true
 
-const readNumber = (value) => {
+const readNumber = (value: unknown): number | null => {
   if (value === undefined || value === null || String(value).trim() === '') {
     return null
   }
@@ -44,8 +61,8 @@ const readNumber = (value) => {
   return Number.isFinite(number) ? number : null
 }
 
-const distanceMeters = (fromLat, fromLng, toLat, toLng) => {
-  const toRadians = (degrees) => (degrees * Math.PI) / 180
+const distanceMeters = (fromLat: number, fromLng: number, toLat: number, toLng: number) => {
+  const toRadians = (degrees: number) => (degrees * Math.PI) / 180
   const earth = 6371000
   const latitudeDelta = toRadians(toLat - fromLat)
   const longitudeDelta = toRadians(toLng - fromLng)
@@ -77,9 +94,9 @@ const workplace = () => {
 }
 
 export const resolveWorkplacePosition = (
-  { latitude: rawLatitude, longitude: rawLongitude },
-  action
-) => {
+  { latitude: rawLatitude, longitude: rawLongitude }: LocationBody,
+  action: string
+): { latitude: number; longitude: number } => {
   const latitude = readNumber(rawLatitude)
   const longitude = readNumber(rawLongitude)
   if (
@@ -115,7 +132,7 @@ export const resolveWorkplacePosition = (
   return { latitude, longitude }
 }
 
-export const canPunch = (isAdmin, user) => {
+export const canPunch = (isAdmin: boolean | undefined, user: Pick<UserDocument, 'haveSchedule'>) => {
   if (isAdmin !== true || user?.haveSchedule === true) return true
   const error = new Error(
     'La asistencia es para el personal, no para administradores'
@@ -124,7 +141,7 @@ export const canPunch = (isAdmin, user) => {
   throw error
 }
 
-const assertCanPunch = async (userId, isAdmin) => {
+const assertCanPunch = async (userId: string, isAdmin: boolean | undefined) => {
   const user = await User.findById(userId).select('haveSchedule').lean()
   if (!user) {
     const error = new Error('Usuario no encontrado')
@@ -134,7 +151,7 @@ const assertCanPunch = async (userId, isAdmin) => {
   canPunch(isAdmin, user)
 }
 
-export const readRecordPage = (query: any = {}) => {
+export const readRecordPage = (query: AttendanceQuery = {}) => {
   const { page: rawPage = 1, from: rawFrom = '', to: rawTo = '' } = query
   const page = Number(rawPage)
   if (!Number.isInteger(page) || page < 1) {
@@ -159,7 +176,7 @@ export const readRecordPage = (query: any = {}) => {
   return { page, from, to }
 }
 
-export const getMyAttendanceData = async (userId: any, query: any = {}) => {
+export const getMyAttendanceData = async (userId: string, query: AttendanceQuery = {}) => {
   const paging = readRecordPage(query)
   await closeExpiredAttendance()
   const filter = { user: userId }
@@ -196,7 +213,7 @@ export const getMyAttendanceData = async (userId: any, query: any = {}) => {
   }
 }
 
-export const getAttendanceDayData = async (isAdmin, date) => {
+export const getAttendanceDayData = async (isAdmin: boolean | undefined, date: string) => {
   if (isAdmin !== true) {
     const error = new Error('Acceso solo para administradores')
     error.status = 403
@@ -233,7 +250,7 @@ export const getAttendanceDayData = async (isAdmin, date) => {
   return { date, staff: working, records }
 }
 
-export const checkInUser = async ({ userId, isAdmin, body = {} }: any) => {
+export const checkInUser = async ({ userId, isAdmin, body = {} }: PunchInput) => {
   await assertCanPunch(userId, isAdmin)
   await closeExpiredAttendance()
   const position = resolveWorkplacePosition(body, 'entrada')
@@ -271,7 +288,7 @@ export const checkInUser = async ({ userId, isAdmin, body = {} }: any) => {
   }
 }
 
-export const checkOutUser = async ({ userId, isAdmin, body = {} }: any) => {
+export const checkOutUser = async ({ userId, isAdmin, body = {} }: PunchInput) => {
   await assertCanPunch(userId, isAdmin)
   await closeExpiredAttendance()
   const open = await Attendance.findOne({
@@ -314,4 +331,3 @@ export const closeExpiredAttendance = async (instant = new Date()) =>
     },
     { $set: { closedAt: instant } }
   )
-// @ts-nocheck

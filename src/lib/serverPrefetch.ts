@@ -3,6 +3,14 @@ import { QueryClient, dehydrate } from '@tanstack/react-query'
 import { addCalendarDays, todayMexicoCity } from '@/utils/dateDisplay'
 
 type ServerQueryContext = GetServerSidePropsContext
+interface InfinitePage {
+  hasNextPage?: boolean
+  page?: number
+}
+
+interface DailyInformationPage {
+  data?: Array<{ date?: unknown }>
+}
 const SSR_PREFETCH_TIMEOUT_MS = 2_000
 
 const getOrigin = (context: ServerQueryContext) => {
@@ -50,7 +58,7 @@ const prefetchInfinite = async (
       queryKey,
       queryFn: () => queryFn(),
       initialPageParam: 1,
-      getNextPageParam: (lastPage: any) =>
+      getNextPageParam: (lastPage: InfinitePage) =>
         lastPage?.hasNextPage ? (lastPage.page || 1) + 1 : undefined,
       staleTime: 60_000
     })
@@ -96,7 +104,7 @@ export const getDehydratedRouteState = async (
     const dashboard = isAdmin
       ? (async () => {
           try {
-            const page = await getRouteJson<any>(
+            const page = await getRouteJson<DailyInformationPage>(
               '/api/daily-information?page=1&limit=100'
             )
             const records = Array.isArray(page?.data) ? page.data : []

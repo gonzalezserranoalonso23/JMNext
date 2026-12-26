@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { useCallback, useEffect, useState } from 'react'
 import { jwtDecode } from 'jwt-decode'
 import { toast } from 'react-hot-toast'
@@ -193,4 +192,3 @@ const useTaskNotifications = (pendingTasks) => {
 }
 
 export default useTaskNotifications
-// @ts-nocheck
