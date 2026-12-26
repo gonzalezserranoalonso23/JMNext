@@ -11,7 +11,7 @@ import {
 } from '../services/chat.service'
 import { sendPushToUser } from '../utils/pushService'
 import { logError } from '../utils/logError'
-import type { ApiResponse, NativeRequest } from '../types'
+import { queryValue, type ApiResponse, type NativeRequest } from '../types'
 
 export const getChatContacts = async (req: NativeRequest, res: ApiResponse) => {
   try {
@@ -26,8 +26,8 @@ export const getChatMessages = async (req: NativeRequest, res: ApiResponse) => {
     res.status(200).json({
       messages: await listChatMessages(
         req.userId,
-        req.query.recipientId,
-        req.query.limit
+        queryValue(req.query.recipientId),
+        queryValue(req.query.limit)
       )
     })
   } catch (error) {
@@ -83,7 +83,8 @@ export const getAdminChatConversations = async (req: NativeRequest, res: ApiResp
 
 export const readChatMessages = async (req: NativeRequest, res: ApiResponse) => {
   try {
-    await markChatRead(req.userId, req.body?.senderId)
+    const body = req.body as { senderId?: string }
+    await markChatRead(req.userId, body.senderId || '')
     res.status(204).end()
   } catch (error) {
     publicFailure(res, 500, 'Error al marcar los mensajes como leídos', error)
@@ -92,12 +93,13 @@ export const readChatMessages = async (req: NativeRequest, res: ApiResponse) => 
 
 export const postChatMessage = async (req: NativeRequest, res: ApiResponse) => {
   try {
+    const body = req.body as { recipientId?: string; body?: string }
     const message = await createChatMessage({
       userId: req.userId,
-      recipientId: req.body?.recipientId,
-      body: req.body?.body
+      recipientId: body.recipientId || '',
+      body: body.body || ''
     })
-    sendPushToUser(req.body?.recipientId, {
+    sendPushToUser(body.recipientId || '', {
       title: `Mensaje de ${message.sender.fullName || message.sender.username}`,
       body: message.body,
       url: '/chat',

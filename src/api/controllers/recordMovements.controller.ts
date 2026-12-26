@@ -37,7 +37,7 @@ const todayFilter = () => {
 }
 
 const normalizePayload = (body: RequestBody = {}, dateOverride = todayMexico()) => {
-  const type = String(body.type || '')
+  const type = String(body.type || '') as 'entrada' | 'salida'
   const date = validDate(dateOverride)
   const amount = Number(body.amount)
   const description = String(body.description || '').trim()
@@ -55,7 +55,7 @@ const normalizePayload = (body: RequestBody = {}, dateOverride = todayMexico()) 
     type,
     amount: Math.round((amount + Number.EPSILON) * 100) / 100,
     description,
-    denominations: body.denominations || null
+    denominations: body.denominations as Record<string, number> || null
   }
 }
 
@@ -156,7 +156,7 @@ export const updateRecordMovement = async (req: NativeRequest, res: ApiResponse)
       filter,
       normalizePayload(
         req.body,
-        req.isAdmin === true ? (req.body?.date || todayMexico()) : todayMexico()
+        req.isAdmin === true && typeof req.body.date === 'string' ? req.body.date : todayMexico()
       ),
       { returnDocument: 'after', runValidators: true }
     ).populate('createdBy', 'username fullName').lean()

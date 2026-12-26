@@ -20,7 +20,7 @@ import { useFormik } from 'formik'
 import { validateSupplier } from '@/helpers/validations'
 
 const ModalSuppliers = ({
-  supplier,
+  supplier = null,
   modalShow,
   handleClose,
   action,

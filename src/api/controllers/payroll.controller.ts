@@ -51,13 +51,13 @@ export const getHourTypes = async (_req: NativeRequest, res: ApiResponse) => {
 
 export const saveHourType = async (req: NativeRequest, res: ApiResponse) => {
   const { id } = req.params
-  const { type, amout } = req.body || {}
+  const { type, amout } = req.body as { type?: unknown; amout?: unknown }
   if (id && !isValidObjectId(id)) return res.status(400).json({ message: 'ID inválido' })
   if (typeof type !== 'string' || !type.trim() || !validNumber(amout)) {
     return res.status(400).json({ message: 'Indica un tipo de hora y una tarifa válida no negativa' })
   }
   try {
-    const body = { type: type.trim(), amout }
+    const body = { type: type.trim(), amout: amout as number }
     const data = id
       ? await TypeSalaryHour.findByIdAndUpdate(id, body, { returnDocument: 'after', runValidators: true })
       : await TypeSalaryHour.create(body)
@@ -122,7 +122,7 @@ export const savePayment = async (req: NativeRequest, res: ApiResponse) => {
     if (references.some((reference) => !reference)) {
       return res.status(400).json({ message: 'El usuario o tipo de hora ya no existe' })
     }
-    const paymentBody = { user, periodStart, periodEnd, items: normalizedItems, amount: cents / 100, paidAt: new Date() }
+    const paymentBody = { user, periodStart: periodStart as string, periodEnd: periodEnd as string, items: normalizedItems, amount: cents / 100, paidAt: new Date() }
     const data = id
       ? await PaymentHistory.findByIdAndUpdate(id, { $set: paymentBody, $unset: { type_salary_hour: '', hours: '' } }, { returnDocument: 'after', runValidators: true })
       : await PaymentHistory.create({ ...paymentBody, status: 'pendiente' })

@@ -17,8 +17,11 @@ export interface RequestBody {
   [key: string]: unknown
 }
 
-export type NativeRequest = Omit<NextApiRequest, 'body' | 'query'> & {
-  body: unknown
+export interface NativeRequest {
+  method?: string
+  url?: string
+  headers?: NextApiRequest['headers']
+  body: RequestBody
   query: ApiQuery
   params: Record<string, string>
   user?: AuthClaims

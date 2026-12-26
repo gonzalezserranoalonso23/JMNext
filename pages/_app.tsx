@@ -1,17 +1,18 @@
 import { useEffect, useState } from 'react'
 import Head from 'next/head'
 import { useRouter } from 'next/router'
-import { HydrationBoundary, QueryClientProvider } from '@tanstack/react-query'
+import { HydrationBoundary, QueryClientProvider, type DehydratedState } from '@tanstack/react-query'
 import { Toaster } from 'react-hot-toast'
 import { createQueryClient, queryClient } from '@/lib/queryClient'
 import { TooltipProvider } from '@/components/atoms/tooltip'
 import { applyTheme, getTheme } from '@/ui/theme'
 import ClientViewport from '@/components/ClientViewport'
 import useNetworkToasts from '@/hooks/useNetworkToasts'
+import type { AppProps } from 'next/app'
 import { startLocalPerformanceDiagnostics } from '@/lib/localPerformanceDiagnostics'
 import '../src/index.css'
 
-export default function App({ Component, pageProps }) {
+export default function App({ Component, pageProps }: AppProps<{ dehydratedState?: DehydratedState | null }>) {
   const router = useRouter()
   const [isNavigating, setIsNavigating] = useState(false)
   // SSR requests must never share cached query data.

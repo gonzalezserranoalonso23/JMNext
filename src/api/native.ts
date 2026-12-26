@@ -306,7 +306,7 @@ export const dispatchNativeApi = async (
     return res.status(404).json({ message: 'Ruta no encontrada' })
   }
 
-  const nativeReq = req as NativeRequest
+  const nativeReq = req as unknown as NativeRequest
   nativeReq.params = {}
   const parameterMatch = match.pattern.exec(path)
   if (parameterMatch?.[1]) nativeReq.params.id = parameterMatch[1]

@@ -17,7 +17,7 @@ import {
   getPagination,
   MAX_UNPAGINATED_RESULTS
 } from '../utils/pagination'
-import type { ApiResponse, NativeRequest, RequestBody } from '../types'
+import { queryValue, type ApiResponse, type NativeRequest, type RequestBody } from '../types'
 
 const getSuppliers = async (req: NativeRequest, res: ApiResponse) => {
   const pagination = getPagination(req.query)
@@ -26,7 +26,7 @@ const getSuppliers = async (req: NativeRequest, res: ApiResponse) => {
   }
 
   try {
-    const search = req.query?.search?.trim()
+    const search = queryValue(req.query?.search).trim()
     const filter: RequestBody = {}
     if (search) {
       const regex = { $regex: escapeRegex(search), $options: 'i' }

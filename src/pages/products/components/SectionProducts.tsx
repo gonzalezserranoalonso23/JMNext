@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   useGetProductPages,
   useDeleteProduct,
@@ -28,7 +28,10 @@ const SectionProducts = () => {
     hasNextPage,
     isFetchingNextPage
   } = useGetProductPages(search)
-  const products = productPages?.pages.flatMap((page) => page.data) || []
+  const products = useMemo(
+    () => productPages?.pages.flatMap((page) => page.data) || [],
+    [productPages]
+  )
   const totalProducts = productPages?.pages[0]?.total || 0
 
   const fullAccess = hasFullAccess(useIsAdmin())

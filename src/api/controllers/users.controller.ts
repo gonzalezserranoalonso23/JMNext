@@ -38,7 +38,7 @@ const setAuthCookie = (res, token, maxAge) => {
   )
 }
 
-const getAssignableUsers = async (req: NativeRequest, res: ApiResponse) => {
+const getAssignableUsers = async (_req: NativeRequest, res: ApiResponse) => {
   try {
     const users = await listAssignableUsers()
     res.status(200).json(users)

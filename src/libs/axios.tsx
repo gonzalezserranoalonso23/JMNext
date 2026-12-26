@@ -56,17 +56,14 @@ authApi.interceptors.request.use((config) => {
     return Promise.reject(new axios.CanceledError('Token expirado'))
   }
 
-  config.headers = {
-    ...config.headers,
-    Authorization: token ? `Bearer ${token}` : ''
-  }
+  config.headers.set('Authorization', token ? `Bearer ${token}` : '')
 
   return startDeadline(config)
 })
 
 authApi.interceptors.response.use(
   (response) => {
-    response.config.clearDeadline?.()
+    ;(response.config as DeadlineConfig).clearDeadline?.()
     return response
   },
   (error: HandledAxiosError) => {

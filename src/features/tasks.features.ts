@@ -10,7 +10,7 @@ import {
   updateTask,
   deleteTask
 } from '@/services/tasks.services'
-import type { Task, TaskInput, TaskMutationInput, TaskUpdateInput } from '@/services/tasks.services'
+import type { Task, TaskInput, TaskMutationInput } from '@/services/tasks.services'
 import toast from 'react-hot-toast'
 import { notifyError } from '@/libs/handleErrors'
 
@@ -22,7 +22,7 @@ const taskList = (query: { data?: { pages: { data?: Task[]; total?: number }[] }
     ? query.data.pages.flatMap((page) => page.data || [])
     : undefined
   const total = query.data?.pages?.[0]?.total ?? 0
-  return { ...query, tasks, total }
+  return Object.assign(query, { tasks, total })
 }
 
 // The push covers the app in the background. While the screen is open,

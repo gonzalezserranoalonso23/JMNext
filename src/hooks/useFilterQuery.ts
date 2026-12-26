@@ -1,13 +1,15 @@
 import { useCallback } from 'react'
 import { useSearchParams } from '@/lib/router'
 
+type SetFilterValue = (next: string) => void
+
 // The filter lives in the query param so the view can be shared or reloaded.
-const useFilterQuery = (key = 'q') => {
+const useFilterQuery = (key = 'q'): [string, SetFilterValue] => {
   const [searchParams, setSearchParams] = useSearchParams()
   const value = searchParams.get(key) || ''
 
   const setValue = useCallback(
-    (next) => {
+    (next: string) => {
       setSearchParams(
         (prev) => {
           const params = new URLSearchParams(prev)

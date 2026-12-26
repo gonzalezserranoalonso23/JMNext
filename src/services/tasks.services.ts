@@ -6,6 +6,11 @@ export interface Task {
   description?: string
   priority?: string
   status?: string
+  createdAt?: string
+  completedAt?: string | null
+  createdBy?: unknown
+  assignedTo?: unknown
+  completedBy?: unknown
 }
 
 export interface TaskPage {

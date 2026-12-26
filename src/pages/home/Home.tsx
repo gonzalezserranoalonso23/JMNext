@@ -11,26 +11,10 @@ import Skeleton from '@/components/atoms/skeleton'
 import StockDashboard from './components/StockDashboard'
 import TodaySuppliers from './components/TodaySuppliers'
 
-const StaffClock = lazy(() =>
-  import('@/pages/attendance/Attendance').then((module) => ({
-    default: module.StaffClock
-  }))
-)
-
 const AttendancePunch = lazy(() =>
   import('@/pages/attendance/Attendance').then((module) => ({
     default: module.AttendancePunch
   }))
-)
-
-const PersonalHome = () => (
-  <PageShell>
-    <div className="w-full xl:max-w-md">
-      <Suspense fallback={null}>
-        <StaffClock />
-      </Suspense>
-    </div>
-  </PageShell>
 )
 
 const StaffHome = () => {

@@ -3,22 +3,24 @@ import { Input } from '@/components/atoms/input'
 import { Label } from '@/components/atoms/label'
 import type { PropsWithChildren } from 'react'
 
-const FormFilter = ({
-  id = 'filter-query',
-  label = 'Buscar',
-  placeholder = 'Buscar...',
-  value = '',
-  onChange,
-  delay = 150,
-  children
-}: PropsWithChildren<{
+interface FormFilterProps {
   id?: string
   label?: string
   placeholder?: string
   value?: string
   onChange: (value: string) => void
   delay?: number
-}>) => {
+}
+
+const FormFilter = ({
+  id = 'filter-query',
+  label = 'Buscar',
+  placeholder = 'Buscar...',
+  value = '',
+  onChange,
+  delay = 250,
+  children
+}: PropsWithChildren<FormFilterProps>) => {
   const [draft, setDraft] = useState(value)
 
   useEffect(() => {

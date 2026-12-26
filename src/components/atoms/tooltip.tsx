@@ -31,7 +31,7 @@ function TooltipProvider({ delayDuration = 0, children, ...props }: TooltipProps
   return (
     <TooltipPrimitive.Provider
       data-slot="tooltip-provider"
-      delayDuration={delayDuration}
+      delayDuration={Number(delayDuration) || 0}
       {...props}
     >
       {children}

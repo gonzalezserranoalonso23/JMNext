@@ -1,6 +1,5 @@
 import { useMemo } from 'react'
 import { useGetDailyInformationDashboard } from '@/features/dailyInformation.features'
-import { Alert } from '@/components/atoms/alert'
 import Skeleton from '@/components/atoms/skeleton'
 import { formatMoney } from '@/utils/commonFunctions'
 import { formatDate, isoDay } from '@/utils/dateDisplay'

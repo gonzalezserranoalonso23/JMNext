@@ -22,11 +22,16 @@ export const getVapidKey = (_req: NativeRequest, res: ApiResponse) => {
 }
 
 export const subscribePush = async (req: NativeRequest, res: ApiResponse) => {
-  const { endpoint, keys, expirationTime } = req.body || {}
+  const { endpoint, keys, expirationTime } = req.body as {
+    endpoint?: unknown
+    keys?: { p256dh?: unknown; auth?: unknown }
+    expirationTime?: unknown
+  }
+  const endpointValue = typeof endpoint === 'string' ? endpoint : ''
 
   let endpointUrl
   try {
-    endpointUrl = new URL(endpoint)
+    endpointUrl = new URL(endpointValue)
   } catch {
     endpointUrl = null
   }
@@ -34,7 +39,7 @@ export const subscribePush = async (req: NativeRequest, res: ApiResponse) => {
   if (
     !endpointUrl ||
     !['http:', 'https:'].includes(endpointUrl.protocol) ||
-    endpoint.length > 2048 ||
+    endpointValue.length > 2048 ||
     typeof keys?.p256dh !== 'string' ||
     typeof keys?.auth !== 'string' ||
     keys.p256dh.length > 512 ||
@@ -46,17 +51,17 @@ export const subscribePush = async (req: NativeRequest, res: ApiResponse) => {
   }
 
   try {
-    const existing = await PushSubscription.exists({ endpoint })
+    const existing = await PushSubscription.exists({ endpoint: endpointValue })
     if (!existing && (await PushSubscription.countDocuments({ user: req.userId })) >= 10) {
       return res.status(429).json({
         message: 'Este usuario ya tiene el máximo de dispositivos registrados'
       })
     }
     const subscription = await PushSubscription.findOneAndUpdate(
-      { endpoint },
+      { endpoint: endpointValue },
       {
         user: req.userId,
-        endpoint,
+        endpoint: endpointValue,
         keys: { p256dh: keys.p256dh, auth: keys.auth },
         expirationTime: expirationTime || null
       },
@@ -76,7 +81,7 @@ export const subscribePush = async (req: NativeRequest, res: ApiResponse) => {
 }
 
 export const unsubscribePush = async (req: NativeRequest, res: ApiResponse) => {
-  const { endpoint } = req.body || {}
+  const { endpoint } = req.body as { endpoint?: unknown }
   const filter: RequestBody = { user: req.userId }
   if (endpoint) filter.endpoint = endpoint
 

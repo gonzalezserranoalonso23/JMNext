@@ -1,4 +1,10 @@
-import { Children, isValidElement, type ReactElement, type ReactNode } from 'react'
+import {
+  Children,
+  isValidElement,
+  useSyncExternalStore,
+  type ReactElement,
+  type ReactNode
+} from 'react'
 import InfiniteScrollFooter from '@/components/molecules/InfiniteScrollFooter'
 import { Card, CardContent } from '@/components/atoms/card'
 import {
@@ -29,17 +35,28 @@ const cellValue = <TRow,>(column: ReactElement<ColumnProps<TRow>>, row: TRow) =>
   return content
 }
 
-const alignClass = (align) => {
+const alignClass = (align: ColumnProps['align']) => {
   if (align === 'right') return 'text-right'
   if (align === 'center') return 'text-center'
   return undefined
 }
 
-const gridClass = {
+const gridClass: Record<number, string> = {
   1: 'grid-cols-1',
   2: 'grid-cols-2',
   3: 'grid-cols-3'
 }
+
+const useDesktopTable = (): boolean =>
+  useSyncExternalStore(
+    (onStoreChange) => {
+      const media = window.matchMedia('(min-width: 1280px)')
+      media.addEventListener('change', onStoreChange)
+      return () => media.removeEventListener('change', onStoreChange)
+    },
+    () => window.matchMedia('(min-width: 1280px)').matches,
+    () => false
+  )
 
 interface DataListProps<TRow> {
   rows: TRow[]
@@ -64,6 +81,7 @@ const DataList = <TRow extends object,>({
   isFetchingNextPage,
   children
 }: DataListProps<TRow>) => {
+  const isDesktopTable = useDesktopTable()
   const columns = Children.toArray(children).filter(isValidElement) as ReactElement<ColumnProps<TRow>>[]
   const primary =
     columns.find((column) => column.props.primary) ??
@@ -81,14 +99,14 @@ const DataList = <TRow extends object,>({
   const caption = totalLabel ?? `Total: ${total ?? rows.length}`
   const keyOf = (row: TRow, index: number) => {
     if (typeof rowKey === 'function') return rowKey(row)
-    return row?._id ?? index
+    return (row as { _id?: unknown })?._id ?? index
   }
 
   return (
     <div>
-      <div className="space-y-3 xl:hidden">
+      {!isDesktopTable && <div className="space-y-3">
         {rows.map((row, index) => (
-          <Card as="article" key={keyOf(row, index)} className="gap-3 py-4">
+          <Card as="article" key={String(keyOf(row, index))} className="gap-3 py-4">
             <CardContent className="space-y-3 px-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -133,8 +151,8 @@ const DataList = <TRow extends object,>({
         <footer className="text-center text-sm text-muted-foreground">
           {caption}
         </footer>
-      </div>
-      <div className="hidden rounded-lg border xl:block">
+      </div>}
+      {isDesktopTable && <div className="rounded-lg border">
         <Table>
           <TableHeader>
             <TableRow>
@@ -150,7 +168,7 @@ const DataList = <TRow extends object,>({
           </TableHeader>
           <TableBody>
             {rows.map((row, index) => (
-              <TableRow key={keyOf(row, index)}>
+              <TableRow key={String(keyOf(row, index))}>
                 {columns.map((column) => (
                   <TableCell
                     key={String(column.props.header)}
@@ -172,7 +190,7 @@ const DataList = <TRow extends object,>({
             {caption}
           </caption>
         </Table>
-      </div>
+      </div>}
       {fetchNextPage ? (
         <InfiniteScrollFooter
           hasNextPage={hasNextPage}

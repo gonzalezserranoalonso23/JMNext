@@ -1,14 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+interface PaginationRootRef {
+  current: Element | null
+}
+
+type LoadMore = () => void | Promise<unknown>
+
 const useIntersectionPagination = (
-  loadMore,
+  loadMore: LoadMore,
   enabled = true,
-  rootRef = null
+  rootRef: PaginationRootRef | null = null
 ) => {
-  const observer = useRef(null)
+  const observer = useRef<IntersectionObserver | null>(null)
   const loadMoreRef = useRef(loadMore)
   const requestInFlight = useRef(false)
-  const ObserverConstructor = globalThis.IntersectionObserver
+  const ObserverConstructor =
+    typeof IntersectionObserver === 'undefined' ? undefined : IntersectionObserver
   const [supportsIntersectionObserver, setSupportsIntersectionObserver] =
     useState(false)
 
@@ -27,6 +34,7 @@ const useIntersectionPagination = (
 
       observer.current = new ObserverConstructor(
         ([entry]) => {
+          if (!entry) return
           if (entry.isIntersecting && !requestInFlight.current) {
             requestInFlight.current = true
             Promise.resolve()

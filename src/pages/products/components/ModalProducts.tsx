@@ -22,7 +22,7 @@ import { useGetCategories } from '@/features/categories.features'
 import { useGetSuppliers } from '@/features/suppliers.features'
 
 const ModalProducts = ({
-  product,
+  product = null,
   modalShow,
   handleClose,
   action,

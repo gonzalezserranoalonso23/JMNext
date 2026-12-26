@@ -1,9 +1,4 @@
 import { toast } from 'react-hot-toast'
-import type { AxiosError } from 'axios'
-
-interface ErrorResponse {
-  message?: string
-}
 
 interface HandledError {
   message: string
@@ -51,15 +46,20 @@ const isOffline = () =>
   typeof navigator !== 'undefined' && navigator.onLine === false
 
 // Classify any request failure: offline, 3xx, 4xx, and 5xx.
-export const handleErrors = (error: AxiosError<ErrorResponse> & { handled?: HandledError }): HandledError => {
-  if (error?.code === 'ERR_CANCELED' || error?.name === 'CanceledError') {
+export const handleErrors = (error: unknown): HandledError => {
+  const failure = (error ?? {}) as {
+    code?: string
+    name?: string
+    response?: { status?: number; data?: unknown; headers?: { location?: unknown } }
+  }
+  if (failure.code === 'ERR_CANCELED' || failure.name === 'CanceledError') {
     return { message: '', status: 0, ignore: true }
   }
 
   if (
     isOffline() ||
-    error?.code === 'ERR_NETWORK' ||
-    error?.code === 'ECONNABORTED'
+    failure.code === 'ERR_NETWORK' ||
+    failure.code === 'ECONNABORTED'
   ) {
     return {
       message: isOffline()
@@ -70,10 +70,10 @@ export const handleErrors = (error: AxiosError<ErrorResponse> & { handled?: Hand
     }
   }
 
-  const status = error?.response?.status || 0
-  const data = error?.response?.data
+  const status = failure.response?.status || 0
+  const data = failure.response?.data
   const messageFromServer = serverMessage(data)
-  const location = error?.response?.headers?.location
+  const location = failure.response?.headers?.location
 
   if (status >= 300 && status < 400) {
     return {
@@ -103,12 +103,13 @@ export const handleErrors = (error: AxiosError<ErrorResponse> & { handled?: Hand
 }
 
 // The text the person sees. The fallback only covers a 400 or 409 without a message.
-export const errorMessage = (error: AxiosError<ErrorResponse> & { handled?: HandledError }, fallback?: string) => {
-  const handled = error?.handled ?? handleErrors(error)
+export const errorMessage = (error: unknown, fallback?: string) => {
+  const value = error as { handled?: HandledError; response?: { data?: unknown } }
+  const handled = value?.handled ?? handleErrors(error)
   if (handled.ignore) return ''
-  if (!error?.response) return handled.message
-  if (serverMessage(error.response.data)) {
-    return serverMessage(error.response.data)
+  if (!value?.response) return handled.message
+  if (serverMessage(value.response.data)) {
+    return serverMessage(value.response.data)
   }
   if (handled.status === 400 || handled.status === 409) {
     return fallback || handled.message
@@ -116,8 +117,9 @@ export const errorMessage = (error: AxiosError<ErrorResponse> & { handled?: Hand
   return handled.message || fallback || ''
 }
 
-export const notifyError = (error: AxiosError<ErrorResponse> & { handled?: HandledError }, fallback?: string) => {
-  const handled = error?.handled ?? handleErrors(error)
+export const notifyError = (error: unknown, fallback?: string) => {
+  const value = error as { handled?: HandledError }
+  const handled = value?.handled ?? handleErrors(error)
   if (handled.ignore) return
   const message = errorMessage(error, fallback)
   if (!message) return

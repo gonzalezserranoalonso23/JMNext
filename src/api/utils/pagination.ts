@@ -11,9 +11,28 @@ export interface Pagination {
   page: number
   limit: number
   skip: number
+  error?: string
 }
 
-export const getPagination = (query: PaginationQuery = {}) => {
+interface UnpaginatedResult {
+  requested: false
+  error?: never
+  page?: never
+  limit?: never
+  skip?: never
+}
+
+interface InvalidPagination {
+  requested: false
+  error: string
+  page?: never
+  limit?: never
+  skip?: never
+}
+
+export type PaginationResult = Pagination | UnpaginatedResult | InvalidPagination
+
+export const getPagination = (query: PaginationQuery = {}): PaginationResult => {
   const requested =
     query.page !== undefined ||
     query.limit !== undefined ||
@@ -28,7 +47,7 @@ export const getPagination = (query: PaginationQuery = {}) => {
     !Number.isInteger(requestedLimit) ||
     requestedLimit < 1
   ) {
-    return { error: 'page y limit deben ser enteros mayores que cero' }
+    return { requested: false, error: 'page y limit deben ser enteros mayores que cero' }
   }
 
   const limit = Math.min(requestedLimit, 100)
@@ -74,11 +93,11 @@ export const accentInsensitiveRegex = (value: unknown) =>
     })
     .join('')
 
-export const createPaginatedResponse = <T>(data: T[], total: number, pagination: Pagination) => ({
+export const createPaginatedResponse = <T>(data: T[], total: number, pagination: PaginationResult) => ({
   data,
-  page: pagination.page,
-  limit: pagination.limit,
+  page: pagination.page ?? 1,
+  limit: pagination.limit ?? 20,
   total,
-  totalPages: Math.ceil(total / pagination.limit),
-  hasNextPage: pagination.page * pagination.limit < total
+  totalPages: Math.ceil(total / (pagination.limit ?? 20)),
+  hasNextPage: (pagination.page ?? 1) * (pagination.limit ?? 20) < total
 })

@@ -10,17 +10,21 @@ const stripVersion = (_doc: unknown, ret: Record<string, unknown>) => {
 }
 
 export const createSchema = <T extends object>(
-  definition: mongoose.SchemaDefinition<T>,
+  definition: unknown,
   options: mongoose.SchemaOptions = {}
 ): mongoose.Schema<T> => {
-  const schema = new mongoose.Schema<T>(definition, {
-    versionKey: false,
-    ...options
-  })
+  const schema = new mongoose.Schema(
+    definition as mongoose.SchemaDefinition,
+    { versionKey: false, ...options } as never
+  ) as unknown as mongoose.Schema<T>
   schema.set('toJSON', { transform: stripVersion })
   schema.set('toObject', { transform: stripVersion })
-  schema.pre(/^find/, function () {
-    if (!hasInclusiveProjection(this._fields)) this.select('-__v')
+  schema.pre(/^find/, function (this: mongoose.Query<unknown, unknown>) {
+    const query = this as unknown as {
+      _fields?: Record<string, unknown>
+      select: (fields: string) => void
+    }
+    if (!hasInclusiveProjection(query._fields)) query.select('-__v')
   })
   schema.pre('aggregate', function () {
     this.pipeline().push({ $unset: '__v' })

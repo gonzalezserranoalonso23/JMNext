@@ -10,13 +10,14 @@ import {
 } from '../utils/pagination'
 import { sendPushToUser } from '../utils/pushService'
 import { logError } from '../utils/logError'
-import type { NativeRequest, RequestBody } from '../types'
+import type { AuthClaims, NativeRequest, RequestBody } from '../types'
 import type { TaskDocument, TaskStatus } from '../models/tasks.model'
 
 interface TaskActor {
   isAdmin?: boolean
   userId?: string
   id?: string
+  user?: AuthClaims
 }
 
 interface TaskQuery {
@@ -42,7 +43,9 @@ interface TaskMutationInput {
 
 const asId = (value: unknown): string => {
   if (!value) return ''
-  if (typeof value === 'object') return String(value._id || value)
+  if (typeof value === 'object' && value !== null && '_id' in value) {
+    return String((value as { _id?: unknown })._id || value)
+  }
   return String(value)
 }
 
@@ -85,11 +88,15 @@ const personPopulate = {
   select: USER_FIELDS
 }
 
-export const withUsers = (query: ReturnType<typeof Task.find>) =>
-  query
-    .populate({ path: 'createdBy', ...personPopulate })
-    .populate({ path: 'assignedTo', ...personPopulate })
-    .populate({ path: 'completedBy', ...personPopulate })
+export const withUsers = <T>(query: T): T => {
+  const populated = query as unknown as {
+    populate: (options: Record<string, unknown>) => unknown
+  }
+  populated.populate({ path: 'createdBy', ...personPopulate })
+  populated.populate({ path: 'assignedTo', ...personPopulate })
+  populated.populate({ path: 'completedBy', ...personPopulate })
+  return query
+}
 
 export const resolveAssignee = async (value: unknown): Promise<unknown> => {
   if (value === undefined || value === null || value === '') return null
@@ -148,7 +155,7 @@ export const listTasksByStatus = async (
     error.status = 400
     throw error
   }
-  const sort =
+  const sort: Record<string, 1 | -1> =
     status === TASK_STATUS.completed ? { completedAt: -1 } : { createdAt: -1 }
   return pageOf({ status, ...taskScope(actor) }, sort, pg)
 }

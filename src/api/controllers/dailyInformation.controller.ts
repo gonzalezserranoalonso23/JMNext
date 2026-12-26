@@ -22,7 +22,7 @@ import type { ApiResponse, NativeRequest, RequestBody } from '../types'
 const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})$/
 
 interface DailyInformationInput {
-  date?: unknown
+  date?: string
   cashSales?: unknown
   cardSales?: unknown
   totalTransactions?: unknown
@@ -84,7 +84,7 @@ const getDailyInformations = async (req: NativeRequest, res: ApiResponse) => {
       : {}
     if (from || to) {
       filter.date = {
-        ...(filter.date || {}),
+        ...(filter.date && typeof filter.date === 'object' ? filter.date : {}),
         ...(from ? { $gte: from } : {}),
         ...(to ? { $lte: to } : {})
       }
@@ -139,7 +139,7 @@ const getDailyInformation = (req: NativeRequest, res: ApiResponse) => {
 
 const createDailyInformation = async (req: NativeRequest, res: ApiResponse) => {
   try {
-    const data = await DailyInformation.create(normalizeDailyPayload(req.body))
+    const data = await DailyInformation.create(normalizeDailyPayload(req.body as DailyInformationInput))
     return res.status(201).json(data)
   } catch (error) {
     logError('daily-information.create', error)
@@ -156,7 +156,7 @@ const updateDailyInformation = async (req: NativeRequest, res: ApiResponse) => {
   try {
     const data = await DailyInformation.findOneAndUpdate(
       { _id: id },
-      normalizeDailyPayload(req.body),
+      normalizeDailyPayload(req.body as DailyInformationInput),
       { returnDocument: 'after', runValidators: true }
     ).lean()
     if (!data) return res.status(404).json({ message: 'Información diaria no encontrada' })
