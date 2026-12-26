@@ -22,6 +22,7 @@ const PAGE_TITLES = {
   '/cash': 'Caja',
   '/reportRecordMovement': 'Movimientos',
   '/recordMovement': 'Movimientos',
+  '/cashVault': 'Caja Fuerte',
   '/categories': 'Categorías',
   '/payment-types': 'Métodos de pago',
   '/daily-information': 'Información'

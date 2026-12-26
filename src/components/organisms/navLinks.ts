@@ -13,6 +13,7 @@ import {
   UsersRound,
   MessageCircle,
   ArrowLeftRight
+  ,Vault
 } from 'lucide-react'
 
 export const NAV_ICONS = {
@@ -28,6 +29,7 @@ export const NAV_ICONS = {
   '/cash': Banknote,
   '/recordMovement': ArrowLeftRight,
   '/reportRecordMovement': ArrowLeftRight,
+  '/cashVault': Vault,
   '/todolist': ListTodo,
   '/users': UsersRound,
   '/chat': MessageCircle,
@@ -64,6 +66,7 @@ const ADMIN_LINKS = [
       { to: '/users', label: 'Usuarios' },
       { to: '/reports', label: 'Ventas' },
       { to: '/reportRecordMovement', label: 'Movimientos' },
+      { to: '/cashVault', label: 'Caja Fuerte' },
       { to: '/chat-history', label: 'Historial de chats' },
       { to: '/attendance', label: 'Asistencias' },
       { to: '/payment-history', label: 'Historial de pagos' }

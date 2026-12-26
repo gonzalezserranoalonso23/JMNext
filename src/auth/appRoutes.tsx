@@ -11,6 +11,7 @@ const loaders: Record<string, RouteLoader> = {
   '/suppliers': () => import('@/pages/suppliers/Suppliers'),
   '/cash': () => import('@/pages/cash/Cash'),
   '/reportRecordMovement': () => import('@/pages/record-movements/RecordMovements'),
+  '/cashVault': () => import('@/pages/cash-vault/CashVault'),
   '/recordMovement': () => import('@/pages/record-movement/RecordMovement'),
   '/reports': () => import('@/pages/reports/Reports'),
   '/chat-history': () => import('@/pages/reports/ChatHistory'),

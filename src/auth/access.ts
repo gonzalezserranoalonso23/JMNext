@@ -12,6 +12,7 @@ export const routeRules = [
   { path: '/cash' },
   { path: '/recordMovement' },
   { path: '/reportRecordMovement', adminOnly: true },
+  { path: '/cashVault', adminOnly: true },
   { path: '/reports', adminOnly: true },
   { path: '/chat-history', adminOnly: true },
   { path: '/attendance', adminOnly: true },

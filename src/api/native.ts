@@ -89,6 +89,7 @@ import {
   getRecordMovements,
   updateRecordMovement
 } from './controllers/recordMovements.controller'
+import { getCashVault, updateCashVault } from './controllers/cashVault.controller'
 
 type NativeRequest = NextApiRequest & {
   params: Record<string, string>
@@ -128,6 +129,8 @@ const route = (
 
 // Static paths are deliberately registered before :id paths.
 const routes: Route[] = [
+  route('GET', 'cash-vault', getCashVault, { auth: true, admin: true }),
+  route('PUT', 'cash-vault', updateCashVault, { auth: true, admin: true }),
   route('GET', 'record-movements', getRecordMovements, { auth: true }),
   route('GET', 'record-movements/([^/]+)', getRecordMovement, { auth: true }),
   route('POST', 'record-movements', createRecordMovement, { auth: true }),
