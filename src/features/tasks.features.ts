@@ -17,7 +17,11 @@ import { notifyError } from '@/libs/handleErrors'
 const FIVE_MINUTES = 5 * 60 * 1000
 const PAGE = 20
 
-const taskList = (query: { data?: { pages: { data?: Task[]; total?: number }[] } }) => {
+interface TaskListQuery {
+  data?: { pages: { data?: Task[]; total?: number }[] }
+}
+
+const taskList = <T extends TaskListQuery>(query: T): T & { tasks?: Task[]; total: number } => {
   const tasks = query.data
     ? query.data.pages.flatMap((page) => page.data || [])
     : undefined

@@ -16,7 +16,7 @@ const TOKEN_TTL = process.env.TOKEN_TTL || '7d'
 
 export const buildUsersFilter = ({ search }: { search?: unknown } = {}) => {
   const filter: RequestBody = {}
-  const term = search?.trim()
+  const term = typeof search === 'string' ? search.trim() : ''
   if (term) {
     filter.$or = ['username', 'fullName'].map((field) => ({
       [field]: { $regex: escapeRegex(term), $options: 'i' }

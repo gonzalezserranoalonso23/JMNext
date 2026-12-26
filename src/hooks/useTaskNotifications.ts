@@ -4,6 +4,7 @@ import { toast } from 'react-hot-toast'
 import { useAuthStore } from '@/store/auth'
 import usePushNotifications from '@/hooks/usePushNotifications'
 import { needsHomeScreenInstall } from '@/services/push.services'
+import type { Task } from '@/services/tasks.services'
 
 const STORAGE_PREFIX = 'jm-notified-tasks:'
 
@@ -53,7 +54,7 @@ const pushServiceMissing = (error) =>
   error?.name === 'AbortError' &&
   /push service not available/i.test(error?.message || '')
 
-const useTaskNotifications = (pendingTasks) => {
+const useTaskNotifications = (pendingTasks: Task[] | undefined) => {
   const token = useAuthStore((state) => state.auth)
   // Keep the first server and browser render identical. Browser permission is
   // read after hydration because Notification is not available during SSR.
@@ -128,7 +129,7 @@ const useTaskNotifications = (pendingTasks) => {
 
     let userId
     try {
-      userId = jwtDecode(token).id
+      userId = String(jwtDecode<{ id?: string }>(token).id || '')
     } catch {
       return
     }

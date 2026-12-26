@@ -46,9 +46,9 @@ const Cash = () => {
     try {
       const { jsPDF } = await import('jspdf')
       const pdf = new jsPDF()
-      const red = [228, 49, 58]
-      const dark = [28, 28, 28]
-      const gray = [105, 105, 105]
+      const red: [number, number, number] = [228, 49, 58]
+      const dark: [number, number, number] = [28, 28, 28]
+      const gray: [number, number, number] = [105, 105, 105]
       const pageWidth = pdf.internal.pageSize.getWidth()
 
       pdf.setFillColor(...red)

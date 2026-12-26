@@ -1,4 +1,11 @@
-import { toast } from 'react-hot-toast'
+import { toast as reactToast } from 'react-hot-toast'
+
+const toast = {
+  error: (message: string): undefined => {
+    reactToast.error(message)
+    return undefined
+  }
+}
 
 export const verifyLogin = (values) => {
   if (!values.username) return toast.error('El usuario es requerido')

@@ -10,6 +10,7 @@ import {
 } from '../services/products.service'
 import { logError } from '../utils/logError'
 import type { ApiResponse, NativeRequest } from '../types'
+import type { Pagination } from '../utils/pagination'
 
 const getProducts = async (req: NativeRequest, res: ApiResponse) => {
   const pagination = getPagination(req.query)
@@ -18,7 +19,7 @@ const getProducts = async (req: NativeRequest, res: ApiResponse) => {
   }
 
   try {
-    const result = await listProducts(req.query, pagination)
+    const result = await listProducts(req.query, pagination as Pagination)
     return res.status(200).json(result)
   } catch (error) {
     if (error.status) {

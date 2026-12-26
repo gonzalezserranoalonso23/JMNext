@@ -1,12 +1,40 @@
 import axios from '@/libs/axios'
 import publicApi from '@/libs/publicApi'
 
+export interface UserRecord {
+  _id: string
+  username: string
+  fullName?: string
+  isAdmin?: boolean
+  haveSchedule?: boolean
+  schedule?: Record<string, { enabled?: boolean; start?: string; end?: string }>
+  salary?: number
+  payment?: {
+    amount?: number
+    paidAt?: string
+    period?: string
+    isToday?: boolean
+    date: string
+  } | null
+}
+
+export interface UserPage {
+  data: UserRecord[]
+  page: number
+  limit: number
+  total: number
+  hasNextPage: boolean
+}
+
 export interface UserInput {
   username: string
   password?: string
   fullName?: string
   email?: string
   isAdmin?: boolean
+  haveSchedule?: boolean
+  schedule?: UserRecord['schedule']
+  salary?: number
   [key: string]: unknown
 }
 
@@ -31,17 +59,17 @@ export const revokeUserSessions = async (id: string) => {
   return data
 }
 
-export const getAssignableUsers = async () => {
+export const getAssignableUsers = async (): Promise<UserRecord[]> => {
   const { data } = await axios.get('/api/users/assignable')
   return data
 }
 
-export const getCurrentUser = async () => {
+export const getCurrentUser = async (): Promise<UserRecord> => {
   const { data } = await axios.get('/api/users/me')
   return data
 }
 
-export const getUsersPage = async ({ page, limit, search, signal }: UserQuery) => {
+export const getUsersPage = async ({ page, limit, search, signal }: UserQuery): Promise<UserPage> => {
   const { data } = await axios.get('/api/users', {
     signal,
     params: { page, limit, ...(search ? { search } : {}) }

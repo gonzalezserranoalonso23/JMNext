@@ -16,9 +16,20 @@ import {
   hasSchedule,
   scheduleFromUser
 } from '../schedule'
+import type { UserInput, UserRecord } from '@/services/users.services'
+
+interface ModalUserValues {
+  username: string
+  fullName: string
+  password: string
+  isAdmin: boolean
+  haveSchedule: boolean
+  schedule: NonNullable<UserRecord['schedule']>
+  salary: string
+}
 
 const ModalUsers = ({
-  user,
+  user = null,
   modalShow,
   handleClose,
   action,
@@ -26,7 +37,7 @@ const ModalUsers = ({
   setUpdate
 }) => {
   const [showPassword, setShowPassword] = useState(false)
-  const formik = useFormik({
+  const formik = useFormik<ModalUserValues>({
     enableReinitialize: true,
     initialValues: {
       username: user?.username || '',
@@ -63,7 +74,7 @@ const ModalUsers = ({
     validateOnBlur: false,
     validateOnChange: false,
     onSubmit: (values) => {
-      const payload = {
+      const payload: UserInput = {
         username: values.username,
         fullName: values.fullName,
         password: values.password,
@@ -118,7 +129,7 @@ const ModalUsers = ({
                 />
                 {formik.errors.username && (
                   <p className="mt-1 text-sm text-destructive">
-                    {formik.errors.username}
+                        {String(formik.errors.username)}
                   </p>
                 )}
               </div>
@@ -284,7 +295,7 @@ const ModalUsers = ({
                       })}
                       {formik.errors.schedule && (
                         <p className="text-sm text-destructive">
-                          {formik.errors.schedule}
+                    {String(formik.errors.schedule)}
                         </p>
                       )}
                     </div>

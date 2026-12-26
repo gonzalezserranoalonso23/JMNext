@@ -1,10 +1,41 @@
 import axios from '@/libs/axios'
 
+export interface AttendanceUser {
+  _id: string
+  username: string
+  fullName?: string
+}
+
+export interface AttendanceRecord {
+  _id: string
+  date: string
+  checkInAt?: string
+  checkOutAt?: string | null
+  closedAt?: string | null
+  user?: AttendanceUser
+}
+
+export interface AttendancePage {
+  records: AttendanceRecord[]
+  open: AttendanceRecord | null
+  workDay: boolean
+  page: number
+  limit: number
+  total: number
+  hasNextPage: boolean
+}
+
+export interface AttendanceDay {
+  date: string
+  staff: AttendanceUser[]
+  records: AttendanceRecord[]
+}
+
 export const getMyAttendance = async ({
   page = 1,
   from = '',
   to = ''
-} = {}) => {
+} = {}): Promise<AttendancePage> => {
   const { data } = await axios.get('/api/attendance/me', {
     params: {
       page,
@@ -16,7 +47,7 @@ export const getMyAttendance = async ({
   return data
 }
 
-export const getAttendanceDay = async (date) => {
+export const getAttendanceDay = async (date: string): Promise<AttendanceDay> => {
   const { data } = await axios.get('/api/attendance', { params: { date } })
   return data
 }

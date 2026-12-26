@@ -3,19 +3,19 @@ import ChatMessage from '../models/chatMessage.model'
 import User from '../models/users.model'
 
 interface ChatPerson {
-  _id?: unknown
+  _id?: mongoose.Types.ObjectId | string
   username?: string
   fullName?: string
 }
 
 interface ChatMessageLike {
-  _id?: { getTimestamp?: () => Date } | unknown
-  id?: unknown
+  _id?: mongoose.Types.ObjectId | string
+  id?: mongoose.Types.ObjectId | string
   body?: string
-  createdAt?: { $date?: unknown } | unknown
-  readAt?: unknown
-  sender?: ChatPerson | unknown
-  recipient?: ChatPerson | unknown
+  createdAt?: Date | string | { $date?: Date | string }
+  readAt?: Date | string | null
+  sender?: ChatPerson
+  recipient?: ChatPerson
 }
 
 interface AdminChatHistoryQuery {
@@ -44,18 +44,23 @@ const escapeRegex = (value: string) =>
 const messageCreatedAt = (message: ChatMessageLike) => {
   const rawCreatedAt =
     message.createdAt && typeof message.createdAt === 'object'
-      ? message.createdAt.$date
+      ? '$date' in message.createdAt
+        ? message.createdAt.$date
+        : message.createdAt
       : message.createdAt
-  if (rawCreatedAt && !Number.isNaN(new Date(rawCreatedAt).getTime())) {
+  if (
+    (typeof rawCreatedAt === 'string' || rawCreatedAt instanceof Date) &&
+    !Number.isNaN(new Date(rawCreatedAt).getTime())
+  ) {
     return rawCreatedAt
   }
-  if (message._id && typeof message._id.getTimestamp === 'function') {
+  if (message._id instanceof mongoose.Types.ObjectId) {
     return message._id.getTimestamp()
   }
-  if (mongoose.isValidObjectId(message._id)) {
+  if (message._id && mongoose.isValidObjectId(message._id)) {
     return new mongoose.Types.ObjectId(message._id).getTimestamp()
   }
-  if (mongoose.isValidObjectId(message.id)) {
+  if (message.id && mongoose.isValidObjectId(message.id)) {
     return new mongoose.Types.ObjectId(message.id).getTimestamp()
   }
   return null
@@ -117,13 +122,15 @@ export const listAdminChatHistory = async ({
   const filter: Record<string, unknown> = {}
 
   if (senderId) {
-    filter.sender = mongoose.isValidObjectId(senderId)
-      ? new mongoose.Types.ObjectId(senderId)
+    const sender = String(senderId)
+    filter.sender = mongoose.isValidObjectId(sender)
+      ? new mongoose.Types.ObjectId(sender)
       : null
   }
   if (recipientId) {
-    filter.recipient = mongoose.isValidObjectId(recipientId)
-      ? new mongoose.Types.ObjectId(recipientId)
+    const recipient = String(recipientId)
+    filter.recipient = mongoose.isValidObjectId(recipient)
+      ? new mongoose.Types.ObjectId(recipient)
       : null
   }
 
@@ -237,13 +244,13 @@ export const listAdminChatUsers = async ({ page = 1, limit = 50, search = '' }: 
       }
     }
   )
-  return pagedAggregation(pipeline, page, limit)
+  return pagedAggregation(pipeline, Number(page) || 1, Number(limit) || 50)
 }
 
 export const listAdminChatConversations = async ({ userId, page = 1, limit = 50 }: AdminChatConversationsQuery = {}) => {
-  if (!mongoose.isValidObjectId(userId))
+  if (!mongoose.isValidObjectId(String(userId)))
     return { data: [], page: 1, limit: Number(limit) || 50, total: 0, hasNextPage: false }
-  const selectedUser = new mongoose.Types.ObjectId(userId)
+  const selectedUser = new mongoose.Types.ObjectId(String(userId))
   const pipeline: mongoose.PipelineStage[] = [
     { $match: { $or: [{ sender: selectedUser }, { recipient: selectedUser }] } },
     { $sort: { _id: -1 } },
@@ -286,7 +293,7 @@ export const listAdminChatConversations = async ({ userId, page = 1, limit = 50 
       }
     }
   ]
-  return pagedAggregation(pipeline, page, limit)
+  return pagedAggregation(pipeline, Number(page) || 1, Number(limit) || 50)
 }
 
 export const markChatRead = async (userId: string, senderId: string) =>

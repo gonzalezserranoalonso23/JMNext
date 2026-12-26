@@ -70,7 +70,7 @@ export const TaskBoard = () => {
   const userId = useMemo(() => {
     if (!token) return ''
     try {
-      return String(jwtDecode(token).id || '')
+      return String(jwtDecode<{ id?: string }>(token).id || '')
     } catch {
       return ''
     }

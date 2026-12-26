@@ -3,6 +3,16 @@ import DataList, { Column } from '@/components/organisms/DataList'
 import SupplierActive from './SupplierActive'
 import SupplierPhone from './SupplierPhone'
 
+interface SupplierRow {
+  _id: string
+  suppliersName?: string
+  suppliersContact?: string
+  supplierPhone?: string
+  raiseOrder?: string
+  deliverOrder?: string
+  isActive?: boolean
+}
+
 const dash = (value) => value || '-'
 
 const TableSuppliers = ({
@@ -16,7 +26,7 @@ const TableSuppliers = ({
   canManage = true,
   canDelete = true
 }) => (
-  <DataList
+  <DataList<SupplierRow>
     rows={suppliers}
     rowKey={(supplier) => supplier?._id}
     total={total}
@@ -24,24 +34,24 @@ const TableSuppliers = ({
     fetchNextPage={fetchNextPage}
     isFetchingNextPage={isFetchingNextPage}
   >
-    <Column header="Proveedor" primary>
+    <Column<SupplierRow> header="Proveedor" primary>
       {(supplier) => supplier?.suppliersName}
     </Column>
-    <Column header="Contacto">
+    <Column<SupplierRow> header="Contacto">
       {(supplier) => dash(supplier?.suppliersContact)}
     </Column>
-    <Column header="Teléfono">
+    <Column<SupplierRow> header="Teléfono">
       {(supplier) => <SupplierPhone phone={supplier?.supplierPhone} />}
     </Column>
-    <Column header="Pedido">{(supplier) => dash(supplier?.raiseOrder)}</Column>
-    <Column header="Entrega">
+    <Column<SupplierRow> header="Pedido">{(supplier) => dash(supplier?.raiseOrder)}</Column>
+    <Column<SupplierRow> header="Entrega">
       {(supplier) => dash(supplier?.deliverOrder)}
     </Column>
-    <Column header="Activo" aside>
+    <Column<SupplierRow> header="Activo" aside>
       {(supplier) => <SupplierActive active={supplier?.isActive} />}
     </Column>
     {canManage && (
-      <Column header="Opciones" align="center" actions>
+      <Column<SupplierRow> header="Opciones" align="center" actions>
         {(supplier) => (
           <>
             <ActionIconButton

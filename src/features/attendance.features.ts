@@ -13,15 +13,16 @@ import {
   checkIn,
   checkOut
 } from '@/services/attendance.services'
+import type { AttendanceDay, AttendancePage } from '@/services/attendance.services'
 
 const refreshAttendance = (queryClient) => {
   queryClient.invalidateQueries({ queryKey: ['Attendance'] })
 }
 
 export const useMyAttendance = ({ from = '', to = '' } = {}) =>
-  useInfiniteQuery({
+  useInfiniteQuery<AttendancePage>({
     queryKey: ['Attendance', 'me', from, to],
-    queryFn: ({ pageParam }) => getMyAttendance({ page: pageParam, from, to }),
+      queryFn: ({ pageParam }) => getMyAttendance({ page: Number(pageParam), from, to }),
     placeholderData: keepPreviousData,
     initialPageParam: 1,
     getNextPageParam: (lastPage) =>
@@ -29,7 +30,7 @@ export const useMyAttendance = ({ from = '', to = '' } = {}) =>
   })
 
 export const useAttendanceDay = (date) =>
-  useQuery({
+  useQuery<AttendanceDay>({
     queryKey: ['Attendance', 'day', date],
     queryFn: () => getAttendanceDay(date),
     enabled: Boolean(date),

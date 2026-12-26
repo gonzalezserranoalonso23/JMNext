@@ -1,5 +1,6 @@
 import { formatMoney, roundTo } from './commonFunctions'
 import { todayMexicoCity } from './dateDisplay'
+import type { AttendanceRecord, AttendanceUser } from '@/services/attendance.services'
 
 export const ALL_USERS = 'all'
 
@@ -135,8 +136,8 @@ export const attendancePages = (data) => {
 }
 
 interface AttendanceDayData {
-  staff?: unknown[]
-  records?: unknown[]
+  staff?: AttendanceUser[]
+  records?: AttendanceRecord[]
 }
 
 export const attendanceDay = (data: AttendanceDayData = {}) => {

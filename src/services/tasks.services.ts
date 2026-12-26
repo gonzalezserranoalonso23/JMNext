@@ -1,5 +1,11 @@
 import axios from '@/libs/axios'
 
+export interface TaskUser {
+  _id: string
+  username: string
+  fullName?: string
+}
+
 export interface Task {
   _id: string
   title: string
@@ -8,9 +14,9 @@ export interface Task {
   status?: string
   createdAt?: string
   completedAt?: string | null
-  createdBy?: unknown
-  assignedTo?: unknown
-  completedBy?: unknown
+  createdBy?: TaskUser
+  assignedTo?: TaskUser | null
+  completedBy?: TaskUser | null
 }
 
 export interface TaskPage {

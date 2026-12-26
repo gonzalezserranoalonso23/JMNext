@@ -27,7 +27,7 @@ export const getChatMessages = async (req: NativeRequest, res: ApiResponse) => {
       messages: await listChatMessages(
         req.userId,
         queryValue(req.query.recipientId),
-        queryValue(req.query.limit)
+        Number(queryValue(req.query.limit)) || 100
       )
     })
   } catch (error) {

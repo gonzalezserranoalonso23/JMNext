@@ -103,7 +103,7 @@ const ClockPanel = ({
         }
         onClick={onPunch}
       >
-        {punchCopy({ pending, open })}
+        {punchCopy({ pending, open, dayOff: false })}
       </Button>
     </>
   )

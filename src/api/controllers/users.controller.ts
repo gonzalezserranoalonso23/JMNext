@@ -59,7 +59,7 @@ const getUsers = async (req: NativeRequest, res: ApiResponse) => {
 
   try {
     const filter = await buildUsersFilter({
-      search: req.query?.search
+      search: typeof req.query?.search === 'string' ? req.query.search : undefined
     })
     const base = () => UserModel.find(filter).select('-password -tokenVersion')
 
@@ -137,7 +137,7 @@ const loginUser = async (req: NativeRequest, res: ApiResponse) => {
 
 const registerUser = async (req: NativeRequest, res: ApiResponse) => {
   const { username, password, fullName } = req.body
-  if (!username || !password)
+  if (typeof username !== 'string' || typeof password !== 'string' || !username || !password)
     return res
       .status(400)
       .json({ message: 'Usuario y contraseña son requeridos' })
@@ -153,7 +153,7 @@ const registerUser = async (req: NativeRequest, res: ApiResponse) => {
     const newUser = new UserModel({
       username,
       password: passCrypt,
-      fullName,
+      fullName: typeof fullName === 'string' ? fullName : undefined,
       isAdmin,
       haveSchedule: withSchedule,
       ...(withSchedule
@@ -172,6 +172,9 @@ const updateUser = async (req: NativeRequest, res: ApiResponse) => {
   if (!isValidObjectId(id))
     return res.status(400).json({ message: 'ID inválido' })
   const { username, password, fullName } = req.body
+  const usernameValue = typeof username === 'string' ? username : undefined
+  const passwordValue = typeof password === 'string' ? password : undefined
+  const fullNameValue = typeof fullName === 'string' ? fullName : undefined
   try {
     const existing = await UserModel.findById(id)
       .select('username isAdmin haveSchedule schedule salary')
@@ -183,10 +186,10 @@ const updateUser = async (req: NativeRequest, res: ApiResponse) => {
       asBoolean(req.body.haveSchedule) ?? Boolean(existing.haveSchedule)
     const requestedAdmin = asBoolean(req.body.isAdmin)
     const haveSchedule = requestedSchedule
-    const update = Object.fromEntries(
+    const update: Record<string, unknown> = Object.fromEntries(
       Object.entries({
-        username,
-        fullName,
+        username: usernameValue,
+        fullName: fullNameValue,
         isAdmin: requestedAdmin,
         haveSchedule
       }).filter(([, value]) => value !== undefined)
@@ -201,8 +204,8 @@ const updateUser = async (req: NativeRequest, res: ApiResponse) => {
       )
     }
     const revokeSessions =
-      Boolean(password) || requestedAdmin !== undefined
-    if (password) update.password = await hashPassword(password)
+      Boolean(passwordValue) || requestedAdmin !== undefined
+    if (passwordValue) update.password = await hashPassword(passwordValue)
 
     const data = await UserModel.findOneAndUpdate(
         { _id: id },

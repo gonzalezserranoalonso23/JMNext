@@ -1,6 +1,7 @@
 import Attendance from '../models/attendance.model'
 import User, { type UserDocument } from '../models/users.model'
 import type { RequestBody } from '../types'
+import type { AttendanceDocument } from '../models/attendance.model'
 
 interface AttendanceQuery {
   page?: unknown
@@ -179,26 +180,27 @@ export const readRecordPage = (query: AttendanceQuery = {}) => {
 export const getMyAttendanceData = async (userId: string, query: AttendanceQuery = {}) => {
   const paging = readRecordPage(query)
   await closeExpiredAttendance()
-  const filter = { user: userId }
+  const filter = { user: userId } as Record<string, unknown>
   if (paging.from || paging.to) {
-    filter.date = {}
-    if (paging.from) filter.date.$gte = paging.from
-    if (paging.to) filter.date.$lte = paging.to
+    const dateFilter: { $gte?: string; $lte?: string } = {}
+    if (paging.from) dateFilter.$gte = paging.from
+    if (paging.to) dateFilter.$lte = paging.to
+    filter.date = dateFilter
   }
 
   const [records, total, open, user] = await Promise.all([
-    Attendance.find(filter)
+    Attendance.find(filter as never)
       .select('date checkInAt checkOutAt closedAt')
       .sort({ checkInAt: -1 })
       .skip((paging.page - 1) * RECORD_PAGE_SIZE)
       .limit(RECORD_PAGE_SIZE)
       .lean(),
-    Attendance.countDocuments(filter),
+    Attendance.countDocuments(filter as never),
     Attendance.findOne({
       user: userId,
       checkOutAt: null,
       closedAt: null
-    }).lean(),
+    } as never).lean(),
     User.findById(userId).select('haveSchedule schedule').lean()
   ])
 
@@ -233,7 +235,7 @@ export const getAttendanceDayData = async (isAdmin: boolean | undefined, date: s
       .lean(),
     Attendance.find({
       date,
-    })
+    } as never)
       .select('user date checkInAt checkOutAt closedAt')
       .populate('user', USER_FIELDS)
       .sort({ checkInAt: 1 })
@@ -258,7 +260,7 @@ export const checkInUser = async ({ userId, isAdmin, body = {} }: PunchInput) =>
     user: userId,
     checkOutAt: null,
     closedAt: null
-  }).lean()
+  } as never).lean()
   if (open) {
     const error = new Error(
       'Ya tienes una entrada abierta. Registra la salida primero.'
@@ -295,7 +297,7 @@ export const checkOutUser = async ({ userId, isAdmin, body = {} }: PunchInput) =
     user: userId,
     checkOutAt: null,
     closedAt: null
-  }).lean()
+  } as never).lean()
   if (!open) {
     const error = new Error('No tienes una entrada abierta')
     error.status = 400
@@ -304,13 +306,13 @@ export const checkOutUser = async ({ userId, isAdmin, body = {} }: PunchInput) =
 
   resolveWorkplacePosition(body, 'salida')
   const record = await Attendance.findOneAndUpdate(
-    { user: userId, checkOutAt: null, closedAt: null },
+    { user: userId, checkOutAt: null, closedAt: null } as never,
     {
       $set: {
         checkOutAt: new Date()
       }
     },
-    { returnDocument: 'after', sort: { checkInAt: -1 } }
+    { returnDocument: 'after', sort: { checkInAt: -1 } } as never
   )
     .lean()
 

@@ -1,4 +1,4 @@
-import { isValidObjectId } from 'mongoose'
+import mongoose, { isValidObjectId } from 'mongoose'
 import { USER_FIELDS } from '../utils/projections'
 import Task, { TASK_PRIORITY, TASK_STATUS } from '../models/tasks.model'
 import User from '../models/users.model'
@@ -98,12 +98,12 @@ export const withUsers = <T>(query: T): T => {
   return query
 }
 
-export const resolveAssignee = async (value: unknown): Promise<unknown> => {
+export const resolveAssignee = async (value: unknown): Promise<string | null | undefined> => {
   if (value === undefined || value === null || value === '') return null
   if (!isValidObjectId(value)) return undefined
   const user = await User.findById(value).select('_id').lean()
   if (!user) return undefined
-  return value
+  return String(value)
 }
 
 const pageOf = async (
@@ -238,9 +238,13 @@ export const updateTaskRecord = async ({
 
   const { title, description, priority, status, assignedTo } = body
 
-  if (title) task.title = title
-  if (description !== undefined) task.description = description
-  if (priority) task.priority = priority
+  if (typeof title === 'string' && title.trim()) task.title = title
+  if (typeof description === 'string') task.description = description
+  if (
+    priority === TASK_PRIORITY.low ||
+    priority === TASK_PRIORITY.medium ||
+    priority === TASK_PRIORITY.high
+  ) task.priority = priority
 
   if (assignedTo !== undefined) {
     const assignee = await resolveAssignee(assignedTo)
@@ -250,14 +254,17 @@ export const updateTaskRecord = async ({
       throw error
     }
     assertSelfAssignment(assignee, userId, isAdmin)
-    task.assignedTo = assignee
+    task.assignedTo = assignee ? new mongoose.Types.ObjectId(assignee) : null
     nextAssignee = asId(assignee)
   }
 
-  if (status && status !== task.status) {
+  if (
+    (status === TASK_STATUS.pending || status === TASK_STATUS.completed) &&
+    status !== task.status
+  ) {
     task.status = status
     if (status === TASK_STATUS.completed) {
-      task.completedBy = userId
+      task.completedBy = new mongoose.Types.ObjectId(userId)
       task.completedAt = new Date()
     } else if (status === TASK_STATUS.pending) {
       task.completedBy = null

@@ -20,6 +20,7 @@ import IsAdminBadge from './components/IsAdminBadge'
 import { hasFullAccess } from '@/auth/access'
 import { useIsAdmin } from '@/features/users.features'
 import { hasSchedule } from './schedule'
+import type { UserRecord } from '@/services/users.services'
 
 const SectionUsers = () => {
   const actorIsAdmin = useIsAdmin()
@@ -125,18 +126,18 @@ const SectionUsers = () => {
           fetchNextPage={fetchNextPage}
           isFetchingNextPage={isFetchingNextPage}
         >
-          <Column header="Usuario" primary>
+          <Column<UserRecord> header="Usuario" primary>
             {(user) => <strong>{user.username}</strong>}
           </Column>
-          <Column header="Nombre completo">
+          <Column<UserRecord> header="Nombre completo">
             {(user) =>
               user.fullName || <span className="text-muted-foreground">—</span>
             }
           </Column>
-          <Column header="Tipo de cuenta" aside>
+          <Column<UserRecord> header="Tipo de cuenta" aside>
             {(user) => <IsAdminBadge user={user} />}
           </Column>
-          <Column header="Acciones" align="center" actions>
+          <Column<UserRecord> header="Acciones" align="center" actions>
             {(user) => (
               <>
                 {hasSchedule(user) && (

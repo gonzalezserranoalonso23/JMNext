@@ -19,7 +19,7 @@ import {
   deleteUser,
   revokeUserSessions
 } from '@/services/users.services'
-import type { UserInput, UserMutationInput } from '@/services/users.services'
+import type { UserInput, UserMutationInput, UserPage } from '@/services/users.services'
 import { useNavigate } from '@/lib/router'
 
 export const useLogin = () => {
@@ -78,10 +78,10 @@ export const useIsAdmin = () => {
 }
 
 export const useGetUserPages = (search = '') =>
-  useInfiniteQuery({
+  useInfiniteQuery<UserPage>({
     queryKey: ['users', 'pages', search],
     queryFn: ({ pageParam, signal }) =>
-      getUsersPage({ page: pageParam, limit: 20, search, signal }),
+      getUsersPage({ page: Number(pageParam), limit: 20, search, signal }),
     placeholderData: keepPreviousData,
     staleTime: 30 * 1000,
     refetchOnWindowFocus: false,

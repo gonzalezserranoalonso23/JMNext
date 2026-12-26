@@ -2,17 +2,26 @@ import ActionIconButton from '@/components/molecules/ActionIconButton'
 import DataList, { Column } from '@/components/organisms/DataList'
 import { formatCurrency } from '@/utils/commonFunctions'
 
+interface DailyRecord {
+  _id: string
+  date: string
+  cashSales?: number
+  cardSales?: number
+  totalSales?: number
+  totalTransactions?: number
+}
+
 const TableDailyInformation = ({
   records,
   total = records.length,
   hasNextPage,
   fetchNextPage,
   isFetchingNextPage,
-  handleUpdate,
-  handleDelete,
+  handleUpdate = (_record: DailyRecord) => undefined,
+  handleDelete = (_id: string) => undefined,
   canManage = false
 }) => (
-  <DataList
+  <DataList<DailyRecord>
     rows={records}
     rowKey={(record) => record._id}
     total={total}
@@ -21,23 +30,23 @@ const TableDailyInformation = ({
     isFetchingNextPage={isFetchingNextPage}
     totalLabel={`Total: ${total} registros`}
   >
-    <Column header="Fecha" primary>
+    <Column<DailyRecord> header="Fecha" primary>
       {(record) => record.date}
     </Column>
-    <Column header="Efectivo" align="right">
+    <Column<DailyRecord> header="Efectivo" align="right">
       {(record) => formatCurrency(record.cashSales)}
     </Column>
-    <Column header="Tarjeta" align="right">
+    <Column<DailyRecord> header="Tarjeta" align="right">
       {(record) => formatCurrency(record.cardSales)}
     </Column>
-    <Column header="Ventas totales" align="right">
+    <Column<DailyRecord> header="Ventas totales" align="right">
       {(record) => formatCurrency(record.totalSales)}
     </Column>
-    <Column header="Transacciones" align="center">
+    <Column<DailyRecord> header="Transacciones" align="center">
       {(record) => record.totalTransactions}
     </Column>
     {canManage && (
-      <Column header="Acciones" align="center" actions>
+      <Column<DailyRecord> header="Acciones" align="center" actions>
         {(record) => (
           <>
             <ActionIconButton

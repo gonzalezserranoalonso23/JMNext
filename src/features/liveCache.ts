@@ -1,10 +1,56 @@
-export const idOf = (value) => {
+interface CatalogItem {
+  _id?: unknown
+  [key: string]: unknown
+}
+
+interface Catalogs {
+  suppliers?: CatalogItem[]
+  categories?: CatalogItem[]
+}
+
+interface CacheRow {
+  _id?: unknown
+  supplier?: unknown
+  category?: unknown
+  [key: string]: unknown
+}
+
+interface CachePage {
+  data?: CacheRow[]
+  total?: number
+  [key: string]: unknown
+}
+
+interface CachePages {
+  pages: CachePage[]
+  [key: string]: unknown
+}
+
+interface CacheData {
+  data: CacheRow[]
+  [key: string]: unknown
+}
+
+const hasPages = (value: unknown): value is CachePages =>
+  typeof value === 'object' && value !== null && Array.isArray((value as { pages?: unknown }).pages)
+
+const hasData = (value: unknown): value is CacheData =>
+  typeof value === 'object' && value !== null && Array.isArray((value as { data?: unknown }).data)
+
+export const idOf = (value: unknown): string => {
   if (!value) return ''
-  if (typeof value === 'object') return String(value._id || '')
+  if (typeof value === 'object' && value !== null) {
+    return String((value as { _id?: unknown })._id || '')
+  }
   return String(value)
 }
 
-const relation = (nextValue, currentValue, catalog, labelKey) => {
+const relation = (
+  nextValue: unknown,
+  currentValue: unknown,
+  catalog: CatalogItem[] | undefined,
+  labelKey: string
+) => {
   if (nextValue && typeof nextValue === 'object' && nextValue[labelKey]) {
     return nextValue
   }
@@ -22,10 +68,10 @@ const relation = (nextValue, currentValue, catalog, labelKey) => {
   )
 }
 
-const mapRows = (current, mapRow) => {
+const mapRows = (current: unknown, mapRow: (row: CacheRow) => CacheRow): unknown => {
   if (!current) return current
-  if (Array.isArray(current)) return current.map(mapRow)
-  if (Array.isArray(current.pages)) {
+  if (Array.isArray(current)) return current.map((row) => mapRow(row as CacheRow))
+  if (hasPages(current)) {
     return {
       ...current,
       pages: current.pages.map((page) =>
@@ -35,14 +81,14 @@ const mapRows = (current, mapRow) => {
       )
     }
   }
-  if (Array.isArray(current.data)) {
+  if (hasData(current)) {
     return { ...current, data: current.data.map(mapRow) }
   }
   return current
 }
 
 // Paint the change on pages already loaded before the list responds.
-export const applyProductUpdate = (current, updated, catalogs = {}) => {
+export const applyProductUpdate = (current: unknown, updated: CatalogItem, catalogs: Catalogs = {}) => {
   if (!current || !updated?._id) return current
   return mapRows(current, (row) => {
     if (idOf(row) !== idOf(updated)) return row
@@ -65,7 +111,7 @@ export const applyProductUpdate = (current, updated, catalogs = {}) => {
   })
 }
 
-export const withRelations = (product, catalogs = {}) => {
+export const withRelations = (product: CatalogItem | null | undefined, catalogs: Catalogs = {}) => {
   if (!product) return product
   return {
     ...product,
@@ -84,13 +130,13 @@ export const withRelations = (product, catalogs = {}) => {
   }
 }
 
-export const prependProduct = (current, product) => {
+export const prependProduct = (current: unknown, product: CatalogItem) => {
   if (!product?._id) return current
   if (Array.isArray(current)) {
     if (current.some((row) => idOf(row) === idOf(product))) return current
     return [product, ...current]
   }
-  if (!current?.pages?.length) return current
+  if (!hasPages(current) || !current.pages.length) return current
   if (
     current.pages.some((page) =>
       (page.data || []).some((row) => idOf(row) === idOf(product))
@@ -108,13 +154,13 @@ export const prependProduct = (current, product) => {
   }
 }
 
-export const removeProduct = (current, id) => {
+export const removeProduct = (current: unknown, id: unknown) => {
   const target = idOf(id)
   if (!target || !current) return current
   if (Array.isArray(current)) {
     return current.filter((row) => idOf(row) !== target)
   }
-  if (Array.isArray(current.pages)) {
+  if (hasPages(current)) {
     let removed = 0
     const pages = current.pages.map((page) => ({
       ...page,
@@ -133,7 +179,7 @@ export const removeProduct = (current, id) => {
       }))
     }
   }
-  if (Array.isArray(current.data)) {
+  if (hasData(current)) {
     return {
       ...current,
       data: current.data.filter((row) => idOf(row) !== target)
