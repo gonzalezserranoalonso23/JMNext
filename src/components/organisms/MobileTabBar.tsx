@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { NavLink, useLocation } from '@/lib/router'
 import { ChevronDown, Ellipsis } from 'lucide-react'
 import { Badge } from '@/components/atoms/badge'
@@ -70,6 +70,7 @@ const MoreLink = ({
   chatUnreadCount,
   onNavigate
 }) => {
+  const groupId = useId()
   if (link.children) {
     const groupOpen = openGroup === link.label
     const Icon = link.icon
@@ -85,6 +86,7 @@ const MoreLink = ({
             groupTone
           )}
           aria-expanded={groupOpen}
+          aria-controls={groupId}
           onClick={() =>
             setOpenGroup((current) => toggleGroup(current, link.label))
           }
@@ -106,7 +108,7 @@ const MoreLink = ({
           />
         </button>
         {groupOpen && (
-          <div className="grid gap-1 pb-1 pl-3">
+          <div id={groupId} className="grid gap-1 pb-1 pl-3">
             {link.children.map(({ to, label, end }) => {
               const Icon = NAV_ICONS[to]
               return (

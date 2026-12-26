@@ -2,6 +2,9 @@ import { publicFailure } from '../middleware/handleErrors'
 import {
   createChatMessage,
   getChatUnreadCount,
+  listAdminChatConversations,
+  listAdminChatHistory,
+  listAdminChatUsers,
   listChatContacts,
   listChatMessages,
   markChatRead
@@ -36,6 +39,44 @@ export const getChatUnread = async (req, res) => {
     res.status(200).json({ count: await getChatUnreadCount(req.userId) })
   } catch (error) {
     publicFailure(res, 500, 'Error al cargar los mensajes sin leer', error)
+  }
+}
+
+export const getAdminChatHistory = async (req, res) => {
+  try {
+    res.status(200).json(
+      await listAdminChatHistory({
+        page: req.query?.page,
+        limit: req.query?.limit,
+        search: req.query?.search,
+        senderId: req.query?.senderId,
+        recipientId: req.query?.recipientId
+      })
+    )
+  } catch (error) {
+    publicFailure(res, 500, 'Error al cargar el historial de chats', error)
+  }
+}
+
+export const getAdminChatUsers = async (req, res) => {
+  try {
+    res.status(200).json(await listAdminChatUsers(req.query))
+  } catch (error) {
+    publicFailure(res, 500, 'Error al cargar los usuarios con chats', error)
+  }
+}
+
+export const getAdminChatConversations = async (req, res) => {
+  try {
+    res.status(200).json(
+      await listAdminChatConversations({
+        userId: req.query?.userId,
+        page: req.query?.page,
+        limit: req.query?.limit
+      })
+    )
+  } catch (error) {
+    publicFailure(res, 500, 'Error al cargar las conversaciones', error)
   }
 }
 

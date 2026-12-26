@@ -53,6 +53,7 @@ const Chat = () => {
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [body, setBody] = useState('')
   const [connected, setConnected] = useState(false)
+  const [liveAnnouncement, setLiveAnnouncement] = useState('')
   const socketRef = useRef<WebSocket | null>(null)
   const contactRef = useRef<Contact | null>(null)
   const bottomRef = useRef<HTMLDivElement | null>(null)
@@ -114,6 +115,9 @@ const Chat = () => {
           }
           if (data.type !== 'chat:message') return
           const message = data.message
+          setLiveAnnouncement(
+            `${message.sender.fullName || message.sender.username}: ${message.body}`
+          )
           if (message.sender.username !== currentUser) {
             toast(
               `${message.sender.fullName || message.sender.username}: ${message.body}`,
@@ -196,14 +200,19 @@ const Chat = () => {
                   key={item._id}
                   type="button"
                   onClick={() => setContact(item)}
+                  aria-pressed={contact?._id === item._id}
                   className={`flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm ${contact?._id === item._id ? 'bg-accent font-semibold' : 'hover:bg-accent/60'}`}
                 >
-                  <MessageCircle className="size-4 shrink-0" />
+                  <MessageCircle className="size-4 shrink-0" aria-hidden="true" />
                   <span className="min-w-0 flex-1 truncate">
                     {item.fullName || item.username}
                   </span>
                   {item.unreadCount > 0 && (
-                    <span className="rounded-full bg-destructive px-1.5 text-[10px] leading-4 text-white">
+                    <span
+                      role="status"
+                      aria-label={`${item.unreadCount} mensajes sin leer`}
+                      className="rounded-full bg-destructive px-1.5 text-[10px] leading-4 text-white"
+                    >
                       {item.unreadCount > 99 ? '99+' : item.unreadCount}
                     </span>
                   )}
@@ -228,16 +237,15 @@ const Chat = () => {
                 role="status"
               >
                 {connected ? (
-                  <Wifi className="size-4 text-emerald-500" />
+                  <Wifi className="size-4 text-emerald-500" aria-hidden="true" />
                 ) : (
-                  <WifiOff className="size-4" />
+                  <WifiOff className="size-4" aria-hidden="true" />
                 )}
                 {connected ? 'Conectado' : 'Desconectado'}
               </span>
             </header>
             <div
               className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4"
-              aria-live="polite"
             >
               {!contact && (
                 <p className="text-sm text-muted-foreground">
@@ -271,6 +279,9 @@ const Chat = () => {
               })}
               <div ref={bottomRef} />
             </div>
+            <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+              {liveAnnouncement}
+            </p>
             <form onSubmit={sendMessage} className="flex gap-2 border-t p-3">
               <Input
                 value={body}

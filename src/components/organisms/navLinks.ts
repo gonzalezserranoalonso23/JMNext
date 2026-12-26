@@ -28,7 +28,8 @@ export const NAV_ICONS = {
   '/cash-history': Banknote,
   '/todolist': ListTodo,
   '/users': UsersRound,
-  '/chat': MessageCircle
+  '/chat': MessageCircle,
+  '/chat-history': MessageCircle
 }
 
 const STAFF_LINKS = [
@@ -58,6 +59,7 @@ const ADMIN_LINKS = [
     children: [
       { to: '/users', label: 'Usuarios' },
       { to: '/reports', label: 'Ventas' },
+      { to: '/chat-history', label: 'Historial de chats' },
       { to: '/cash-history', label: 'Historial de cajas' },
       { to: '/attendance', label: 'Asistencias' },
       { to: '/payment-history', label: 'Historial de pagos' }

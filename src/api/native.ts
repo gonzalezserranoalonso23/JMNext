@@ -81,6 +81,9 @@ import {
 } from './controllers/cash.controller'
 import {
   getChatContacts,
+  getAdminChatHistory,
+  getAdminChatUsers,
+  getAdminChatConversations,
   getChatMessages,
   getChatUnread,
   readChatMessages,
@@ -241,6 +244,9 @@ const routes: Route[] = [
   route('POST', 'push/subscribe', subscribePush, { auth: true }),
   route('DELETE', 'push/subscribe', unsubscribePush, { auth: true }),
   route('GET', 'chat/contacts', getChatContacts, { auth: true }),
+  route('GET', 'chat/history/users', getAdminChatUsers, { auth: true, admin: true }),
+  route('GET', 'chat/history/conversations', getAdminChatConversations, { auth: true, admin: true }),
+  route('GET', 'chat/history', getAdminChatHistory, { auth: true, admin: true }),
   route('GET', 'chat/unread', getChatUnread, { auth: true }),
   route('GET', 'chat/messages', getChatMessages, { auth: true }),
   route('POST', 'chat/messages', postChatMessage, { auth: true }),

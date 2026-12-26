@@ -2,6 +2,9 @@ import mongoose from 'mongoose'
 import ChatMessage from '../models/chatMessage.model'
 import User from '../models/users.model'
 
+const escapeRegex = (value: string) =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
 const messageCreatedAt = (message: any) => {
   const rawCreatedAt =
     message.createdAt && typeof message.createdAt === 'object'
@@ -26,6 +29,7 @@ const formatMessage = (message: any) => ({
   id: String(message._id),
   body: message.body,
   createdAt: messageCreatedAt(message),
+  readAt: message.readAt || null,
   sender: {
     id: String(message.sender?._id || message.sender),
     username: message.sender?.username || '',
@@ -63,6 +67,191 @@ export const listChatContacts = async (userId: string) => {
 
 export const getChatUnreadCount = (userId: string) =>
   ChatMessage.countDocuments({ recipient: userId, readAt: null })
+
+export const listAdminChatHistory = async ({
+  page = 1,
+  limit = 50,
+  search = '',
+  senderId = '',
+  recipientId = ''
+}: any = {}) => {
+  const safePage = Math.max(Number(page) || 1, 1)
+  const safeLimit = Math.min(Math.max(Number(limit) || 50, 1), 100)
+  const cleanSearch = String(search || '').trim().slice(0, 100)
+  const filter: any = {}
+
+  if (senderId) {
+    filter.sender = mongoose.isValidObjectId(senderId)
+      ? new mongoose.Types.ObjectId(senderId)
+      : null
+  }
+  if (recipientId) {
+    filter.recipient = mongoose.isValidObjectId(recipientId)
+      ? new mongoose.Types.ObjectId(recipientId)
+      : null
+  }
+
+  if (cleanSearch) {
+    const expression = new RegExp(escapeRegex(cleanSearch), 'i')
+    const matchingUsers = await User.find({
+      $or: [{ username: expression }, { fullName: expression }]
+    })
+      .select('_id')
+      .lean()
+    const userIds = matchingUsers.map((user) => user._id)
+    filter.$or = [
+      { body: expression },
+      ...(userIds.length
+        ? [{ sender: { $in: userIds } }, { recipient: { $in: userIds } }]
+        : [])
+    ]
+  }
+
+  const [messages, total] = await Promise.all([
+    ChatMessage.find(filter)
+      .sort({ createdAt: -1, _id: -1 })
+      .skip((safePage - 1) * safeLimit)
+      .limit(safeLimit)
+      .populate('sender recipient', 'username fullName')
+      .lean(),
+    ChatMessage.countDocuments(filter)
+  ])
+
+  return {
+    data: messages.map(formatMessage),
+    page: safePage,
+    limit: safeLimit,
+    total,
+    hasNextPage: safePage * safeLimit < total
+  }
+}
+
+const pagedAggregation = async (pipeline: any[], page = 1, limit = 50) => {
+  const safePage = Math.max(Number(page) || 1, 1)
+  const safeLimit = Math.min(Math.max(Number(limit) || 50, 1), 100)
+  const result = await ChatMessage.aggregate([
+    ...pipeline,
+    {
+      $facet: {
+        data: [{ $skip: (safePage - 1) * safeLimit }, { $limit: safeLimit }],
+        count: [{ $count: 'total' }]
+      }
+    }
+  ])
+  const data = result[0]?.data || []
+  const total = result[0]?.count?.[0]?.total || 0
+  return {
+    data,
+    page: safePage,
+    limit: safeLimit,
+    total,
+    hasNextPage: safePage * safeLimit < total
+  }
+}
+
+export const listAdminChatUsers = async ({ page = 1, limit = 50, search = '' } = {}) => {
+  const cleanSearch = String(search || '').trim().slice(0, 100)
+  const pipeline: any[] = [
+    { $sort: { _id: -1 } },
+    {
+      $project: {
+        participants: ['$sender', '$recipient'],
+        messageCount: { $literal: 1 },
+        lastMessage: '$body',
+        lastMessageAt: { $ifNull: ['$createdAt', { $toDate: '$_id' }] }
+      }
+    },
+    { $unwind: '$participants' },
+    {
+      $group: {
+        _id: '$participants',
+        messageCount: { $sum: '$messageCount' },
+        lastMessage: { $first: '$lastMessage' },
+        lastMessageAt: { $first: '$lastMessageAt' }
+      }
+    },
+    {
+      $lookup: {
+        from: 'users',
+        localField: '_id',
+        foreignField: '_id',
+        as: 'user'
+      }
+    },
+    { $unwind: '$user' }
+  ]
+  if (cleanSearch) {
+    const expression = new RegExp(escapeRegex(cleanSearch), 'i')
+    pipeline.push({
+      $match: {
+        $or: [{ 'user.username': expression }, { 'user.fullName': expression }]
+      }
+    })
+  }
+  pipeline.push(
+    { $sort: { lastMessageAt: -1 } },
+    {
+      $project: {
+        _id: 1,
+        username: '$user.username',
+        fullName: '$user.fullName',
+        messageCount: 1,
+        lastMessage: 1,
+        lastMessageAt: 1
+      }
+    }
+  )
+  return pagedAggregation(pipeline, page, limit)
+}
+
+export const listAdminChatConversations = async ({ userId, page = 1, limit = 50 }: any = {}) => {
+  if (!mongoose.isValidObjectId(userId))
+    return { data: [], page: 1, limit: Number(limit) || 50, total: 0, hasNextPage: false }
+  const selectedUser = new mongoose.Types.ObjectId(userId)
+  const pipeline: any[] = [
+    { $match: { $or: [{ sender: selectedUser }, { recipient: selectedUser }] } },
+    { $sort: { _id: -1 } },
+    {
+      $project: {
+        counterpart: {
+          $cond: [{ $eq: ['$sender', selectedUser] }, '$recipient', '$sender']
+        },
+        messageCount: { $literal: 1 },
+        lastMessage: '$body',
+        lastMessageAt: { $ifNull: ['$createdAt', { $toDate: '$_id' }] }
+      }
+    },
+    {
+      $group: {
+        _id: '$counterpart',
+        messageCount: { $sum: '$messageCount' },
+        lastMessage: { $first: '$lastMessage' },
+        lastMessageAt: { $first: '$lastMessageAt' }
+      }
+    },
+    {
+      $lookup: {
+        from: 'users',
+        localField: '_id',
+        foreignField: '_id',
+        as: 'user'
+      }
+    },
+    { $unwind: '$user' },
+    { $sort: { lastMessageAt: -1 } },
+    {
+      $project: {
+        _id: 1,
+        username: '$user.username',
+        fullName: '$user.fullName',
+        messageCount: 1,
+        lastMessage: 1,
+        lastMessageAt: 1
+      }
+    }
+  ]
+  return pagedAggregation(pipeline, page, limit)
+}
 
 export const markChatRead = async (userId: string, senderId: string) =>
   ChatMessage.updateMany(
