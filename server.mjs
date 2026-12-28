@@ -153,6 +153,22 @@ const sendSocketError = (ws, message) => {
 }
 
 await app.prepare()
+
+// Warm up MongoDB before accepting the first browser request. Without this,
+// the dashboard cards can all wait on the same cold connection at startup.
+if (mongoose.connection.readyState !== 1) {
+  try {
+    await mongoose.connect(uri, {
+      serverSelectionTimeoutMS: 5000,
+      connectTimeoutMS: 5000,
+      maxPoolSize: 10,
+      minPoolSize: 2
+    })
+  } catch (error) {
+    console.error(`No se pudo precalentar la conexión a MongoDB: ${error.message}`)
+  }
+}
+
 const server = createServer((req, res) => handle(req, res))
 const wss = new WebSocketServer({
   noServer: true,

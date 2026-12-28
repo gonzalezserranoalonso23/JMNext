@@ -2,9 +2,14 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import MonthlySalesDashboard, { monthlySalesReducer } from './MonthlySalesDashboard'
 import { useGetDailyInformationDashboard } from '@/features/dailyInformation.features'
+import { useQueryClient } from '@tanstack/react-query'
 
 vi.mock('@/features/dailyInformation.features', () => ({
   useGetDailyInformationDashboard: vi.fn()
+}))
+
+vi.mock('@tanstack/react-query', () => ({
+  useQueryClient: vi.fn()
 }))
 
 vi.mock('@/utils/dateDisplay', () => ({
@@ -24,9 +29,27 @@ vi.mock('@/utils/dateDisplay', () => ({
 }))
 
 const getDashboardMock = vi.mocked(useGetDailyInformationDashboard)
+const queryClientMock = vi.mocked(useQueryClient)
 
 describe('MonthlySalesDashboard', () => {
   afterEach(() => cleanup())
+
+  it('invalida el dashboard cuando cambia el rango', () => {
+    const invalidateQueries = vi.fn()
+    queryClientMock.mockReturnValue({ invalidateQueries } as any)
+    getDashboardMock.mockReturnValue({
+      data: { latest: { date: '2026-12-01' }, recent: [], monthly: [], weekday: [], historical: {} },
+      isLoading: false,
+      isError: false
+    } as any)
+
+    render(<MonthlySalesDashboard />)
+    fireEvent.change(screen.getByLabelText('Rango de ventas'), { target: { value: '30' } })
+
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['DailyInformation', 'dashboard']
+    })
+  })
 
   it('acumula las ventas del mes seleccionado', () => {
     expect(
@@ -58,6 +81,7 @@ describe('MonthlySalesDashboard', () => {
   })
 
   it('consulta los últimos 7 días por defecto', () => {
+    queryClientMock.mockReturnValue({ invalidateQueries: vi.fn() } as any)
     getDashboardMock.mockReturnValue({
       data: { latest: { date: '2026-12-01' }, recent: [{
         date: '2026-12-01', totalSales: 1000, cashSales: 600, cardSales: 400, totalTransactions: 5

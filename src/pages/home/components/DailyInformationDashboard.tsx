@@ -1,22 +1,20 @@
 import { useState } from 'react'
 import {
-  useGetDailyInformationDashboard,
   useGetDailyInformation
 } from '@/features/dailyInformation.features'
 import { Input } from '@/components/atoms/input'
 import { formatMoney } from '@/utils/commonFunctions'
 import { SalesCard, SalesFigures } from './SalesCard'
 import DashboardError from './DashboardError'
+import { getBeforeDay } from '@/helpers/date'
 
 const DailyInformationDashboard = () => {
   const [selectedDate, setSelectedDate] = useState('')
-  const dashboardQuery = useGetDailyInformationDashboard()
-  const { data: dashboard, isLoading, isError } = dashboardQuery
-  const selected = selectedDate || dashboard?.latest?.date || ''
-  const dailyQuery = useGetDailyInformation(selectedDate)
-  const record = selectedDate ? dailyQuery.data : dashboard?.latest
-  const recordLoading = isLoading || Boolean(selectedDate && dailyQuery.isLoading)
-  const recordError = isError || Boolean(selectedDate && dailyQuery.isError)
+  const selected = selectedDate || getBeforeDay()
+  const dailyQuery = useGetDailyInformation(selected)
+  const record = dailyQuery.data
+  const recordLoading = dailyQuery.isLoading
+  const recordError = dailyQuery.isError
 
   return (
     <SalesCard
@@ -39,8 +37,8 @@ const DailyInformationDashboard = () => {
     >
       {recordError && <DashboardError
         message="No se pudieron cargar las ventas anteriores."
-        onRetry={() => { void (selectedDate ? dailyQuery.refetch() : dashboardQuery.refetch()) }}
-        isRetrying={selectedDate ? dailyQuery.isFetching : dashboardQuery.isFetching}
+        onRetry={() => { void dailyQuery.refetch() }}
+        isRetrying={dailyQuery.isFetching}
       />}
       {!recordLoading && !recordError && !record && (
         <p className="mb-4 text-sm text-muted-foreground">

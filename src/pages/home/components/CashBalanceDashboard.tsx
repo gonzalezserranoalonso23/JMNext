@@ -5,7 +5,7 @@ import { hasFullAccess } from '@/auth/access'
 import { useIsAdmin } from '@/features/users.features'
 import { useRecordMovements } from '@/features/recordMovements.features'
 import { formatMoney } from '@/utils/commonFunctions'
-import { todayMexicoCity } from '@/utils/dateDisplay'
+import { getDate } from '@/helpers/date'
 import { cn } from '@/lib/utils'
 
 export const cashBalanceReducer = (totals, movement) => {
@@ -30,10 +30,11 @@ export const getCashBalanceTotals = (movements = []) =>
 
 const CashBalanceDashboard = () => {
   const isAdmin = useIsAdmin()
-  const today = todayMexicoCity()
+  const today = getDate()
   const query = useRecordMovements({
     from: today,
     to: today,
+    summary: true,
     enabled: hasFullAccess(isAdmin)
   })
 

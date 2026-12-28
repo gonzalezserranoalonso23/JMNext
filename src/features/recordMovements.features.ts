@@ -11,12 +11,12 @@ import {
 
 const queryKey = ['RecordMovements']
 
-export const useRecordMovements = ({ from = '', to = '', type = '', enabled = true } = {}) =>
+export const useRecordMovements = ({ from = '', to = '', type = '', summary = false, enabled = true } = {}) =>
   useQuery({
-    queryKey: [...queryKey, from, to, type],
-    queryFn: () => getRecordMovements({ from, to, type }),
+    queryKey: [...queryKey, from, to, type, summary],
+    queryFn: () => getRecordMovements({ from, to, type, summary }),
     enabled,
-    staleTime: 30_000
+    staleTime: 2 * 60_000
   })
 
 export const useCreateRecordMovement = () => {

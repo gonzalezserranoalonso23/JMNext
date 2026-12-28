@@ -34,6 +34,7 @@ const DailyInformationSchema = createSchema({
 })
 
 DailyInformationSchema.index({ date: -1 })
+DailyInformationSchema.index({ date: 1, _id: 1 })
 
 export default (mongoose.models.DailyInformation ||
   mongoose.model<DailyInformationDocument>('DailyInformation', DailyInformationSchema)) as mongoose.Model<DailyInformationDocument>

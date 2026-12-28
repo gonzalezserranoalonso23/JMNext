@@ -88,9 +88,22 @@ export const getRecordMovements = async (req: NativeRequest, res: ApiResponse) =
       }
       filter.type = String(req.query.type)
     }
+    const summary = String(req.query?.summary || '') === '1'
+    if (summary) {
+      if (req.isAdmin !== true) {
+        return res.status(403).json({ message: 'No autorizado' })
+      }
+      const totals = await RecordMovement.aggregate([
+        { $match: filter },
+        { $group: { _id: '$type', amount: { $sum: '$amount' } } }
+      ])
+      return res.status(200).json(
+        totals.map((total) => ({ type: total._id, amount: total.amount }))
+      )
+    }
     const query = RecordMovement.find(filter)
-      .populate('createdBy', 'username fullName')
       .sort({ createdAt: -1, _id: -1 })
+      .populate('createdBy', 'username fullName')
     if (!pagination.requested) {
       const data = await query.limit(501).lean()
       assertUnpaginatedResultLimit(data, 500)

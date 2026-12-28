@@ -19,6 +19,7 @@ import { isoDay } from '@/utils/dateDisplay'
 const queryKey = ['DailyInformation']
 const PAGE = 20
 const REFRESH_INTERVAL = 30_000
+const DASHBOARD_STALE_TIME = 5 * 60_000
 
 const asPages = (current) =>
   Array.isArray(current?.pages) ? current.pages : null
@@ -90,10 +91,9 @@ export const useGetDailyInformation = (date) =>
     queryKey: dayKey(date),
     queryFn: ({ signal }) => getDailyInformationByDate(date, signal),
     enabled: Boolean(date),
-    staleTime: REFRESH_INTERVAL,
+    staleTime: DASHBOARD_STALE_TIME,
     refetchOnWindowFocus: false,
-    refetchInterval: REFRESH_INTERVAL,
-    refetchIntervalInBackground: false
+    refetchInterval: false
   })
 
 export const useGetDailyInformationPages = (

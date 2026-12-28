@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react'
 import { Link } from '@/lib/router'
 import PageShell from '@/components/templates/PageShell'
 import { hasFullAccess } from '@/auth/access'
-import { useIsAdmin } from '@/features/users.features'
+import { useGetCurrentUser } from '@/features/users.features'
 import { useGetPendingTasks } from '@/features/tasks.features'
 import { Alert } from '@/components/atoms/alert'
 import { Button } from '@/components/atoms/button'
@@ -67,7 +67,17 @@ const StaffHome = () => {
 }
 
 const Home = () => {
-  const isAdmin = useIsAdmin()
+  const currentUser = useGetCurrentUser()
+
+  if (currentUser.isLoading || !currentUser.data) {
+    return (
+      <PageShell>
+        <p className="text-sm text-muted-foreground">Cargando información…</p>
+      </PageShell>
+    )
+  }
+
+  const isAdmin = currentUser.data.isAdmin === true
 
   if (hasFullAccess(isAdmin)) return <StockDashboard />
   return <StaffHome />

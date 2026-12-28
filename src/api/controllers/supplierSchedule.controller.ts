@@ -16,10 +16,14 @@ export const getTodaySuppliers = async (_req: NativeRequest, res: ApiResponse) =
   const day = supplierDay()
   try {
     const fields = 'suppliersName suppliersContact supplierPhone raiseOrder deliverOrder'
-    const [orders, deliveries] = await Promise.all([
-      Suppliers.find(supplierDayFilter('raiseOrder', day)).select(fields).sort({ suppliersName: 1 }).lean(),
-      Suppliers.find(supplierDayFilter('deliverOrder', day)).select(fields).sort({ suppliersName: 1 }).lean()
-    ])
+    const dayPattern = new RegExp(`\\b${accentInsensitiveRegex(day)}\\b`, 'i')
+    const dayRegex = { $regex: dayPattern.source, $options: 'i' }
+    const suppliers = await Suppliers.find({
+      isActive: { $ne: false },
+      $or: [{ raiseOrder: dayRegex }, { deliverOrder: dayRegex }]
+    }).select(fields).sort({ suppliersName: 1 }).lean()
+    const orders = suppliers.filter((supplier) => dayPattern.test(supplier.raiseOrder || ''))
+    const deliveries = suppliers.filter((supplier) => dayPattern.test(supplier.deliverOrder || ''))
     res.setHeader('Cache-Control', 'private, no-store')
     return res.json({ day, orders, deliveries })
   } catch (error) {

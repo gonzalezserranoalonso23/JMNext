@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import {
   useGetDailyInformationDashboard
 } from '@/features/dailyInformation.features'
@@ -34,6 +35,7 @@ const EMPTY_TOTALS = {
 }
 
 const MonthlySalesDashboard = () => {
+  const queryClient = useQueryClient()
   const { data: dashboard, isLoading: dashboardLoading, isError: dashboardError } = useGetDailyInformationDashboard()
   const to = dashboard?.latest?.date || ''
   const [days, setDays] = useState(7)
@@ -49,6 +51,10 @@ const MonthlySalesDashboard = () => {
     () => rangeRecords.reduce(monthlySalesReducer, EMPTY_TOTALS),
     [rangeRecords]
   )
+  const handleRangeChange = (event) => {
+    setDays(Number(event.target.value))
+    void queryClient.invalidateQueries({ queryKey: ['DailyInformation', 'dashboard'] })
+  }
 
   return (
     <SalesCard
@@ -69,7 +75,7 @@ const MonthlySalesDashboard = () => {
               className="h-7 w-full min-w-0 touch-manipulation rounded-md border border-input bg-transparent px-3 py-0 text-sm shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30"
               style={{ height: '28px', minHeight: '28px' }}
               value={days}
-              onChange={(event) => setDays(Number(event.target.value))}
+              onChange={handleRangeChange}
             >
               {[7, 15, 30, 60].map((option) => (
                 <option key={option} value={option}>

@@ -10,7 +10,10 @@ const { pendingTasks } = vi.hoisted(() => ({
 }))
 
 vi.mock('@/features/users.features', () => ({
-  useIsAdmin: () => false
+  useGetCurrentUser: () => ({
+    data: { isAdmin: false },
+    isLoading: false
+  })
 }))
 
 vi.mock('./components/TodaySuppliers', () => ({

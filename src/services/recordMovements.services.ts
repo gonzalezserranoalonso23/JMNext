@@ -17,8 +17,10 @@ export type RecordMovementInput = {
   description: string
 }
 
-export const getRecordMovements = async ({ from = '', to = '', type = '' } = {}) =>
-  (await axios.get('/api/record-movements', { params: { from, to, type } })).data as RecordMovement[]
+export const getRecordMovements = async ({ from = '', to = '', type = '', summary = false } = {}) =>
+  (await axios.get('/api/record-movements', {
+    params: { from, to, type, ...(summary ? { summary: '1' } : {}) }
+  })).data as RecordMovement[]
 
 export const createRecordMovement = async (body: RecordMovementInput) =>
   (await axios.post('/api/record-movements', body)).data as RecordMovement
