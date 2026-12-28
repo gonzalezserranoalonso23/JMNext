@@ -40,8 +40,22 @@ const CashVault = () => {
           </div>
         </header>
 
-        <Card className="w-full gap-4 p-4 sm:p-6">
-          <div className="flex items-center justify-between border-b border-border pb-3 text-lg font-semibold"><span>Total</span><span>{money(total)}</span></div>
+        <Card
+          as="section"
+          className="w-full gap-4 p-4 sm:p-6"
+          aria-labelledby="cash-vault-count-title"
+        >
+          <div className="border-b border-border pb-3">
+            <div className="flex items-center justify-between gap-3 text-lg font-semibold">
+              <h2 id="cash-vault-count-title">Total</h2>
+              <output className="shrink-0 tabular-nums" aria-label="Total de caja">
+                {money(total)}
+              </output>
+            </div>
+            <p className="mt-1 text-sm font-normal text-muted-foreground">
+              Conteo de caja por denominación
+            </p>
+          </div>
           <p className="-mt-2 text-sm text-muted-foreground">
             Última actualización: {formatDateTime(data?.updatedAt) || 'Sin registro'}
           </p>

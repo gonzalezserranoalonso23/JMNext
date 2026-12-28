@@ -31,7 +31,7 @@ describe('CashVault', () => {
     render(<CashVault />)
 
     expect(screen.getByText('Total')).toBeInTheDocument()
-    expect(screen.getByText('$1,000.00')).toBeInTheDocument()
+    expect(screen.getByRole('status', { name: 'Total de caja' })).toHaveTextContent('$1,000.00')
     expect(screen.getByText('Última actualización: 17/11/2026, 23:30')).toBeInTheDocument()
     expect(screen.queryByText(/Ciudad de México/i)).not.toBeInTheDocument()
   })

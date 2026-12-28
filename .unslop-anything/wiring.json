@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "targets": [
+    "src/pages/cash-vault/CashVault.tsx",
+    "src/components/organisms/CountRow.tsx",
+    "src/pages/cash-vault/CashVault.test.tsx"
+  ],
+  "items": [
+    {
+      "kind": "file",
+      "value": "src/pages/cash-vault/CashVault.tsx",
+      "file": "src/pages/cash-vault/CashVault.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onChange change",
+      "line": 51,
+      "file": "src/pages/cash-vault/CashVault.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onStep step",
+      "line": 51,
+      "file": "src/pages/cash-vault/CashVault.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick update.mutate",
+      "line": 54,
+      "file": "src/pages/cash-vault/CashVault.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "cash-vault-title",
+      "line": 38,
+      "file": "src/pages/cash-vault/CashVault.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/organisms/CountRow.tsx",
+      "file": "src/components/organisms/CountRow.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onStep",
+      "line": 17,
+      "file": "src/components/organisms/CountRow.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange onChange",
+      "line": 17,
+      "file": "src/components/organisms/CountRow.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onStep",
+      "line": 17,
+      "file": "src/components/organisms/CountRow.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/cash-vault/CashVault.test.tsx",
+      "file": "src/pages/cash-vault/CashVault.test.tsx",
+      "line": 1
+    }
+  ]
+}

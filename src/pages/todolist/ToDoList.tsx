@@ -267,7 +267,7 @@ export const TaskBoard = () => {
                     >
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                         <div className="flex flex-1 flex-wrap items-center gap-3">
-                          <h2 className="font-semibold">{task.title}</h2>
+                          <h2 className="min-w-0 break-words font-semibold">{task.title}</h2>
                           <Badge
                             variant="outline"
                             className={cn(
@@ -304,13 +304,13 @@ export const TaskBoard = () => {
                       </div>
 
                       {task.description && (
-                        <p className="my-3 text-sm text-muted-foreground">
+                        <p className="my-3 break-words text-sm text-muted-foreground">
                           {task.description}
                         </p>
                       )}
 
                       <div className="mt-4 grid gap-3 text-xs text-muted-foreground sm:flex sm:flex-wrap sm:items-center sm:gap-4">
-                        <small className="min-w-0">
+                        <small className="min-w-0 break-words">
                           Por:{' '}
                           <strong>
                             {task.createdBy?.username || 'Usuario'}
@@ -338,14 +338,14 @@ export const TaskBoard = () => {
                               ))}
                             </select>
                           ) : (
-                            <strong>
+                            <strong className="break-words">
                               {task.assignedTo?.fullName ||
                                 task.assignedTo?.username ||
                                 'Sin asignar'}
                             </strong>
                           )}
                         </small>
-                        <small className="min-w-0">
+                        <small className="min-w-0 break-words">
                           {new Date(task.createdAt).toLocaleDateString()}
                         </small>
                       </div>
@@ -377,7 +377,7 @@ export const TaskBoard = () => {
                     >
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                         <div className="flex flex-1 items-center gap-3">
-                          <h2 className="font-semibold text-muted-foreground line-through">
+                          <h2 className="min-w-0 break-words font-semibold text-muted-foreground line-through">
                             {task.title}
                           </h2>
                         </div>
@@ -406,31 +406,31 @@ export const TaskBoard = () => {
                       </div>
 
                       {task.description && (
-                        <p className="my-3 text-sm text-muted-foreground line-through">
+                        <p className="my-3 break-words text-sm text-muted-foreground line-through">
                           {task.description}
                         </p>
                       )}
 
                       <div className="mt-4 grid gap-3 text-xs text-muted-foreground sm:flex sm:flex-wrap sm:gap-4">
-                        <small className="min-w-0">
+                        <small className="min-w-0 break-words">
                           Por:{' '}
                           <strong>
                             {task.createdBy?.username || 'Usuario'}
                           </strong>
                         </small>
                         {task.assignedTo && (
-                          <small className="min-w-0">
+                          <small className="min-w-0 break-words">
                             Asignada a:{' '}
                             <strong>{task.assignedTo.username}</strong>
                           </small>
                         )}
-                        <small className="min-w-0">
+                        <small className="min-w-0 break-words">
                           Completada por:{' '}
                           <strong>
                             {task.completedBy?.username || 'Usuario'}
                           </strong>
                         </small>
-                        <small>
+                        <small className="break-words">
                           {new Date(task.completedAt).toLocaleDateString()}
                         </small>
                       </div>

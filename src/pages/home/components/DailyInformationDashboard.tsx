@@ -22,9 +22,9 @@ const DailyInformationDashboard = () => {
     <SalesCard
       id="daily-summary-title"
       title="Ventas por día"
-      headerClassName="w-full flex-row items-center justify-between gap-3"
+      headerClassName="w-full flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between"
       aside={
-        <div className="w-48 shrink-0">
+        <div className="w-full min-w-0 sm:w-48 sm:shrink-0">
           <Input
             id="daily-information-date"
             aria-label="Fecha"

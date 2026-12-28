@@ -48,7 +48,7 @@ const STAFF_LINKS = [
 
 const LIMITED_LINKS = STAFF_LINKS
 
-const LIMITED_PRIMARY = ['/home', '/recordMovement', '/todolist', '/suppliers', '/products']
+const LIMITED_PRIMARY = ['/home', '/recordMovement', '/todolist', '/suppliers']
 
 const ADMIN_LINKS = [
   { to: '/home', label: 'Inicio', end: true },
@@ -107,9 +107,7 @@ export const desktopLinkAlignment = (isAdmin = false) => {
 export const PRIMARY_TABS = [
   '/home',
   '/recordMovement',
-  '/todolist',
-  '/daily-information',
-  '/products'
+  '/todolist'
 ]
 
 export const splitMobileTabs = (links, isAdmin = false) => {

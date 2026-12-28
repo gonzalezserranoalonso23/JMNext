@@ -204,7 +204,7 @@ const MobileTabBar = ({
         <DialogContent
           id="mobile-more-dialog"
           closeClassName="bg-transparent text-primary hover:bg-transparent focus-visible:bg-transparent"
-          className="max-sm:pb-[max(1rem,var(--app-safe-bottom))]"
+          className="max-sm:bottom-0! max-sm:top-auto! max-sm:h-auto! max-sm:max-h-[calc(100dvh-1rem)]! max-sm:rounded-t-2xl max-sm:rounded-b-none max-sm:pt-14 max-sm:pb-[max(1rem,var(--app-safe-bottom))]"
         >
           <DialogTitle className="sr-only">Más opciones</DialogTitle>
           <DialogDescription className="sr-only">
@@ -288,12 +288,12 @@ const MobileTabBar = ({
                 >
                   <span
                     className={cn(
-                      'relative flex h-6 w-6 items-center justify-center rounded-lg',
+                      'relative flex h-7 w-7 items-center justify-center rounded-lg',
                       active &&
                         'bg-[#ffe2e4] text-primary ring-1 ring-inset ring-primary/30 dark:bg-accent dark:text-primary dark:ring-0'
                     )}
                   >
-                    <Icon className="h-5 w-5" aria-hidden="true" />
+                    <Icon className="h-[1.375rem] w-[1.375rem]" aria-hidden="true" />
                     {((badge && pendingCount > 0) ||
                       (to === '/chat' && chatUnreadCount > 0)) && (
                       <span className="absolute -right-2 -top-1.5 z-10 min-w-4 rounded-full bg-destructive px-1 text-center text-[10px] leading-4 text-white">
@@ -316,12 +316,12 @@ const MobileTabBar = ({
               >
                 <span
                   className={cn(
-                    'flex h-6 w-6 items-center justify-center rounded-lg',
+                    'flex h-7 w-7 items-center justify-center rounded-lg',
                     (moreOpen || moreActive) &&
                       'bg-[#ffe2e4] text-primary ring-1 ring-inset ring-primary/30 dark:bg-accent dark:text-primary dark:ring-0'
                   )}
                 >
-                  <Ellipsis className="h-5 w-5" aria-hidden="true" />
+                  <Ellipsis className="h-[1.375rem] w-[1.375rem]" aria-hidden="true" />
                 </span>
                 Más
               </button>
