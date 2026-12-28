@@ -7,6 +7,7 @@ import MonthlySalesDashboard from './MonthlySalesDashboard'
 import MonthlySalesTrendDashboard from './MonthlySalesTrendDashboard'
 import WeekdaySalesAveragesDashboard from './WeekdaySalesAveragesDashboard'
 import CashBalanceDashboard from './CashBalanceDashboard'
+import MobileDeferredSection from './MobileDeferredSection'
 
 const StockDashboard = () => {
   return (
@@ -27,11 +28,21 @@ const StockDashboard = () => {
             <CashBalanceDashboard />
           </div>
           <TodaySuppliers />
-          <MonthlySalesDashboard />
-          <MonthlySalesTrendDashboard />
-          <WeekdaySalesAveragesDashboard />
-          <HistoricalAveragesDashboard />
-          <MonthlySalesProjectionDashboard />
+          <MobileDeferredSection>
+            <MonthlySalesDashboard />
+          </MobileDeferredSection>
+          <MobileDeferredSection>
+            <MonthlySalesTrendDashboard />
+          </MobileDeferredSection>
+          <MobileDeferredSection>
+            <WeekdaySalesAveragesDashboard />
+          </MobileDeferredSection>
+          <MobileDeferredSection>
+            <HistoricalAveragesDashboard />
+          </MobileDeferredSection>
+          <MobileDeferredSection>
+            <MonthlySalesProjectionDashboard />
+          </MobileDeferredSection>
         </div>
       </section>
     </PageShell>
