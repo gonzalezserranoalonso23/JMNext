@@ -20,6 +20,10 @@ vi.mock('./components/TodaySuppliers', () => ({
   default: () => <><h2>Levantar pedido hoy</h2><h2>Entregan hoy</h2></>
 }))
 
+vi.mock('./components/CashBalanceDashboard', () => ({
+  default: () => <section aria-label="En caja">En caja</section>
+}))
+
 vi.mock('@/features/tasks.features', () => ({
   useGetPendingTasks: () => pendingTasks
 }))

@@ -1,8 +1,6 @@
 import { Alert } from '@/components/atoms/alert'
 import Skeleton from '@/components/atoms/skeleton'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/atoms/card'
-import { hasFullAccess } from '@/auth/access'
-import { useIsAdmin } from '@/features/users.features'
 import { useRecordMovements } from '@/features/recordMovements.features'
 import { formatMoney } from '@/utils/commonFunctions'
 import { getDate } from '@/helpers/date'
@@ -29,16 +27,13 @@ export const getCashBalanceTotals = (movements = []) =>
   movements.reduce(cashBalanceReducer, EMPTY_TOTALS)
 
 const CashBalanceDashboard = () => {
-  const isAdmin = useIsAdmin()
   const today = getDate()
   const query = useRecordMovements({
     from: today,
     to: today,
     summary: true,
-    enabled: hasFullAccess(isAdmin)
+    enabled: true
   })
-
-  if (!hasFullAccess(isAdmin)) return null
 
   const totals = getCashBalanceTotals(query.data)
   const balance = totals.entries - totals.exits

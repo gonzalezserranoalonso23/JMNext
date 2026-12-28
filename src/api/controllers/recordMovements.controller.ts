@@ -90,9 +90,6 @@ export const getRecordMovements = async (req: NativeRequest, res: ApiResponse) =
     }
     const summary = String(req.query?.summary || '') === '1'
     if (summary) {
-      if (req.isAdmin !== true) {
-        return res.status(403).json({ message: 'No autorizado' })
-      }
       const totals = await RecordMovement.aggregate([
         { $match: filter },
         { $group: { _id: '$type', amount: { $sum: '$amount' } } }
