@@ -18,6 +18,7 @@ import {
   removeProduct,
   withRelations
 } from '@/features/liveCache'
+import type { QueryClient } from '@tanstack/react-query'
 
 // A save updates the list at once. Between visits it is not requested again.
 export const useGetProductPages = (search = '') =>
@@ -42,23 +43,25 @@ export const useSearchProducts = (search = '') =>
     placeholderData: keepPreviousData
   })
 
-const catalogsOf = (queryClient) => ({
-  suppliers: queryClient.getQueryData(['Suppliers']),
-  categories: queryClient.getQueryData(['Categories'])
+interface CatalogItem { _id?: string; [key: string]: unknown }
+interface Catalogs { suppliers?: CatalogItem[]; categories?: CatalogItem[] }
+const catalogsOf = (queryClient: QueryClient): Catalogs => ({
+  suppliers: queryClient.getQueryData<CatalogItem[]>(['Suppliers']),
+  categories: queryClient.getQueryData<CatalogItem[]>(['Categories'])
 })
 
-const writeProductCaches = (queryClient, update) => {
+const writeProductCaches = (queryClient: QueryClient, update: (current: unknown) => unknown) => {
   for (const key of ['Products', 'ProductLookup']) {
     queryClient.setQueriesData({ queryKey: [key] }, update)
   }
 }
 
-const confirmProductQueries = (queryClient) => {
+const confirmProductQueries = (queryClient: QueryClient) => {
   queryClient.invalidateQueries({ queryKey: ['Products'] })
   queryClient.invalidateQueries({ queryKey: ['ProductLookup'] })
 }
 
-const refreshProducts = (queryClient, updated) => {
+const refreshProducts = (queryClient: QueryClient, updated: CatalogItem | null | undefined) => {
   if (updated?._id) {
     const catalogs = catalogsOf(queryClient)
     writeProductCaches(queryClient, (current) =>
@@ -99,7 +102,8 @@ export const useCreateProduct = () => {
     mutationFn: createProduct,
     onSuccess: (created) => {
       toast.success('Producto creado exitosamente!')
-      const product = withRelations(created, catalogsOf(queryClient))
+      const product = withRelations(created as CatalogItem, catalogsOf(queryClient))
+      if (!product) return
       for (const [queryKey, current] of queryClient.getQueriesData({
         queryKey: ['Products', 'pages']
       })) {

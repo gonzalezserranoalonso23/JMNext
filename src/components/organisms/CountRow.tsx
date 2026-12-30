@@ -2,7 +2,7 @@ import { Banknote, Coins, Minus, Plus } from 'lucide-react'
 import { Input } from '@/components/atoms/input'
 import { formatAmount, formatDenomination, quantityOf } from '@/utils/cash'
 
-const money = (value) => formatAmount(Number(value) || 0)
+const money = (value: number) => formatAmount(Number(value) || 0)
 
 type CountRowProps = {
   denomination: number

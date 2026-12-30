@@ -21,6 +21,10 @@ import { validateProduct } from '@/helpers/validations'
 import { useGetCategories } from '@/features/categories.features'
 import { useGetSuppliers } from '@/features/suppliers.features'
 
+interface Product { _id?: string; productName?: string; productDescription?: string; purchasePrice?: number; productPrice?: number; minimumProductStock?: number; productStock?: number; supplier?: string | { _id?: string; suppliersName?: string; name?: string }; category?: string | { _id?: string; categories?: string } }
+export interface ProductValues { productName: string; productDescription: string; purchasePrice: number | string; productPrice: number | string; minimumProductStock: number | string; productStock: number | string; supplier: string; category: string; [key: string]: string | number | null | undefined }
+const relationId = (value: Product['supplier']): string => typeof value === 'string' ? value : value?._id || ''
+
 const ModalProducts = ({
   product = null,
   modalShow,
@@ -28,11 +32,11 @@ const ModalProducts = ({
   action,
   type,
   setUpdate
-}) => {
+}: { product?: Product | null; modalShow: boolean; handleClose: () => void; action: { mutate: (value: ProductValues | { id: string; body: ProductValues }, options?: { onSuccess?: () => void }) => void }; type: string; setUpdate: (value: boolean) => void }) => {
   const { data: categories, isLoading: loadingCategories } = useGetCategories()
   const { data: suppliers, isLoading: loadingSuppliers } = useGetSuppliers()
 
-  const formik = useFormik({
+  const formik = useFormik<ProductValues>({
     enableReinitialize: true,
     initialValues: {
       productName: product?.productName || '',
@@ -44,10 +48,10 @@ const ModalProducts = ({
         product?.productStock != null
           ? Number(Number(product.productStock).toFixed(3))
           : '',
-      supplier: product?.supplier?._id || product?.supplier || '',
-      category: product?.category?._id || product?.category || ''
-    },
-    validate: validateProduct,
+      supplier: relationId(product?.supplier),
+      category: relationId(product?.category)
+    } as ProductValues,
+    validate: (values) => validateProduct(values),
     validateOnBlur: false,
     validateOnChange: false,
     onSubmit: (values) => {
@@ -162,7 +166,7 @@ const ModalProducts = ({
                     />
                   </SelectTrigger>
                   <SelectContent>
-                    {suppliers?.map((s) => (
+                    {suppliers?.map((s: { _id: string; suppliersName?: string }) => (
                       <SelectItem key={s?._id} value={s?._id}>
                         {s?.suppliersName}
                       </SelectItem>
@@ -188,7 +192,7 @@ const ModalProducts = ({
                     />
                   </SelectTrigger>
                   <SelectContent>
-                    {categories?.map((c) => (
+                    {categories?.map((c: { _id: string; categories?: string }) => (
                       <SelectItem key={c?._id} value={c?._id}>
                         {c?.categories}
                       </SelectItem>

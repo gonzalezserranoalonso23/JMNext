@@ -13,7 +13,7 @@ import {
   readPage,
   updateTaskRecord
 } from '../services/tasks.service'
-import type { ApiResponse, NativeRequest } from '../types'
+import { httpError, type ApiResponse, type NativeRequest } from '../types'
 
 export const getTasks = async (req: NativeRequest, res: ApiResponse) => {
   const pagination = getPagination(req.query)
@@ -29,8 +29,9 @@ export const getTasks = async (req: NativeRequest, res: ApiResponse) => {
     })
     res.status(200).json(tasks)
   } catch (error) {
-    if (error.status)
-      return res.status(error.status).json({ message: error.message })
+    const normalized = httpError(error)
+    if (normalized.status)
+      return res.status(normalized.status).json({ message: normalized.message })
     publicFailure(res, 500, 'Error al cargar los pendientes', error)
   }
 }
@@ -43,8 +44,9 @@ export const getTask = async (req: NativeRequest, res: ApiResponse) => {
     })
     res.status(200).json(task)
   } catch (error) {
-    if (error.status)
-      return res.status(error.status).json({ message: error.message })
+    const normalized = httpError(error)
+    if (normalized.status)
+      return res.status(normalized.status).json({ message: normalized.message })
     publicFailure(res, 500, 'Error al cargar el pendiente', error)
   }
 }
@@ -58,8 +60,9 @@ export const createTask = async (req: NativeRequest, res: ApiResponse) => {
     })
     res.status(201).json(populatedTask)
   } catch (error) {
-    if (error.status)
-      return res.status(error.status).json({ message: error.message })
+    const normalized = httpError(error)
+    if (normalized.status)
+      return res.status(normalized.status).json({ message: normalized.message })
     publicFailure(res, 500, 'Error al crear el pendiente', error)
   }
 }
@@ -75,8 +78,9 @@ export const updateTask = async (req: NativeRequest, res: ApiResponse) => {
     })
     res.status(200).json(updatedTask)
   } catch (error) {
-    if (error.status)
-      return res.status(error.status).json({ message: error.message })
+    const normalized = httpError(error)
+    if (normalized.status)
+      return res.status(normalized.status).json({ message: normalized.message })
     publicFailure(res, 500, 'Error al actualizar el pendiente', error)
   }
 }
@@ -86,8 +90,9 @@ export const deleteTask = async (req: NativeRequest, res: ApiResponse) => {
     await deleteTaskRecord({ id: req.params.id, req })
     res.status(200).json({ message: 'Pendiente eliminado' })
   } catch (error) {
-    if (error.status)
-      return res.status(error.status).json({ message: error.message })
+    const normalized = httpError(error)
+    if (normalized.status)
+      return res.status(normalized.status).json({ message: normalized.message })
     publicFailure(res, 500, 'Error al eliminar el pendiente', error)
   }
 }
@@ -109,8 +114,9 @@ export const getPendingTasks = async (req: NativeRequest, res: ApiResponse) => {
     )
     res.status(200).json(pendingTasks)
   } catch (error) {
-    if (error.status)
-      return res.status(error.status).json({ message: error.message })
+    const normalized = httpError(error)
+    if (normalized.status)
+      return res.status(normalized.status).json({ message: normalized.message })
     publicFailure(res, 500, 'Error al cargar los pendientes', error)
   }
 }
@@ -129,8 +135,9 @@ export const getCompletedTasks = async (req: NativeRequest, res: ApiResponse) =>
     )
     res.status(200).json(completedTasks)
   } catch (error) {
-    if (error.status)
-      return res.status(error.status).json({ message: error.message })
+    const normalized = httpError(error)
+    if (normalized.status)
+      return res.status(normalized.status).json({ message: normalized.message })
     publicFailure(res, 500, 'Error al cargar los pendientes', error)
   }
 }

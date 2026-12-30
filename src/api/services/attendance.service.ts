@@ -279,7 +279,8 @@ export const checkInUser = async ({ userId, isAdmin, body = {} }: PunchInput) =>
       checkOutAt: null
     })
   } catch (error) {
-    if (error?.code === 11000) {
+    const code = error instanceof Error ? (error as Error & { code?: number }).code : undefined
+    if (code === 11000) {
       const conflict = new Error(
         'Ya tienes una entrada abierta. Registra la salida primero.'
       )

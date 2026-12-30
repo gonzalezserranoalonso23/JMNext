@@ -20,13 +20,13 @@ export interface RequestBody {
 export interface NativeRequest {
   method?: string
   url?: string
-  headers?: NextApiRequest['headers']
+  headers: NextApiRequest['headers']
   body: RequestBody
   query: ApiQuery
   params: Record<string, string>
-  user?: AuthClaims
-  userId?: string
-  isAdmin?: boolean
+  user: AuthClaims
+  userId: string
+  isAdmin: boolean
 }
 
 export type ApiResponse = NextApiResponse

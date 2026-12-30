@@ -18,26 +18,26 @@ const FILLER = new Set([
   'lo'
 ])
 
-export const foldText = (value) =>
+export const foldText = (value: unknown) =>
   String(value ?? '')
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
 
 // "coca de 600" keeps coca and 600. Filler words are not required in the name.
-export const searchTokens = (query) => {
+export const searchTokens = (query: unknown) => {
   const tokens: string[] = foldText(query).trim().match(WORD) ?? []
   return tokens.filter((token) => token.length > 1 && !FILLER.has(token))
 }
 
 // Words may sit apart and in any order. A name that starts with the text ranks first.
-export const similarProducts = (products, query, limit = 20) => {
+export const similarProducts = (products: unknown, query: unknown, limit = 20) => {
   const list = Array.isArray(products) ? products : []
   const foldedQuery = foldText(query).trim()
   const tokens = searchTokens(query)
   if (!tokens.length) return list.slice(0, limit)
 
-  const ranked = []
+  const ranked: Array<{ product: unknown; rank: number; name: string }> = []
   for (const product of list) {
     const name = foldText(product?.productName)
     const description = foldText(product?.productDescription)

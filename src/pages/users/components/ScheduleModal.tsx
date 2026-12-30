@@ -8,8 +8,9 @@ import {
 } from '@/components/atoms/dialog'
 import { Button } from '@/components/atoms/button'
 import ScheduleDays from './ScheduleDays'
+import type { UserRecord } from '@/services/users.services'
 
-const ScheduleModal = ({ user, open, onClose }) => (
+const ScheduleModal = ({ user, open, onClose }: { user: UserRecord | null; open: boolean; onClose: () => void }) => (
   <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
     <DialogContent>
       <DialogHeader>

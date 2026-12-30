@@ -3,7 +3,7 @@
 const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})/
 const LOCAL_DAY = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/
 
-const createDate = (year, month, day) => {
+const createDate = (year: number, month: number, day: number): Date | null => {
   const date = new Date(year, month - 1, day)
   if (
     date.getFullYear() !== year ||
@@ -15,7 +15,8 @@ const createDate = (year, month, day) => {
   return date
 }
 
-const getDateParts = (value) => {
+type DateParts = { year: number; month: number; day: number }
+const getDateParts = (value: unknown): DateParts | null => {
   const text = String(value || '')
   const isoMatch = ISO_DAY.exec(text)
   if (isoMatch) {
@@ -36,7 +37,7 @@ const getDateParts = (value) => {
   }
 }
 
-const toLocalDate = (value) => {
+const toLocalDate = (value: unknown): Date | null => {
   if (!value) return null
   if (value instanceof Date) {
     return Number.isNaN(value.getTime())
@@ -47,16 +48,16 @@ const toLocalDate = (value) => {
   return parts ? createDate(parts.year, parts.month, parts.day) : null
 }
 
-export const isoDay = (value) => {
+export const isoDay = (value: unknown): string => {
   const parts = getDateParts(value)
   if (!parts) return ''
   const date = toLocalDate(value)
   if (!date) return ''
-  const pad = (n) => String(n).padStart(2, '0')
+  const pad = (n: number) => String(n).padStart(2, '0')
   return `${parts.year}-${pad(parts.month)}-${pad(parts.day)}`
 }
 
-export const formatDate = (value, locale = 'es-MX', options = {}) => {
+export const formatDate = (value: unknown, locale = 'es-MX', options: Intl.DateTimeFormatOptions = {}): string => {
   const date = toLocalDate(value)
   return date ? date.toLocaleDateString(locale, options) : ''
 }
@@ -71,7 +72,7 @@ const mexicoCityDateTimeFormatter = new Intl.DateTimeFormat('es-MX', {
   hourCycle: 'h23'
 })
 
-export const formatDateTime = (value) => {
+export const formatDateTime = (value: string | Date | null | undefined): string => {
   if (!value) return ''
   const date = value instanceof Date ? value : new Date(value)
   return Number.isNaN(date.getTime())
@@ -79,7 +80,7 @@ export const formatDateTime = (value) => {
     : mexicoCityDateTimeFormatter.format(date)
 }
 
-const pad = (n) => String(n).padStart(2, '0')
+const pad = (n: number) => String(n).padStart(2, '0')
 
 // Today in Mexico City. Does not use the device time zone.
 export const todayMexicoCity = () => {
@@ -89,11 +90,11 @@ export const todayMexicoCity = () => {
     month: '2-digit',
     day: '2-digit'
   }).formatToParts(new Date())
-  const value = (type) => parts.find((part) => part.type === type)?.value
+  const value = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value
   return `${value('year')}-${value('month')}-${value('day')}`
 }
 
-export const addCalendarDays = (isoDay, offsetDays) => {
+export const addCalendarDays = (isoDay: unknown, offsetDays: number): string => {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDay || ''))
   if (!match) return ''
   const date = new Date(
@@ -115,20 +116,20 @@ export const mondayMexicoCity = () => {
 
 export const sundayMexicoCity = () => addCalendarDays(mondayMexicoCity(), 6)
 
-const formatUtcDay = (date) => {
-  const pad = (value) => String(value).padStart(2, '0')
+const formatUtcDay = (date: Date): string => {
+  const pad = (value: number) => String(value).padStart(2, '0')
   return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}`
 }
 
 export const currentMonthMexicoCity = () => todayMexicoCity().slice(0, 7)
 
-export const firstDayOfMonthMexicoCity = (month) => {
+export const firstDayOfMonthMexicoCity = (month: unknown): string => {
   const [year, monthNumber] = String(month || '').split('-').map(Number)
   if (!year || !monthNumber) return ''
   return formatUtcDay(new Date(Date.UTC(year, monthNumber - 1, 1)))
 }
 
-export const lastDayOfMonthMexicoCity = (month) => {
+export const lastDayOfMonthMexicoCity = (month: unknown): string => {
   const [year, monthNumber] = String(month || '').split('-').map(Number)
   if (!year || !monthNumber) return ''
   return formatUtcDay(new Date(Date.UTC(year, monthNumber, 0)))

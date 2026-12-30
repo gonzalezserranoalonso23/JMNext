@@ -13,6 +13,9 @@ export interface AttendanceRecord {
   checkOutAt?: string | null
   closedAt?: string | null
   user?: AttendanceUser
+  cashReceived?: number
+  cashCut?: number
+  supplierPayments?: Array<{ supplier?: { suppliersName?: string; name?: string }; amount?: number }>
 }
 
 export interface AttendancePage {
@@ -52,7 +55,7 @@ export const getAttendanceDay = async (date: string): Promise<AttendanceDay> => 
   return data
 }
 
-export const checkIn = async ({ latitude, longitude }) => {
+export const checkIn = async ({ latitude, longitude }: { latitude: number; longitude: number }) => {
   const { data } = await axios.post('/api/attendance/check-in', {
     latitude,
     longitude
@@ -60,7 +63,7 @@ export const checkIn = async ({ latitude, longitude }) => {
   return data
 }
 
-export const checkOut = async ({ latitude, longitude }) => {
+export const checkOut = async ({ latitude, longitude }: { latitude: number; longitude: number }) => {
   const { data } = await axios.post('/api/attendance/check-out', {
     latitude,
     longitude

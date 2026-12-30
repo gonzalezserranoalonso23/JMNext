@@ -28,7 +28,7 @@ const useIntersectionPagination = (
   }, [loadMore])
 
   const sentinelRef = useCallback(
-    (node) => {
+    (node: Element | null) => {
       observer.current?.disconnect()
       if (!node || !enabled || !ObserverConstructor) return
 

@@ -16,6 +16,7 @@ import { Button } from '@/components/atoms/button'
 import TableProducts from './TableProducts'
 import { hasFullAccess } from '@/auth/access'
 import { useIsAdmin } from '@/features/users.features'
+import type { ProductRecord } from '@/services/products.services'
 
 const SectionProducts = () => {
   const [dataFilter, setDataFilter] = useFilterQuery()
@@ -40,7 +41,7 @@ const SectionProducts = () => {
   const deleteProduct = useDeleteProduct()
 
   const [modalShow, setModalShow] = useState(false)
-  const [product, setProduct] = useState([])
+  const [product, setProduct] = useState<ProductRecord | null>(null)
   const [update, setUpdate] = useState(false)
   const [isExporting, setIsExporting] = useState(false)
 
@@ -49,7 +50,7 @@ const SectionProducts = () => {
     try {
       const { exportProductsToExcel } = await import('@/utils/exportExcel')
       const rows = await getAllProducts(dataFilter)
-      await exportProductsToExcel(rows, `productos_${todayLocal()}.xlsx`)
+      await exportProductsToExcel(rows as unknown as Record<string, unknown>[], `productos_${todayLocal()}.xlsx`)
     } catch (error) {
       notifyError(error, 'No se pudieron exportar los productos a Excel')
     } finally {
@@ -60,18 +61,18 @@ const SectionProducts = () => {
   const handleClose = () => setModalShow(false)
   const handleShow = () => setModalShow(true)
 
-  const handleDelete = (id) => {
+  const handleDelete = (id: string) => {
     const sure = window.confirm('Esta seguro que desea borrar?')
     if (sure) return deleteProduct.mutate(id)
   }
 
-  const handleUpdate = (data) => {
+  const handleUpdate = (data: ProductRecord) => {
     handleShow()
     setProduct(data)
     setUpdate(true)
   }
 
-  const handleToggleActive = (product) =>
+  const handleToggleActive = (product: ProductRecord) =>
     updateProduct.mutate({
       id: product?._id,
       body: { isActive: !(product?.isActive ?? true) }
@@ -113,7 +114,7 @@ const SectionProducts = () => {
         <ModalProducts
           modalShow={modalShow}
           handleClose={handleClose}
-          action={createProduct}
+            action={{ mutate: (value, options) => createProduct.mutate(value as Record<string, unknown>, { onSuccess: options?.onSuccess }) }}
           type="Crear"
           setUpdate={setUpdate}
         />
@@ -122,7 +123,11 @@ const SectionProducts = () => {
           product={product}
           modalShow={modalShow}
           handleClose={handleClose}
-          action={updateProduct}
+            action={{ mutate: (value, options) => {
+              if (typeof value === 'object' && value && 'id' in value && 'body' in value) {
+                updateProduct.mutate({ id: String(value.id), body: value.body as Record<string, unknown> }, { onSuccess: options?.onSuccess })
+              }
+            } }}
           type="Editar"
           setUpdate={setUpdate}
         />

@@ -12,8 +12,11 @@ import { Alert } from '@/components/atoms/alert'
 import SalesByDayChart from './SalesByDayChart'
 import { SalesCard, SalesFigures } from './SalesCard'
 
-export const monthlySalesReducer = (totals, record) => {
-  const numberOf = (value) => {
+interface SalesRecord { date: string; totalSales?: number; cashSales?: number; cardSales?: number; totalTransactions?: number }
+interface SalesTotals { totalSales: number; cashSales: number; cardSales: number; totalTransactions: number }
+
+export const monthlySalesReducer = (totals: SalesTotals, record: SalesRecord): SalesTotals => {
+  const numberOf = (value: unknown) => {
     const number = Number(value)
     return Number.isFinite(number) ? number : 0
   }
@@ -44,14 +47,14 @@ const MonthlySalesDashboard = () => {
   const isLoading = dashboardLoading
   const isError = dashboardError
   const rangeRecords = useMemo(
-    () => records.filter((record) => record.date >= from && record.date <= to),
+    () => records.filter((record: SalesRecord) => record.date >= from && record.date <= to),
     [records, from, to]
   )
   const totals = useMemo(
     () => rangeRecords.reduce(monthlySalesReducer, EMPTY_TOTALS),
     [rangeRecords]
   )
-  const handleRangeChange = (event) => {
+  const handleRangeChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     setDays(Number(event.target.value))
     void queryClient.invalidateQueries({ queryKey: ['DailyInformation', 'dashboard'] })
   }

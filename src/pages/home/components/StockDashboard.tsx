@@ -24,8 +24,8 @@ const StockDashboard = () => {
 
         <div className="mb-6 flex flex-col gap-4">
           <div className="grid gap-4 md:grid-cols-2 md:items-start">
-            <DailyInformationDashboard />
             <CashBalanceDashboard />
+            <DailyInformationDashboard />
           </div>
           <TodaySuppliers />
           <MobileDeferredSection>

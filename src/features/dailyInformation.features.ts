@@ -5,6 +5,7 @@ import {
   useQuery,
   useQueryClient
 } from '@tanstack/react-query'
+import type { QueryClient } from '@tanstack/react-query'
 import { toast } from 'react-hot-toast'
 import {
   createDailyInformation,
@@ -21,27 +22,34 @@ const PAGE = 20
 const REFRESH_INTERVAL = 30_000
 const DASHBOARD_STALE_TIME = 5 * 60_000
 
-const asPages = (current) =>
-  Array.isArray(current?.pages) ? current.pages : null
+interface DailyRecord { _id: string; date: string; [key: string]: unknown }
+interface DailyPage { data: DailyRecord[]; total: number; page: number; hasNextPage: boolean; [key: string]: unknown }
+type PagesCache = { pages: DailyPage[]; [key: string]: unknown }
 
-const dayKey = (date) => [
+const asPages = (current: unknown): PagesCache | null => {
+  if (!current || typeof current !== 'object') return null
+  const candidate = current as { pages?: unknown }
+  return Array.isArray(candidate.pages) ? { ...(current as object), pages: candidate.pages as DailyPage[] } as PagesCache : null
+}
+
+const dayKey = (date: string | undefined) => [
   ...queryKey,
   'day',
   isoDay(date) || String(date || '')
 ]
 
-const writeDaily = (queryClient, saved) => {
+const writeDaily = (queryClient: QueryClient, saved: DailyRecord) => {
   const { _id } = saved ?? {}
   if (!_id) return
   queryClient.setQueryData(dayKey(saved.date), saved)
 
-  for (const [key, current] of queryClient.getQueriesData({
+  for (const [key, current] of queryClient.getQueriesData<PagesCache>({
     queryKey: [...queryKey, 'pages']
   })) {
     const pages = asPages(current)
     if (!pages) continue
     let found = false
-    const nextPages = pages.map((page) => ({
+    const nextPages = pages.pages.map((page) => ({
       ...page,
       data: (page.data || []).map((row) => {
         if (row._id !== _id) return row
@@ -61,19 +69,19 @@ const writeDaily = (queryClient, saved) => {
   }
 }
 
-const dropDaily = (queryClient, id) => {
-  for (const [key, current] of queryClient.getQueriesData({ queryKey })) {
+const dropDaily = (queryClient: QueryClient, id: string) => {
+  for (const [key, current] of queryClient.getQueriesData<PagesCache>({ queryKey })) {
     if (key[1] === 'day' && current?._id === id) {
       queryClient.setQueryData(key, null)
     }
     const pages = asPages(current)
     if (!pages) continue
-    const removed = pages.some((page) =>
+    const removed = pages.pages.some((page) =>
       (page.data || []).some((row) => row._id === id)
     )
     queryClient.setQueryData(key, {
       ...current,
-      pages: pages.map((page) => ({
+      pages: pages.pages.map((page) => ({
         ...page,
         data: (page.data || []).filter((row) => row._id !== id),
         total: removed ? Math.max(0, (page.total || 0) - 1) : page.total
@@ -82,11 +90,11 @@ const dropDaily = (queryClient, id) => {
   }
 }
 
-const confirmDaily = (queryClient) => {
+const confirmDaily = (queryClient: QueryClient) => {
   queryClient.invalidateQueries({ queryKey })
 }
 
-export const useGetDailyInformation = (date) =>
+export const useGetDailyInformation = (date: string) =>
   useQuery({
     queryKey: dayKey(date),
     queryFn: ({ signal }) => getDailyInformationByDate(date, signal),

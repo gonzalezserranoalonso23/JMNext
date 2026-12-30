@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useState, type Dispatch, type SetStateAction } from 'react'
 import { NavLink, useLocation } from '@/lib/router'
 import { ChevronDown, Ellipsis } from 'lucide-react'
 import { Badge } from '@/components/atoms/badge'
@@ -14,10 +14,11 @@ import { cn } from '@/lib/utils'
 import {
   isNavPathActive,
   NAV_ICONS,
-  tabGridClass
+  tabGridClass,
+  type NavLinkItem
 } from '@/components/organisms/navLinks'
 
-const tabClass = (isActive) => {
+const tabClass = (isActive: boolean) => {
   let tone = 'text-muted-foreground'
   if (isActive) {
     tone =
@@ -29,7 +30,7 @@ const tabClass = (isActive) => {
   )
 }
 
-const sheetLinkClass = (isActive) => {
+const sheetLinkClass = (isActive: boolean) => {
   let tone =
     'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
   if (isActive) tone = 'bg-accent text-primary'
@@ -39,7 +40,7 @@ const sheetLinkClass = (isActive) => {
   )
 }
 
-const sheetRowClass = (isActive) => {
+const sheetRowClass = (isActive: boolean) => {
   let tone =
     'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
   if (isActive) tone = 'bg-accent text-primary'
@@ -49,7 +50,7 @@ const sheetRowClass = (isActive) => {
   )
 }
 
-const sheetIconClass = (isActive) =>
+const sheetIconClass = (isActive: boolean) =>
   cn(
     'flex size-8 shrink-0 items-center justify-center rounded-lg',
     isActive
@@ -57,9 +58,18 @@ const sheetIconClass = (isActive) =>
       : 'text-muted-foreground'
   )
 
-const toggleGroup = (current, label) => {
+const toggleGroup = (current: string | null, label: string): string | null => {
   if (current === label) return null
   return label
+}
+
+type MoreLinkProps = {
+  link: NavLinkItem
+  openGroup: string | null
+  setOpenGroup: Dispatch<SetStateAction<string | null>>
+  pendingCount: number
+  chatUnreadCount: number
+  onNavigate: () => void
 }
 
 const MoreLink = ({
@@ -69,7 +79,7 @@ const MoreLink = ({
   pendingCount,
   chatUnreadCount,
   onNavigate
-}) => {
+}: MoreLinkProps) => {
   const groupId = useId()
   if (link.children) {
     const groupOpen = openGroup === link.label
@@ -110,7 +120,7 @@ const MoreLink = ({
         {groupOpen && (
           <div id={groupId} className="grid gap-1 pb-1 pl-3">
             {link.children.map(({ to, label, end }) => {
-              const Icon = NAV_ICONS[to]
+              const Icon = NAV_ICONS[to]!
               return (
                 <NavLink
                   key={to}
@@ -136,7 +146,8 @@ const MoreLink = ({
     )
   }
 
-  const Icon = NAV_ICONS[link.to]
+  if (!link.to) return null
+              const Icon = NAV_ICONS[link.to || '/home']!
   return (
     <NavLink
       to={link.to}
@@ -166,6 +177,16 @@ const MoreLink = ({
   )
 }
 
+type MobileTabBarProps = {
+  links: NavLinkItem[]
+  primary: NavLinkItem[]
+  pendingCount: number
+  chatUnreadCount: number
+  showNotifications: boolean
+  requestPermission: () => void
+  onLogout: () => void
+}
+
 const MobileTabBar = ({
   links,
   primary,
@@ -174,9 +195,9 @@ const MobileTabBar = ({
   showNotifications,
   requestPermission,
   onLogout
-}) => {
+}: MobileTabBarProps) => {
   const [moreOpen, setMoreOpen] = useState(false)
-  const [openGroup, setOpenGroup] = useState(null)
+  const [openGroup, setOpenGroup] = useState<string | null>(null)
   const { pathname } = useLocation()
   const onPrimaryTab = primary.some((link) =>
     isNavPathActive(pathname, link.to, link.end)
@@ -273,15 +294,15 @@ const MobileTabBar = ({
             )}
           >
             {primary.map(({ to, label, end, badge }) => {
-              const Icon = NAV_ICONS[to]
+              const Icon = (to && NAV_ICONS[to]) || NAV_ICONS['/home']
               const active = isNavPathActive(pathname, to, end)
               let countLabel = badge ? pendingCount : 0
               if (to === '/chat') countLabel = chatUnreadCount
-              if (countLabel > 99) countLabel = '99+'
+              if (countLabel > 99) countLabel = 99
               return (
                 <NavLink
                   key={to}
-                  to={to}
+                  to={to || '/home'}
                   end={end}
                   onClick={() => setMoreOpen(false)}
                   className={tabClass(active)}

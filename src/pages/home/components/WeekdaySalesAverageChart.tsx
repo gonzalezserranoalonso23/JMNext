@@ -17,28 +17,30 @@ const WEEKDAYS = [
   { index: 0, label: 'Domingo', short: 'Dom' }
 ]
 
-const weekdayOf = (value) => {
+interface SalesRecord { date: string; totalSales?: number; totalTransactions?: number }
+interface Average { index: number; label: string; short: string; average: number; count: number }
+const weekdayOf = (value: unknown) => {
   const day = isoDay(value)
   if (!day) return null
   const [year, month, date] = day.split('-').map(Number)
   return new Date(Date.UTC(year, month - 1, date)).getUTCDay()
 }
 
-export const averageByWeekday = (records, field) => {
-  const totals = new Map(
+export const averageByWeekday = (records: SalesRecord[], field: keyof SalesRecord) => {
+  const totals = new Map<number, { total: number; count: number }>(
     WEEKDAYS.map(({ index }) => [index, { total: 0, count: 0 }])
   )
 
   records.forEach((record) => {
     const weekday = weekdayOf(record.date)
     if (weekday === null) return
-    const current = totals.get(weekday)
+    const current = totals.get(weekday) ?? { total: 0, count: 0 }
     current.total += Number(record[field]) || 0
     current.count += 1
   })
 
   return WEEKDAYS.map((weekday) => {
-    const current = totals.get(weekday.index)
+    const current = totals.get(weekday.index) ?? { total: 0, count: 0 }
     return {
       ...weekday,
       average: current.count ? current.total / current.count : 0,
@@ -47,10 +49,10 @@ export const averageByWeekday = (records, field) => {
   })
 }
 
-export const averageSalesByWeekday = (records) =>
+export const averageSalesByWeekday = (records: SalesRecord[]) =>
   averageByWeekday(records, 'totalSales')
 
-const WeekdaySalesAverageChart = ({ records = [], averages, loading, metric = 'sales' }) => {
+const WeekdaySalesAverageChart = ({ records = [], averages, loading, metric = 'sales' }: { records?: SalesRecord[]; averages?: Array<{ weekday: number; salesAverage?: number; transactionsAverage?: number; registeredDays?: number }>; loading: boolean; metric?: string }) => {
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
   const isTransactions = metric === 'transactions'

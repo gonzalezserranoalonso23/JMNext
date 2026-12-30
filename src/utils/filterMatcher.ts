@@ -1,7 +1,7 @@
 
 // It matches when the text includes the query or when the query is a valid regular expression.
 // An invalid pattern is evaluated with includes only.
-export const buildMatcher = (pattern) => {
+export const buildMatcher = (pattern: unknown): ((text: string) => boolean) | null => {
   const value = String(pattern || '').trim()
   if (!value) return null
   const needle = value.toLowerCase()
@@ -17,5 +17,5 @@ export const buildMatcher = (pattern) => {
 
 // Text of a date: ISO, the local format, and the written day and month in Spanish.
 // Filter by cell: only the text of the given cells is evaluated.
-export const matchesCells = (cells, matcher) =>
+export const matchesCells = (cells: unknown[], matcher: ((text: string) => boolean) | null) =>
   !matcher || cells.some((cell) => matcher(String(cell ?? '')))

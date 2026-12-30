@@ -22,18 +22,22 @@ const readPosition = () =>
     )
   })
 
-const punchAtWork = (mutate: (payload: Record<string, number>) => void, extra: Record<string, number>) => {
+const punchAtWork = (mutate: (payload: { latitude: number; longitude: number }) => void, extra: Partial<{ latitude: number; longitude: number }>) => {
   readPosition().then(
-    (position) => mutate({ ...(position as Record<string, number>), ...extra }),
+    (position) => {
+      const coords = position as { latitude: number; longitude: number }
+      mutate({ latitude: coords.latitude, longitude: coords.longitude })
+    },
     (error) => toast.error(error.message)
   )
 }
 
+interface PunchMutation { mutate: (payload: { latitude: number; longitude: number }) => void }
 export const confirmPunch = ({
   open,
   checkIn,
   checkOut
-}) => {
+}: { open: boolean; checkIn: PunchMutation; checkOut: PunchMutation }) => {
   if (open) {
     if (!window.confirm('¿Registrar tu salida?')) return
     punchAtWork(checkOut.mutate, {})

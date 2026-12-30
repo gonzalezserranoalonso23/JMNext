@@ -7,9 +7,10 @@ import { SalesCard } from './SalesCard'
 import DashboardError from './DashboardError'
 
 const MONTHS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
+interface MonthlyTotal { month: string; totalSales: number }
 
-export const monthlySalesProjection = (monthly, latestDay = '') => {
-  const history = monthly.map(({ month, totalSales }) => [month, Number(totalSales) || 0])
+export const monthlySalesProjection = (monthly: MonthlyTotal[], latestDay = '') => {
+  const history: [string, number][] = monthly.map(({ month, totalSales }) => [month, Number(totalSales) || 0])
   const currentMonth = latestDay.slice(0, 7)
   const currentTotal = history.find(([month]) => month === currentMonth)?.[1] || 0
   const elapsedDays = Number(latestDay.slice(8, 10)) || 0
@@ -79,8 +80,8 @@ const MonthlySalesProjectionDashboard = () => {
                 const width = 900 - left - right
                 const height = 280 - top - bottom
                 const max = Math.max(1, ...history.map(([, value]) => value), average, projection)
-                const pointX = (index) => left + (history.length === 1 ? width / 2 : (index / (history.length - 1)) * width)
-                const pointY = (value) => top + height - (value / max) * height
+                const pointX = (index: number) => left + (history.length === 1 ? width / 2 : (index / (history.length - 1)) * width)
+                const pointY = (value: number) => top + height - (value / max) * height
                 const lastX = pointX(history.length - 1)
                 const projectionX = Math.min(858, lastX + 76)
                 return (

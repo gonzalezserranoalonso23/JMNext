@@ -51,7 +51,7 @@ const relation = (
   catalog: CatalogItem[] | undefined,
   labelKey: string
 ) => {
-  if (nextValue && typeof nextValue === 'object' && nextValue[labelKey]) {
+  if (nextValue && typeof nextValue === 'object' && (nextValue as Record<string, unknown>)[labelKey]) {
     return nextValue
   }
   const nextId = idOf(nextValue)

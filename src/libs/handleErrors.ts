@@ -9,7 +9,7 @@ interface HandledError {
   redirectTo?: string | null
 }
 
-const STATUS_MESSAGES = {
+const STATUS_MESSAGES: Record<number, string> = {
   400: 'La solicitud no es válida',
   401: 'Sesión vencida. Vuelve a entrar.',
   403: 'No tienes permiso para esta acción',

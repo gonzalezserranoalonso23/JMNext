@@ -3,40 +3,20 @@ import Skeleton from '@/components/atoms/skeleton'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/atoms/card'
 import { useRecordMovements } from '@/features/recordMovements.features'
 import { formatMoney } from '@/utils/commonFunctions'
-import { getDate } from '@/helpers/date'
 import { cn } from '@/lib/utils'
 
-export const cashBalanceReducer = (totals, movement) => {
-  const amount = Number(movement?.amount)
-  const value = Number.isFinite(amount) ? amount : 0
-
-  if (movement?.type === 'entrada') {
-    return { ...totals, entries: totals.entries + value }
-  }
-
-  if (movement?.type === 'salida') {
-    return { ...totals, exits: totals.exits + value }
-  }
-
-  return totals
+export const getCashBalance = (summary: unknown) => {
+  if (!summary || typeof summary !== 'object' || Array.isArray(summary)) return 0
+  return Number((summary as { balance?: unknown }).balance) || 0
 }
 
-const EMPTY_TOTALS = { entries: 0, exits: 0 }
-
-export const getCashBalanceTotals = (movements = []) =>
-  movements.reduce(cashBalanceReducer, EMPTY_TOTALS)
-
 const CashBalanceDashboard = () => {
-  const today = getDate()
   const query = useRecordMovements({
-    from: today,
-    to: today,
     summary: true,
     enabled: true
   })
 
-  const totals = getCashBalanceTotals(query.data)
-  const balance = totals.entries - totals.exits
+  const balance = getCashBalance(query.data)
 
   return (
     <Card
@@ -66,27 +46,13 @@ const CashBalanceDashboard = () => {
           </h2>
         </CardTitle>
       </CardHeader>
-      <CardContent className="grid gap-4 px-0">
-        {query.isError && (
+      {query.isError && (
+        <CardContent className="px-0">
           <Alert variant="destructive">
             No se pudo cargar el saldo de caja.
           </Alert>
-        )}
-        <dl className="grid grid-cols-2 gap-4">
-          <div className="min-w-0">
-            <dt className="text-sm font-medium text-muted-foreground">Entradas</dt>
-            <dd className="mt-1 break-words text-lg font-semibold text-emerald-600 tabular-nums">
-              {query.isLoading ? <Skeleton className="h-7 w-24" /> : formatMoney(totals.entries)}
-            </dd>
-          </div>
-          <div className="min-w-0">
-            <dt className="text-sm font-medium text-muted-foreground">Salidas</dt>
-            <dd className="mt-1 break-words text-lg font-semibold text-destructive tabular-nums">
-              {query.isLoading ? <Skeleton className="h-7 w-24" /> : formatMoney(totals.exits)}
-            </dd>
-          </div>
-        </dl>
-      </CardContent>
+        </CardContent>
+      )}
     </Card>
   )
 }

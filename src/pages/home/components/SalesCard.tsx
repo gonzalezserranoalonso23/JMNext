@@ -4,9 +4,11 @@ import {
   CardHeader,
   CardTitle
 } from '@/components/atoms/card'
+import type { ReactNode } from 'react'
 import Skeleton from '@/components/atoms/skeleton'
 import { cn } from '@/lib/utils'
 
+interface SalesCardProps { id: string; title: string; aside?: ReactNode; children: ReactNode; className?: string; headerClassName?: string }
 export const SalesCard = ({
   id,
   title,
@@ -14,7 +16,7 @@ export const SalesCard = ({
   children,
   className = '',
   headerClassName = ''
-}) => (
+}: SalesCardProps) => (
   <Card
     as="section"
     className={cn('min-w-0 gap-4 p-4 sm:p-6', className)}
@@ -34,12 +36,13 @@ export const SalesCard = ({
   </Card>
 )
 
-const figureLabel = (value) => {
+const figureLabel = (value: unknown) => {
   const text = String(value ?? '').toLocaleLowerCase('es-MX')
   return text.charAt(0).toLocaleUpperCase('es-MX') + text.slice(1)
 }
 
-export const SalesFigures = ({ items, loading }) => (
+interface SalesFigure { label: string; value: ReactNode }
+export const SalesFigures = ({ items, loading }: { items: SalesFigure[]; loading: boolean }) => (
   <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
     {items.map((item) => (
       <div key={item.label} className="min-w-0">

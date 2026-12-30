@@ -18,6 +18,8 @@ import {
 } from '../schedule'
 import type { UserInput, UserRecord } from '@/services/users.services'
 
+export type UserAction = { mutate: (value: UserInput | { id: string; data: UserInput }, options?: { onSuccess?: () => void }) => void; isPending?: boolean }
+
 interface ModalUserValues {
   username: string
   fullName: string
@@ -35,7 +37,7 @@ const ModalUsers = ({
   action,
   type,
   setUpdate
-}) => {
+}: { user?: UserRecord | null; modalShow: boolean; handleClose: () => void; action: UserAction; type: string; setUpdate: (value: boolean) => void }) => {
   const [showPassword, setShowPassword] = useState(false)
   const formik = useFormik<ModalUserValues>({
     enableReinitialize: true,

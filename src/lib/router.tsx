@@ -185,7 +185,7 @@ export const useSearchParams = (): [URLSearchParams, (next: URLSearchParams | ((
     [router.asPath]
   )
   const setSearchParams = useCallback(
-    (next, options: { replace?: boolean } = {}) => {
+    (next: URLSearchParams | ((current: URLSearchParams) => URLSearchParams), options: { replace?: boolean } = {}) => {
       const current = new URLSearchParams(router.asPath?.split('?')[1] || '')
       const resolved = typeof next === 'function' ? next(current) : next
       const query = resolved.toString()

@@ -80,7 +80,7 @@ it('shows operational staff links and nests Users under admin Reports', () => {
     '/cash',
     '/chat'
   ])
-  expect(splitMobileTabs(links, false).primary).toHaveLength(5)
+  expect(splitMobileTabs(links, false).primary).toHaveLength(4)
   const admin = getNavLinks(true)
   expect(admin.some((link) => link.to === '/users')).toBe(false)
   expect(

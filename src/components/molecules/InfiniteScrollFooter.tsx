@@ -2,12 +2,18 @@ import { Button } from '@/components/atoms/button'
 import Loading from '@/components/atoms/Loading'
 import useIntersectionPagination from '@/hooks/useIntersectionPagination'
 
+type InfiniteScrollFooterProps = {
+  hasNextPage?: boolean
+  isFetchingNextPage: boolean
+  fetchNextPage: () => void
+}
+
 // Shared infinite-scroll footer: observer, spinner, and a fallback button.
 const InfiniteScrollFooter = ({
   hasNextPage,
   isFetchingNextPage,
   fetchNextPage
-}) => {
+}: InfiniteScrollFooterProps) => {
   const { sentinelRef, supportsIntersectionObserver } =
     useIntersectionPagination(
       fetchNextPage,

@@ -1,6 +1,7 @@
 import { WEEK_DAYS } from '../schedule'
+import type { Schedule } from '../schedule'
 
-const ScheduleDays = ({ schedule }) => (
+const ScheduleDays = ({ schedule }: { schedule?: Partial<Schedule> }) => (
   <ul className="divide-y">
     {WEEK_DAYS.map(([day, label]) => {
       const row = schedule?.[day]
@@ -12,7 +13,7 @@ const ScheduleDays = ({ schedule }) => (
         >
           <span className="font-medium">{label}</span>
           <span className={works ? undefined : 'text-muted-foreground'}>
-            {works ? `${row.start} – ${row.end}` : 'No trabaja'}
+            {works ? `${row?.start} – ${row?.end}` : 'No trabaja'}
           </span>
         </li>
       )

@@ -57,7 +57,7 @@ export default function Document() {
             width: 6rem;
             height: 6rem;
             border-radius: 1rem;
-            box-shadow: 0 8px 28px rgb(228 49 58 / 0.28);
+            box-shadow: 0 8px 28px rgb(0 0 0 / 0.18);
             animation: startup-splash-pulse 1.6s ease-in-out infinite;
           }
 

@@ -24,8 +24,8 @@ const StaffHome = () => {
   return (
     <PageShell>
       <div className="mx-auto grid w-full max-w-xl gap-4 md:max-w-5xl md:grid-cols-2">
-        <div className="min-w-0 md:col-span-2"><TodaySuppliers /></div>
-        <div className="min-w-0 md:col-span-2"><CashBalanceDashboard /></div>
+        <div className="min-w-0"><CashBalanceDashboard /></div>
+        <div className="min-w-0"><TodaySuppliers /></div>
         <Card as="section" className="gap-4 p-4 sm:p-6">
           <div>
             <h1 className="text-lg font-semibold">Registrar entrada</h1>

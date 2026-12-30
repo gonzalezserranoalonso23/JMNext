@@ -14,6 +14,13 @@ import {
   Trash2,
   X
 } from 'lucide-react'
+import type { ComponentProps } from 'react'
+
+type Action = keyof typeof ICONS
+type ActionIconButtonProps = Omit<ComponentProps<typeof Button>, 'size' | 'variant'> & {
+  action: Action
+  label: string
+}
 
 const ICONS = {
   edit: Pencil,
@@ -24,7 +31,7 @@ const ICONS = {
   reopen: RotateCcw,
   logout: LogOut,
   schedule: Clock
-}
+} as const
 
 const VARIANTS = {
   edit: 'outline',
@@ -35,9 +42,9 @@ const VARIANTS = {
   reopen: 'outline',
   logout: 'outline',
   schedule: 'outline'
-}
+} as const
 
-const ActionIconButton = ({ action, label, className = '', ...props }) => {
+const ActionIconButton = ({ action, label, className = '', ...props }: ActionIconButtonProps) => {
   const Icon = ICONS[action]
   return (
     <Tooltip>

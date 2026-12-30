@@ -20,7 +20,7 @@ const TableDailyInformation = ({
   handleUpdate = (_record: DailyRecord) => undefined,
   handleDelete = (_id: string) => undefined,
   canManage = false
-}) => (
+}: { records: DailyRecord[]; total?: number; hasNextPage?: boolean; fetchNextPage: () => void; isFetchingNextPage: boolean; handleUpdate?: (record: DailyRecord) => void; handleDelete?: (id: string) => void; canManage?: boolean }) => (
   <DataList<DailyRecord>
     rows={records}
     rowKey={(record) => record._id}

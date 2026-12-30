@@ -21,6 +21,7 @@ import { hasFullAccess } from '@/auth/access'
 import { useIsAdmin } from '@/features/users.features'
 import { hasSchedule } from './schedule'
 import type { UserRecord } from '@/services/users.services'
+import type { UserAction } from './components/ModalUsers'
 
 const SectionUsers = () => {
   const actorIsAdmin = useIsAdmin()
@@ -41,9 +42,9 @@ const SectionUsers = () => {
   const revokeSessions = useRevokeUserSessions()
 
   const [modalShow, setModalShow] = useState(false)
-  const [selectedUser, setSelectedUser] = useState(null)
+  const [selectedUser, setSelectedUser] = useState<UserRecord | null>(null)
   const [update, setUpdate] = useState(false)
-  const [scheduleUser, setScheduleUser] = useState(null)
+  const [scheduleUser, setScheduleUser] = useState<UserRecord | null>(null)
 
   const handleClose = () => setModalShow(false)
   const handleShowCreate = () => {
@@ -51,15 +52,15 @@ const SectionUsers = () => {
     setUpdate(false)
     setModalShow(true)
   }
-  const handleShowEdit = (user) => {
+  const handleShowEdit = (user: UserRecord) => {
     setSelectedUser(user)
     setUpdate(true)
     setModalShow(true)
   }
-  const handleDelete = (id) => {
+  const handleDelete = (id: string) => {
     if (window.confirm('¿Eliminar este usuario?')) deleteUser.mutate(id)
   }
-  const handleRevoke = (user) => {
+  const handleRevoke = (user: UserRecord) => {
     if (
       !window.confirm(
         `¿Cerrar las sesiones de ${user.username}? Tendrá que volver a entrar.`
@@ -93,7 +94,21 @@ const SectionUsers = () => {
         user={selectedUser}
         modalShow={modalShow}
         handleClose={handleClose}
-        action={update ? updateUser : registerUser}
+        action={(update ? {
+          mutate: (value, options) => {
+            if (typeof value === 'object' && value && 'id' in value && 'data' in value) {
+              updateUser.mutate({ id: String(value.id), data: value.data as import('@/services/users.services').UserInput }, { onSuccess: options?.onSuccess })
+            }
+          },
+          isPending: updateUser.isPending
+        } : {
+          mutate: (value, options) => {
+            if (typeof value === 'object' && value && !('id' in value)) {
+              registerUser.mutate(value as import('@/services/users.services').UserInput, { onSuccess: options?.onSuccess })
+            }
+          },
+          isPending: registerUser.isPending
+        }) as UserAction}
         type={update ? 'Editar' : 'Crear'}
         setUpdate={setUpdate}
       />

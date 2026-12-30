@@ -11,7 +11,7 @@ import {
 } from '../services/chat.service'
 import { sendPushToUser } from '../utils/pushService'
 import { logError } from '../utils/logError'
-import { queryValue, type ApiResponse, type NativeRequest } from '../types'
+import { httpError, queryValue, type ApiResponse, type NativeRequest } from '../types'
 
 export const getChatContacts = async (req: NativeRequest, res: ApiResponse) => {
   try {
@@ -107,8 +107,9 @@ export const postChatMessage = async (req: NativeRequest, res: ApiResponse) => {
     }).catch((error) => logError('push.chat.http', error))
     res.status(201).json(message)
   } catch (error) {
-    if (error.status)
-      return res.status(error.status).json({ message: error.message })
+    const normalized = httpError(error)
+    if (normalized.status)
+      return res.status(normalized.status).json({ message: normalized.message })
     publicFailure(res, 500, 'Error al enviar el mensaje', error)
   }
 }

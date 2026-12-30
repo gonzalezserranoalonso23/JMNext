@@ -7,12 +7,26 @@ type ProductPageParams = {
   signal?: AbortSignal
 }
 
+export interface ProductRecord {
+  _id: string
+  productName?: string
+  productDescription?: string
+  purchasePrice?: number
+  productPrice?: number
+  productStock?: number
+  minimumProductStock?: number
+  isActive?: boolean
+  supplier?: { suppliersName?: string; name?: string }
+  category?: { categories?: string }
+}
+export interface ProductPage { data: ProductRecord[]; page: number; total?: number; hasNextPage?: boolean }
+
 export const getProductsPage = async ({
   page,
   limit,
   search = '',
   signal
-}: ProductPageParams) => {
+}: ProductPageParams): Promise<ProductPage> => {
   const { data } = await axios.get('/api/products', {
     signal,
     params: { page, limit, ...(search ? { search } : {}) }
@@ -22,8 +36,10 @@ export const getProductsPage = async ({
 
 const EXPORT_LIMIT = 100
 
-const collectPages = async (loadPage) => {
-  const rows = []
+type ExportPageResponse = { data?: ProductRecord[]; hasNextPage?: boolean } | ProductRecord[]
+
+const collectPages = async (loadPage: (page: number) => Promise<ExportPageResponse>): Promise<ProductRecord[]> => {
+  const rows: ProductRecord[] = []
   for (let page = 1; page <= 1000; page += 1) {
     const result = await loadPage(page)
     if (Array.isArray(result)) return result

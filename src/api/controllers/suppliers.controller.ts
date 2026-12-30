@@ -17,7 +17,7 @@ import {
   getPagination,
   MAX_UNPAGINATED_RESULTS
 } from '../utils/pagination'
-import { queryValue, type ApiResponse, type NativeRequest, type RequestBody } from '../types'
+import { httpError, queryValue, type ApiResponse, type NativeRequest, type RequestBody } from '../types'
 
 const getSuppliers = async (req: NativeRequest, res: ApiResponse) => {
   const pagination = getPagination(req.query)
@@ -59,8 +59,9 @@ const getSuppliers = async (req: NativeRequest, res: ApiResponse) => {
       .status(200)
       .json(createPaginatedResponse(data, total, pagination))
   } catch (error) {
-    if (error.status) {
-      return res.status(error.status).json({ message: error.message })
+    const normalized = httpError(error)
+    if (normalized.status) {
+      return res.status(normalized.status).json({ message: normalized.message })
     }
     logError('suppliers.list', error)
     res.status(500).json({
@@ -79,7 +80,7 @@ const getSupplier = async (req: NativeRequest, res: ApiResponse) => {
       return res.status(404).json({ message: 'Proveedor no encontrado' })
     res.status(200).json(data)
   } catch (error) {
-    logError('suppliers.get', error)
+    logError('suppliers.get', httpError(error))
     res.status(500).json({ message: 'Error al cargar el proveedor' })
   }
 }
@@ -109,7 +110,7 @@ const createSupplier = async (req: NativeRequest, res: ApiResponse) => {
     const data = await newSupplier.save()
     res.status(201).json(data)
   } catch (error) {
-    logError('suppliers.create', error)
+    logError('suppliers.create', httpError(error))
     res.status(500).json({ message: 'Error al crear el proveedor' })
   }
 }
@@ -143,7 +144,7 @@ const updateSupplier = async (req: NativeRequest, res: ApiResponse) => {
       return res.status(404).json({ message: 'Proveedor no encontrado' })
     res.status(200).json(data)
   } catch (error) {
-    logError('suppliers.update', error)
+    logError('suppliers.update', httpError(error))
     res.status(500).json({
       message: 'Error al actualizar el proveedor'
     })
@@ -160,7 +161,7 @@ const deleteSupplier = async (req: NativeRequest, res: ApiResponse) => {
       return res.status(404).json({ message: 'Proveedor no encontrado' })
     res.status(200).json({ message: 'Proveedor eliminado exitosamente' })
   } catch (error) {
-    logError('suppliers.delete', error)
+    logError('suppliers.delete', httpError(error))
     res.status(500).json({ message: 'Error al eliminar el proveedor' })
   }
 }

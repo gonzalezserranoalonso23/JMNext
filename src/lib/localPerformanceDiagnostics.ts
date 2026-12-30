@@ -1,6 +1,6 @@
-const roundMilliseconds = (value) => Math.round(value * 10) / 10
+const roundMilliseconds = (value: number) => Math.round(value * 10) / 10
 
-export const sanitizePerformancePath = (resourceName, origin) => {
+export const sanitizePerformancePath = (resourceName: string, origin: string) => {
   const { pathname } = new URL(resourceName, origin)
   return pathname
     .split('/')
@@ -55,14 +55,17 @@ const reportResource = (entry: PerformanceResourceTiming) => {
   })
 }
 
-const reportRoute = (url, duration) => {
+const reportRoute = (url: string, duration: number) => {
   console.info('[JM rendimiento] navegación interna', {
     path: sanitizePerformancePath(url, window.location.origin),
     durationMs: roundMilliseconds(duration)
   })
 }
 
-export const startLocalPerformanceDiagnostics = (routerEvents) => {
+type RouteEvent = 'routeChangeStart' | 'routeChangeComplete' | 'routeChangeError'
+interface RouterEvents { on: (event: RouteEvent, handler: (...args: unknown[]) => void) => void; off: (event: RouteEvent, handler: (...args: unknown[]) => void) => void }
+export const startLocalPerformanceDiagnostics = (routerEvents: unknown) => {
+  const events = routerEvents as RouterEvents
   if (typeof window === 'undefined') return () => {}
   if (new URLSearchParams(window.location.search).get('jmPerf') !== '1') {
     return () => {}
@@ -89,23 +92,23 @@ export const startLocalPerformanceDiagnostics = (routerEvents) => {
   const onRouteStart = () => {
     routeStartedAt = performance.now()
   }
-  const onRouteComplete = (url) => {
+  const onRouteComplete = (url: unknown) => {
     if (routeStartedAt === null) return
-    reportRoute(url, performance.now() - routeStartedAt)
+    reportRoute(String(url), performance.now() - routeStartedAt)
     routeStartedAt = null
   }
   const onRouteError = () => {
     routeStartedAt = null
   }
 
-  routerEvents.on('routeChangeStart', onRouteStart)
-  routerEvents.on('routeChangeComplete', onRouteComplete)
-  routerEvents.on('routeChangeError', onRouteError)
+  events.on('routeChangeStart', onRouteStart)
+  events.on('routeChangeComplete', onRouteComplete)
+  events.on('routeChangeError', onRouteError)
 
   return () => {
     observer?.disconnect()
-    routerEvents.off('routeChangeStart', onRouteStart)
-    routerEvents.off('routeChangeComplete', onRouteComplete)
-    routerEvents.off('routeChangeError', onRouteError)
+    events.off('routeChangeStart', onRouteStart)
+    events.off('routeChangeComplete', onRouteComplete)
+    events.off('routeChangeError', onRouteError)
   }
 }

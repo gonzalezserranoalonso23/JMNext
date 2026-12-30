@@ -4,14 +4,16 @@ import { isoDay } from '@/utils/dateDisplay'
 const HEADER_STYLE = { fontWeight: 'bold', backgroundColor: '#fbbf24' }
 const EXPORT_CHUNK_SIZE = 250
 
-const headerCell = (value) => ({ value, ...HEADER_STYLE })
+type ExportRecord = Record<string, unknown>
+type ExportCell = { value: string | number; type: typeof String | typeof Number; format?: string }
+const headerCell = (value: string): ExportCell => ({ value, ...HEADER_STYLE, type: String })
 
-const moneyCell = (value) =>
+const moneyCell = (value: unknown): ExportCell =>
   value == null
     ? { value: '', type: String }
     : { value: roundTo(value, 2), type: Number, format: '#,##0.00' }
 
-const mapInChunks = async (records, toRow) => {
+const mapInChunks = async (records: ExportRecord[], toRow: (record: ExportRecord) => ExportCell[]) => {
   const rows = []
   for (let index = 0; index < records.length; index += EXPORT_CHUNK_SIZE) {
     const chunk = records.slice(index, index + EXPORT_CHUNK_SIZE)
@@ -21,23 +23,27 @@ const mapInChunks = async (records, toRow) => {
   return rows
 }
 
-const textCell = (value) => ({
+const textCell = (value: unknown): ExportCell => ({
   value: value ? String(value) : '',
   type: String
 })
 
-const qtyCell = (value) => ({
+const qtyCell = (value: unknown): ExportCell => ({
   value: roundTo(value, 3),
   type: Number,
   format: '#,##0.000'
 })
 
-const supplierName = (product) =>
-  product?.supplier?.suppliersName || product?.supplier?.name || ''
+const supplierName = (product: ExportRecord) => {
+  const supplier = product.supplier
+  if (!supplier || typeof supplier !== 'object') return ''
+  const value = supplier as Record<string, unknown>
+  return String(value.suppliersName || value.name || '')
+}
 
-const categoryName = (product) => product?.category?.categories || ''
+const categoryName = (product: ExportRecord) => product?.category && typeof product.category === 'object' && product.category !== null && 'categories' in product.category ? String(product.category.categories || '') : ''
 
-const toProductRow = (product) => [
+const toProductRow = (product: ExportRecord): ExportCell[] => [
   textCell(product?.productName),
   textCell(product?.productDescription),
   moneyCell(product?.purchasePrice),
@@ -49,14 +55,14 @@ const toProductRow = (product) => [
   textCell(product?.isActive === false ? 'Desactivado' : 'Activado')
 ]
 
-const writeSheet = async (titles, rows, columns, fileName) => {
+const writeSheet = async (titles: string[], rows: ExportCell[][], columns: Array<{ width: number }>, fileName: string) => {
   const { default: writeExcelFile } = await import('write-excel-file/browser')
   await writeExcelFile([titles.map(headerCell), ...rows], { columns }).toFile(
     fileName
   )
 }
 
-export const exportProductsToExcel = async (products, fileName) => {
+export const exportProductsToExcel = async (products: ExportRecord[], fileName: string) => {
   const rows = await mapInChunks(products, toProductRow)
   await writeSheet(
     [
@@ -86,7 +92,7 @@ export const exportProductsToExcel = async (products, fileName) => {
   )
 }
 
-const toDailyInformationRow = (record) => [
+const toDailyInformationRow = (record: ExportRecord): ExportCell[] => [
   textCell(isoDay(record?.date)),
   moneyCell(record?.cashSales),
   moneyCell(record?.cardSales),
@@ -95,8 +101,8 @@ const toDailyInformationRow = (record) => [
 ]
 
 export const exportDailyInformationToExcel = async (
-  records,
-  fileName
+  records: ExportRecord[],
+  fileName: string
 ) => {
   const rows = await mapInChunks(records, toDailyInformationRow)
   await writeSheet(

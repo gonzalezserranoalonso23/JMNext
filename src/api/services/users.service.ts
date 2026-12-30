@@ -128,8 +128,8 @@ export const authenticateUser = async ({ username, password }: { username?: unkn
       tv: existUser.tokenVersion ?? 0,
       sv: RELEASE_VERSION
     },
-    process.env.SECURITY_JM,
-    { expiresIn: TOKEN_TTL, algorithm: 'HS256' }
+    process.env.SECURITY_JM || '',
+    { expiresIn: 60 * 60 * 24 * 7, algorithm: 'HS256' }
   )
 
   return {

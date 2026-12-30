@@ -18,6 +18,8 @@ import {
   TableCell
 } from '@/components/atoms/table'
 
+interface Product { _id: string; productName?: string; productDescription?: string; purchasePrice?: number; productPrice?: number; productStock?: number; minimumProductStock?: number; isActive?: boolean; supplier?: { suppliersName?: string; name?: string }; category?: { categories?: string } }
+
 const useDesktopTable = () =>
   useSyncExternalStore(
     (onStoreChange) => {
@@ -42,7 +44,7 @@ const TableProducts = ({
   handleToggleActive,
   canManage = true,
   canDelete = true
-}) => {
+}: { products: Product[]; total?: number; hasNextPage?: boolean; fetchNextPage: () => void; isFetchingNextPage: boolean; isLoading: boolean; isError: boolean; handleUpdate: (product: Product) => void; handleDelete: (id: string) => void; handleToggleActive: (product: Product) => void; canManage?: boolean; canDelete?: boolean }) => {
   const tableContainerRef = useRef(null)
   const isDesktopTable = useDesktopTable()
   // Only the desktop table scrolls internally; on mobile the page scrolls.
@@ -104,8 +106,8 @@ const TableProducts = ({
                         product?.productStock === 0
                           ? 'shrink-0'
                           : `shrink-0 ${
-                              product?.productStock <
-                              product?.minimumProductStock
+                              (product?.productStock ?? 0) <
+                              (product?.minimumProductStock ?? 0)
                                 ? 'text-amber-400'
                                 : 'text-emerald-400'
                             }`
@@ -270,7 +272,7 @@ const TableProducts = ({
                       className={
                         product?.productStock === 0
                           ? undefined
-                          : product?.productStock < product?.minimumProductStock
+                          : (product?.productStock ?? 0) < (product?.minimumProductStock ?? 0)
                             ? 'text-amber-400'
                             : 'text-emerald-400'
                       }

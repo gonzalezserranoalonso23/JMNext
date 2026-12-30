@@ -46,7 +46,7 @@ const EXPORT_LIMIT = 100
 const EXPORT_CONCURRENCY = 6
 
 export const getAllDailyInformations = async ({ from = '', to = '' } = {}) => {
-  const loadPage = (page) =>
+  const loadPage = (page: number) =>
     getDailyInformationsPage({
       page,
       limit: EXPORT_LIMIT,

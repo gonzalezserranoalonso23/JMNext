@@ -17,6 +17,8 @@ import {
   CardHeader
 } from '@/components/atoms/card'
 
+interface LoginValues { username: string; password: string; remember: boolean }
+
 const REMEMBER_KEY = 'jm-remembered-user'
 
 const readRemembered = () => {
@@ -33,7 +35,7 @@ const Login = () => {
   const logOut = useAuthStore((state) => state.logOut)
   const [passwordReady, setPasswordReady] = useState(false)
 
-  const formik = useFormik({
+  const formik = useFormik<LoginValues>({
     initialValues: {
       username: readRemembered(),
       password: '',
@@ -61,7 +63,7 @@ const Login = () => {
   if (auth) {
     try {
       const decoded = jwtDecode(auth)
-      isTokenExpired = Date.now() >= decoded.exp * 1000
+      isTokenExpired = decoded.exp !== undefined && Date.now() >= decoded.exp * 1000
     } catch {
       isTokenExpired = true
     }

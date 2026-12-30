@@ -17,7 +17,7 @@ import {
   createPaginatedResponse,
   getPagination
 } from '../utils/pagination'
-import type { ApiResponse, NativeRequest, RequestBody } from '../types'
+import { httpError, type ApiResponse, type NativeRequest, type RequestBody } from '../types'
 
 const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})$/
 
@@ -106,8 +106,9 @@ const getDailyInformations = async (req: NativeRequest, res: ApiResponse) => {
       .status(200)
       .json(createPaginatedResponse(data, total, pagination))
   } catch (error) {
-    if (error.status) {
-      return res.status(error.status).json({ message: error.message })
+    const normalized = httpError(error)
+    if (normalized.status) {
+      return res.status(normalized.status).json({ message: normalized.message })
     }
     logError('daily-information.list', error)
     return res.status(500).json({
@@ -143,8 +144,9 @@ const createDailyInformation = async (req: NativeRequest, res: ApiResponse) => {
     return res.status(201).json(data)
   } catch (error) {
     logError('daily-information.create', error)
-    return res.status(error.status || 500).json({
-      message: error.status ? error.message : 'Ha ocurrido un error al crear la información diaria '
+    const normalized = httpError(error)
+    return res.status(normalized.status || 500).json({
+      message: normalized.status ? normalized.message : 'Ha ocurrido un error al crear la información diaria '
     })
   }
 }
@@ -163,8 +165,9 @@ const updateDailyInformation = async (req: NativeRequest, res: ApiResponse) => {
     return res.status(200).json(data)
   } catch (error) {
     logError('daily-information.update', error)
-    return res.status(error.status || 500).json({
-      message: error.status ? error.message : 'Ha ocurrido un error al actualizar la información diaria'
+    const normalized = httpError(error)
+    return res.status(normalized.status || 500).json({
+      message: normalized.status ? normalized.message : 'Ha ocurrido un error al actualizar la información diaria'
     })
   }
 }

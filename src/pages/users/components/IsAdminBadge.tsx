@@ -1,6 +1,7 @@
 import { Badge } from '@/components/atoms/badge'
+import type { UserRecord } from '@/services/users.services'
 
-const IsAdminBadge = ({ user }) => {
+const IsAdminBadge = ({ user }: { user: UserRecord }) => {
   const label = user.isAdmin ? 'Administrador' : 'Usuario'
   const variant = user.isAdmin ? 'outline' : 'secondary'
   const className = user.isAdmin ? 'shrink-0 text-amber-400' : 'shrink-0'

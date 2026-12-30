@@ -6,19 +6,21 @@ import { formatDate, isoDay } from '@/utils/dateDisplay'
 import { SalesCard } from './SalesCard'
 import DashboardError from './DashboardError'
 
-const numberOf = (value) => {
+interface SalesRecord { date: string; totalSales?: number }
+
+const numberOf = (value: unknown) => {
   const number = Number(value)
   return Number.isFinite(number) ? number : 0
 }
 
-const previousMonth = (month) => {
+const previousMonth = (month: string) => {
   const [year, monthNumber] = month.split('-').map(Number)
   const date = new Date(Date.UTC(year, monthNumber - 2, 1))
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`
 }
 
-export const monthlySalesTrend = (records) => {
-  const recordsByMonth = new Map()
+export const monthlySalesTrend = (records: SalesRecord[]) => {
+  const recordsByMonth = new Map<string, { day: number; record: SalesRecord }[]>()
   let latestDay = ''
 
   records.forEach((record) => {
@@ -26,7 +28,7 @@ export const monthlySalesTrend = (records) => {
     if (!day) return
     const month = day.slice(0, 7)
     if (!recordsByMonth.has(month)) recordsByMonth.set(month, [])
-    recordsByMonth.get(month).push({ day: Number(day.slice(8, 10)), record })
+    recordsByMonth.get(month)?.push({ day: Number(day.slice(8, 10)), record })
     if (day > latestDay) latestDay = day
   })
 
@@ -34,7 +36,7 @@ export const monthlySalesTrend = (records) => {
   const elapsedDay = Number(latestDay.slice(8, 10))
   const priorMonth = currentMonth ? previousMonth(currentMonth) : ''
   const twoMonthsAgo = priorMonth ? previousMonth(priorMonth) : ''
-  const totalThroughDay = (month) =>
+  const totalThroughDay = (month: string) =>
     (recordsByMonth.get(month) || []).reduce(
       (total, item) =>
         item.day <= elapsedDay ? total + numberOf(item.record.totalSales) : total,
@@ -63,7 +65,7 @@ export const monthlySalesTrend = (records) => {
   }
 }
 
-const monthLabel = (month) =>
+const monthLabel = (month: string) =>
   month
     ? formatDate(`${month}-01`, 'es-MX', {
         month: 'long',
@@ -131,7 +133,7 @@ const MonthlySalesTrendDashboard = () => {
             </p>
             <p className="mt-1 text-lg font-bold tabular-nums">
               {hasComparison
-                ? `${isGrowth ? '+' : ''}${trend.percentage.toFixed(2)}%`
+                ? `${isGrowth ? '+' : ''}${(trend.percentage ?? 0).toFixed(2)}%`
                 : 'Sin comparación'}
             </p>
           </div>

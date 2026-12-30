@@ -14,8 +14,9 @@ import {
   updateSupplier,
   deleteSupplier
 } from '@/services/suppliers.services'
+import type { QueryClient } from '@tanstack/react-query'
 
-const refreshSupplierUse = (queryClient) => {
+const refreshSupplierUse = (queryClient: QueryClient) => {
   queryClient.invalidateQueries({ queryKey: ['Suppliers'] })
   queryClient.invalidateQueries({ queryKey: ['Products'] })
   queryClient.invalidateQueries({ queryKey: ['ProductLookup'] })

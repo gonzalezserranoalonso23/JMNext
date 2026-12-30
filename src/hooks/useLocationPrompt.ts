@@ -18,7 +18,7 @@ const useLocationPrompt = () => {
     if (state === 'unsupported' || !navigator.permissions?.query) {
       return undefined
     }
-    let status
+    let status: PermissionStatus | undefined
     let cancelled = false
     navigator.permissions
       .query({ name: 'geolocation' })

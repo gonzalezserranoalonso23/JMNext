@@ -71,7 +71,7 @@ export const escapeRegex = (value: unknown) =>
   String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 // Match vowels with and without accents.
-const ACCENT_GROUPS = {
+const ACCENT_GROUPS: Record<string, string> = {
   a: 'aáàäâãAÁÀÄÂÃ',
   e: 'eéèëêEÉÈËÊ',
   i: 'iíìïîIÍÌÏÎ',

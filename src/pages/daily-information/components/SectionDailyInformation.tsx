@@ -16,6 +16,8 @@ import { useIsAdmin } from '@/features/users.features'
 import ModalDailyInformation from './ModalDailyInformation'
 import TableDailyInformation from './TableDailyInformation'
 
+interface DailyRecord { _id: string; date: string; cashSales?: number; cardSales?: number; totalSales?: number; totalTransactions?: number }
+
 const SectionDailyInformation = () => {
   const fullAccess = hasFullAccess(useIsAdmin())
   const [from, setFrom] = useState('')
@@ -36,7 +38,7 @@ const SectionDailyInformation = () => {
   const updateAction = useUpdateDailyInformation()
   const deleteAction = useDeleteDailyInformation()
   const [modalShow, setModalShow] = useState(false)
-  const [record, setRecord] = useState(null)
+  const [record, setRecord] = useState<DailyRecord | null>(null)
   const handleClose = () => {
     setModalShow(false)
     setRecord(null)
@@ -47,12 +49,12 @@ const SectionDailyInformation = () => {
     setModalShow(true)
   }
 
-  const handleUpdate = (selectedRecord) => {
+  const handleUpdate = (selectedRecord: DailyRecord) => {
     setRecord(selectedRecord)
     setModalShow(true)
   }
 
-  const handleDelete = (id) => {
+  const handleDelete = (id: string) => {
     if (window.confirm('¿Deseas eliminar este registro?')) {
       deleteAction.mutate(id)
     }
@@ -76,7 +78,13 @@ const SectionDailyInformation = () => {
           record={record}
           modalShow={modalShow}
           handleClose={handleClose}
-          action={record ? updateAction : createAction}
+          action={record
+            ? { mutate: (value, options) => {
+                if (typeof value === 'object' && value && 'id' in value && 'body' in value) {
+                  updateAction.mutate({ id: String(value.id), body: value.body as Record<string, unknown> }, { onSuccess: options?.onSuccess })
+                }
+              }, isPending: updateAction.isPending }
+            : { mutate: (value, options) => createAction.mutate(value as Record<string, unknown>, { onSuccess: options?.onSuccess }), isPending: createAction.isPending }}
         />
 
         <div className="flex flex-wrap items-end gap-4">

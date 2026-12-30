@@ -1,9 +1,22 @@
 import crypto from 'crypto'
 import webPush from 'web-push'
 
+interface PushPayload {
+  title?: string
+  body?: string
+  url?: string
+  tag?: string
+  [key: string]: unknown
+}
+
+interface PushSubscriptionLike {
+  endpoint: string
+  keys: { p256dh: string; auth: string }
+}
+
 let configured = false
 
-const decodeKey = (value) => {
+const decodeKey = (value: unknown): Buffer | null => {
   const trimmed = String(value || '').trim()
   if (!trimmed) return null
   try {
@@ -17,7 +30,7 @@ const decodeKey = (value) => {
   }
 }
 
-const pairMatches = (publicKey, privateKey) => {
+const pairMatches = (publicKey: Buffer, privateKey: Buffer): boolean => {
   try {
     const ecdh = crypto.createECDH('prime256v1')
     ecdh.setPrivateKey(privateKey)
@@ -58,7 +71,7 @@ export const configureWebPush = () => {
   return true
 }
 
-export const sendPushNotification = (subscription, payload) => {
+export const sendPushNotification = (subscription: PushSubscriptionLike, payload: PushPayload) => {
   if (!configureWebPush()) {
     const error = new Error('VAPID no configurado')
     error.statusCode = 503

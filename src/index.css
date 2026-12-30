@@ -137,7 +137,7 @@ body {
   height: 3px;
   pointer-events: none;
   background: var(--primary);
-  box-shadow: 0 0 12px rgb(217 47 57 / 0.65);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
   animation: route-progress-slide 900ms ease-in-out infinite;
 }
 
@@ -361,7 +361,7 @@ body::-webkit-scrollbar {
 }
 
 .app-brand-logo {
-  box-shadow: 0 4px 14px rgb(228 49 58 / 0.2);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.16);
 }
 
 .chart-surface {
@@ -380,7 +380,7 @@ body::-webkit-scrollbar {
 .dialog-card {
   border-color: #f0c4c6;
   background-image: linear-gradient(145deg, #fff2f3 0%, #ffffff 100%);
-  box-shadow: 0 9px 22px rgb(85 20 24 / 0.08);
+  box-shadow: 0 9px 22px rgb(0 0 0 / 0.08);
 }
 
 .section-card,
@@ -466,7 +466,7 @@ body::-webkit-scrollbar {
 .dark .dialog-card {
   border-color: #442124;
   background-image: linear-gradient(145deg, #1d1112 0%, #111111 100%);
-  box-shadow: 0 9px 22px rgb(85 20 24 / 0.16);
+  box-shadow: 0 9px 22px rgb(0 0 0 / 0.2);
 }
 
 .dark .section-card,

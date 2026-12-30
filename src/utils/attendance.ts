@@ -4,13 +4,13 @@ import type { AttendanceRecord, AttendanceUser } from '@/services/attendance.ser
 
 export const ALL_USERS = 'all'
 
-export const formatDay = (value) => {
+export const formatDay = (value: unknown): string => {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ''))
   if (!match) return ''
   return `${match[3]}-${match[2]}-${match[1]}`
 }
 
-export const formatNow = (instant = new Date()) => {
+export const formatNow = (instant: Date = new Date()): string => {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: 'America/Mexico_City',
     year: 'numeric',
@@ -21,11 +21,11 @@ export const formatNow = (instant = new Date()) => {
     second: '2-digit',
     hourCycle: 'h23'
   }).formatToParts(instant)
-  const value = (type) => parts.find((part) => part.type === type)?.value ?? ''
+  const value = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value ?? ''
   return `Fecha: ${value('hour')}:${value('minute')}:${value('second')} ${value('day')}/${value('month')}/${value('year')}`
 }
 
-export const formatTime = (value) => {
+export const formatTime = (value: string | Date | null | undefined): string => {
   if (!value) return ''
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return ''
@@ -37,10 +37,10 @@ export const formatTime = (value) => {
   })
 }
 
-export const personName = (user) =>
+export const personName = (user: AttendanceUser | null | undefined): string =>
   user?.fullName || user?.username || 'Sin nombre'
 
-export const recordEnd = (record) => {
+export const recordEnd = (record: AttendanceRecord): string => {
   if (record.checkOutAt) return formatTime(record.checkOutAt)
   if (record.closedAt || (record.date && record.date < todayMexicoCity())) {
     return 'No registrado'
@@ -48,34 +48,34 @@ export const recordEnd = (record) => {
   return 'en turno'
 }
 
-export const punchCopy = ({ pending, open, dayOff }) => {
+export const punchCopy = ({ pending, open, dayOff }: { pending: boolean; open: boolean; dayOff: boolean }): string => {
   if (pending) return 'Registrando...'
   if (open) return 'Registrar salida'
   if (dayOff) return 'Hoy no es tu día de trabajo'
   return 'Registrar entrada'
 }
 
-export const moneyOrDash = (value) => {
+export const moneyOrDash = (value: unknown): string => {
   if (value == null || value === '') return '—'
   return formatMoney(value)
 }
 
-export const paidToSuppliers = (payments) =>
+export const paidToSuppliers = (payments: AttendanceRecord['supplierPayments'] = []): number =>
   (payments ?? []).reduce(
     (total, payment) => roundTo(total + Number(payment?.amount || 0), 2),
     0
   )
 
-export const supplierLabel = (supplier) =>
+export const supplierLabel = (supplier: { suppliersName?: string; name?: string } | null | undefined): string =>
   supplier?.suppliersName || supplier?.name || 'Proveedor'
 
-export const attendanceRows = (staff, records, userId) => {
+export const attendanceRows = (staff: AttendanceUser[], records: AttendanceRecord[], userId: string) => {
   const byUser = records.reduce((acc, record) => {
     const id = String(record.user?._id || '')
     if (!acc[id]) acc[id] = []
     acc[id].push(record)
     return acc
-  }, {})
+  }, {} as Record<string, AttendanceRecord[]>)
   const people =
     userId === ALL_USERS
       ? staff
@@ -119,7 +119,7 @@ export const attendanceRows = (staff, records, userId) => {
   })
 }
 
-export const attendancePages = (data) => {
+export const attendancePages = (data: { pages?: Array<{ open?: AttendanceRecord | null; workDay?: boolean; records?: AttendanceRecord[] }> } = {}) => {
   const { pages = [] } = data ?? {}
   const [summary = {}] = pages
   const { open = null, workDay = false } = summary
@@ -140,7 +140,7 @@ interface AttendanceDayData {
   records?: AttendanceRecord[]
 }
 
-export const attendanceDay = (data: AttendanceDayData = {}) => {
+export const attendanceDay = (data: AttendanceDayData = {}): AttendanceDayData => {
   const { staff = [], records = [] } = data ?? {}
   return { staff, records }
 }

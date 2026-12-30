@@ -43,7 +43,7 @@ const paymentHistorySchema = createSchema({
       hours: { type: Number, required: true, min: 0.01 },
       amount: { type: Number, required: true, min: 0 }
     }, { _id: false })],
-    validate: [(items) => items.length > 0, 'Agrega al menos un concepto de horas']
+    validate: [(items: unknown[]) => items.length > 0, 'Agrega al menos un concepto de horas']
   },
   // Legacy fields remain readable until the payment is edited.
   type_salary_hour: {

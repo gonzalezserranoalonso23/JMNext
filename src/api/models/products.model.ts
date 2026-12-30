@@ -14,7 +14,7 @@ export interface ProductDocument {
 }
 
 const maxThreeDecimals = {
-  validator: (v) => Math.abs(v * 1000 - Math.round(v * 1000)) < 1e-6,
+  validator: (v: number) => Math.abs(v * 1000 - Math.round(v * 1000)) < 1e-6,
   message: 'Solo se permiten hasta 3 decimales'
 }
 

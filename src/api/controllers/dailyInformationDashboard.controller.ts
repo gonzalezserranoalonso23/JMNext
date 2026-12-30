@@ -4,7 +4,7 @@ import { logError } from '../utils/logError'
 
 const DASHBOARD_HISTORY_DAYS = 120
 
-const addDays = (value, amount) => {
+const addDays = (value: string, amount: number): string => {
   const date = new Date(`${value}T00:00:00Z`)
   date.setUTCDate(date.getUTCDate() + amount)
   return date.toISOString().slice(0, 10)
@@ -31,8 +31,8 @@ const getDailyInformationDashboard = async (_req: NativeRequest, res: ApiRespons
 
     const from = addDays(latest.date, -DASHBOARD_HISTORY_DAYS)
     const recent = allRecords.filter((record) => record.date >= from)
-    const monthTotals = new Map()
-    const weekdayTotals = new Map()
+    const monthTotals = new Map<string, number>()
+    const weekdayTotals = new Map<number, { totalSales: number; totalTransactions: number; registeredDays: number }>()
     const totals = { cashSales: 0, cardSales: 0, totalTransactions: 0 }
 
     allRecords.forEach((record) => {

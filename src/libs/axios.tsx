@@ -33,7 +33,7 @@ const startDeadline = (config: DeadlineConfig): DeadlineConfig => {
   const upstream = config.signal
   if (upstream) {
     if (upstream.aborted) controller.abort()
-    else {
+    else if (typeof upstream.addEventListener === 'function') {
       upstream.addEventListener('abort', () => controller.abort(), {
         once: true
       })
@@ -56,14 +56,15 @@ authApi.interceptors.request.use((config) => {
     return Promise.reject(new axios.CanceledError('Token expirado'))
   }
 
-  config.headers.set('Authorization', token ? `Bearer ${token}` : '')
+  if (config.headers) config.headers.set('Authorization', token ? `Bearer ${token}` : '')
 
   return startDeadline(config)
 })
 
 authApi.interceptors.response.use(
   (response) => {
-    ;(response.config as DeadlineConfig).clearDeadline?.()
+    const clearDeadline = (response.config as DeadlineConfig).clearDeadline
+    if (clearDeadline) clearDeadline()
     return response
   },
   (error: HandledAxiosError) => {

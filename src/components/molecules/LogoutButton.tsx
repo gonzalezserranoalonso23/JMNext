@@ -1,7 +1,9 @@
 import { LogOut } from 'lucide-react'
 import { Button } from '@/components/atoms/button'
 
-export const StaffLogoutButton = ({ onLogout }) => (
+type LogoutButtonProps = { onLogout: () => void }
+
+export const StaffLogoutButton = ({ onLogout }: LogoutButtonProps) => (
   <Button
     type="button"
     variant="destructive"
@@ -14,7 +16,7 @@ export const StaffLogoutButton = ({ onLogout }) => (
   </Button>
 )
 
-export const AdminLogoutButton = ({ onLogout }) => (
+export const AdminLogoutButton = ({ onLogout }: LogoutButtonProps) => (
   <Button
     type="button"
     variant="destructive"

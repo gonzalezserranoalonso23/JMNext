@@ -1,6 +1,6 @@
 import { callHref, whatsappHref } from '@/utils/phone'
 
-const SupplierPhone = ({ phone }) => {
+const SupplierPhone = ({ phone }: { phone?: string }) => {
   const value = String(phone || '').trim()
   const call = callHref(value)
   const chat = whatsappHref(value)

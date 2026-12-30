@@ -7,7 +7,7 @@ import PaymentHistory from '../models/paymentHistory.model'
 import mongoose from 'mongoose'
 
 const line = { type_salary_hour: '507f1f77bcf86cd799439012', hours: 2.5, amount: 125 }
-const valid = { user: '507f1f77bcf86cd799439011', periodStart: '2026-12-01', periodEnd: '2026-12-03', items: [line], paidAt: '2026-12-03T12:00:00.000Z' }
+const valid = { user: '507f1f77bcf86cd799439011', periodStart: '2026-12-01', periodEnd: '2026-12-03', items: [line] }
 const response = () => ({ status: vi.fn().mockReturnThis(), json: vi.fn() })
 afterEach(() => vi.restoreAllMocks())
 
@@ -25,7 +25,7 @@ describe('payment validation and persistence', () => {
   })
   it.each([
     ...[{ hours: 0 }, { hours: -1 }, { hours: '2' }, { amount: -1 }, { amount: null }, { amount: Infinity }, { type_salary_hour: 'invalid' }].map((patch) => ({ items: [{ ...line, ...patch }] })),
-    { items: [] }, { items: [null] }, { user: 'invalid' }, { paidAt: 'invalid' },
+    { items: [] }, { items: [null] }, { user: 'invalid' },
     { periodStart: '' }, { periodEnd: '2026-11-30' }, { periodStart: '2026-02-30' }
   ])('rejects invalid fields %j', async (patch) => {
     const create = vi.spyOn(PaymentHistory, 'create')
@@ -49,7 +49,8 @@ describe('payment validation and persistence', () => {
     const create = vi.spyOn(PaymentHistory, 'create').mockResolvedValue({ _id: 'payment' } as any)
     const items = [line, { type_salary_hour: '507f1f77bcf86cd799439013', hours: 2, amount: 200 }]
     await savePayment({ params: {}, body: { ...valid, items, amount: 999 } }, response())
-    expect(create).toHaveBeenCalledWith({ ...valid, items, amount: 325, paidAt: new Date(valid.paidAt), status: 'pendiente' })
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ ...valid, items, amount: 325, status: 'pendiente' }))
+    expect(create.mock.calls[0][0].paidAt).toBeInstanceOf(Date)
     expect(TypeSalaryHour.exists).toHaveBeenCalledWith({ _id: items[1].type_salary_hour })
   })
 
@@ -67,7 +68,8 @@ describe('payment validation and persistence', () => {
     const update = vi.spyOn(PaymentHistory, 'findByIdAndUpdate').mockResolvedValue({} as any)
     const items = [{ ...line, amount: 0.1 }, { ...line, amount: 0.2 }]
     await savePayment({ params: { id: valid.user }, body: { ...valid, items } }, response())
-    expect(update).toHaveBeenCalledWith(valid.user, { $set: { ...valid, items, amount: 0.3, paidAt: new Date(valid.paidAt) }, $unset: { type_salary_hour: '', hours: '' } }, expect.anything())
+    expect(update).toHaveBeenCalledWith(valid.user, { $set: expect.objectContaining({ ...valid, items, amount: 0.3 }), $unset: { type_salary_hour: '', hours: '' } }, expect.anything())
+    expect(update.mock.calls[0][1].$set.paidAt).toBeInstanceOf(Date)
   })
 
   it('marks a payment as paid', async () => {

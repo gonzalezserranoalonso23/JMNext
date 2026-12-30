@@ -10,14 +10,15 @@ import {
   mexicoCityWeekday
 } from '../services/attendance.service'
 import { logError } from '../utils/logError'
-import type { ApiResponse, NativeRequest } from '../types'
+import { httpError, type ApiResponse, type NativeRequest } from '../types'
 
 export { mexicoCityDate, mexicoCityWeekday }
 
-const sendError = (res, error, fallback) => {
-  if (!error.status) logError('attendance', error)
-  res.status(error.status || 500).json({
-    message: error.status ? error.message : fallback
+const sendError = (res: ApiResponse, error: unknown, fallback: string) => {
+  const normalized = httpError(error)
+  if (!normalized.status) logError('attendance', normalized)
+  res.status(normalized.status || 500).json({
+    message: normalized.status ? normalized.message : fallback
   })
 }
 

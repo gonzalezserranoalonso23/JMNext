@@ -194,7 +194,7 @@ const DataList = <TRow extends object,>({
       {fetchNextPage ? (
         <InfiniteScrollFooter
           hasNextPage={hasNextPage}
-          isFetchingNextPage={isFetchingNextPage}
+          isFetchingNextPage={isFetchingNextPage ?? false}
           fetchNextPage={fetchNextPage}
         />
       ) : null}

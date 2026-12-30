@@ -12,26 +12,27 @@ import { Button } from '@/components/atoms/button'
 import { Input } from '@/components/atoms/input'
 import { Label } from '@/components/atoms/label'
 
-const getInitialValues = (record) => ({
+interface DailyRecord { _id: string; date: string; cashSales?: number; cardSales?: number; totalTransactions?: number }
+const getInitialValues = (record?: DailyRecord | null) => ({
   date: record?.date || todayLocal(),
   cashSales: record?.cashSales ?? '',
   cardSales: record?.cardSales ?? '',
   totalTransactions: record?.totalTransactions ?? ''
 })
 
-const ModalDailyInformation = ({ record, modalShow, handleClose, action }) => {
+const ModalDailyInformation = ({ record, modalShow, handleClose, action }: { record: DailyRecord | null; modalShow: boolean; handleClose: () => void; action: { mutate: (value: Record<string, unknown> | { id: string; body: Record<string, unknown> }, options?: { onSuccess?: () => void }) => void; isPending?: boolean } }) => {
   const [formData, setFormData] = useState(getInitialValues(record))
 
   useEffect(() => {
     if (modalShow) setFormData(getInitialValues(record))
   }, [modalShow, record])
 
-  const handleChange = (event) => {
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target
     setFormData((current) => ({ ...current, [name]: value }))
   }
 
-  const handleSubmit = (event) => {
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const cashSales = Number(formData.cashSales)
     const cardSales = Number(formData.cardSales)

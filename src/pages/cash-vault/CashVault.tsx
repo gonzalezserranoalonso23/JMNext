@@ -8,7 +8,7 @@ import { useCashVault, useUpdateCashVault } from '@/features/cashVault.features'
 import { countedTotal, DENOMINATIONS, formatAmount, quantityOf } from '@/utils/cash'
 import { formatDateTime } from '@/utils/dateDisplay'
 
-const money = (value) => formatAmount(Number(value) || 0)
+const money = (value: unknown) => formatAmount(Number(value) || 0)
 
 const CashVault = () => {
   const { data, isLoading } = useCashVault()
@@ -20,9 +20,9 @@ const CashVault = () => {
   }, [data])
 
   const total = useMemo(() => countedTotal(DENOMINATIONS, quantities), [quantities])
-  const change = (denomination, value) =>
+  const change = (denomination: number, value: number | string) =>
     setQuantities((current) => ({ ...current, [denomination]: value }))
-  const step = (denomination, difference) =>
+  const step = (denomination: number, difference: number) =>
     setQuantities((current) => ({
       ...current,
       [denomination]: Math.max(0, quantityOf(current, denomination) + difference)

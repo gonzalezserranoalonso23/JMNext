@@ -1,7 +1,7 @@
 import { Component, type PropsWithChildren } from 'react'
 import { Button } from '@/components/atoms/button'
 
-const isChunkError = (error) =>
+const isChunkError = (error: Error | null) =>
   /dynamically imported module|Importing a module script failed|Failed to fetch/i.test(
     error?.message || ''
   )
@@ -13,20 +13,20 @@ class RouteErrorBoundary extends Component<
   RouteErrorBoundaryProps,
   RouteErrorBoundaryState
 > {
-  constructor(props) {
+  constructor(props: RouteErrorBoundaryProps) {
     super(props)
     this.state = { hasError: false, error: null }
   }
 
-  static getDerivedStateFromError(error) {
+  static getDerivedStateFromError(error: Error): RouteErrorBoundaryState {
     return { hasError: true, error }
   }
 
-  componentDidCatch(error) {
+  componentDidCatch(error: Error) {
     console.error(error)
   }
 
-  componentDidUpdate(prevProps) {
+  componentDidUpdate(prevProps: RouteErrorBoundaryProps) {
     if (prevProps.resetKey !== this.props.resetKey && this.state.hasError) {
       this.setState({ hasError: false, error: null })
     }

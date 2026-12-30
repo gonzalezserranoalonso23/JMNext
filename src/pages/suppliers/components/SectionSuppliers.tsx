@@ -15,6 +15,7 @@ import useFilterQuery from '@/hooks/useFilterQuery'
 import FormFilter from '@/components/molecules/FormFilter'
 import { hasFullAccess } from '@/auth/access'
 import { useIsAdmin } from '@/features/users.features'
+import type { SupplierRow } from './TableSuppliers'
 
 const SectionSuppliers = () => {
   const [dataFilter, setDataFilter] = useFilterQuery()
@@ -42,9 +43,9 @@ const SectionSuppliers = () => {
     openEdit: handleUpdate,
     close: handleClose,
     remove
-  } = useCatalogEditor()
+  } = useCatalogEditor<SupplierRow>()
 
-  const handleDelete = (id) => remove(deleteSupplier.mutate, id)
+  const handleDelete = (id: string) => remove(deleteSupplier.mutate, id)
 
   return (
     <>
@@ -72,7 +73,7 @@ const SectionSuppliers = () => {
           <ModalSuppliers
             modalShow={modalShow}
             handleClose={handleClose}
-            action={createSupplier}
+            action={{ mutate: (value, options) => createSupplier.mutate(value as Record<string, unknown>, { onSuccess: options?.onSuccess }), isPending: createSupplier.isPending }}
             type="Crear"
             setUpdate={setUpdate}
           />
@@ -81,7 +82,11 @@ const SectionSuppliers = () => {
             supplier={supplier}
             modalShow={modalShow}
             handleClose={handleClose}
-            action={updateSupplier}
+            action={{ mutate: (value, options) => {
+              if (typeof value === 'object' && value && 'id' in value && 'body' in value) {
+                updateSupplier.mutate({ id: String(value.id), body: value.body as Record<string, unknown> }, { onSuccess: options?.onSuccess })
+              }
+            }, isPending: updateSupplier.isPending }}
             type="Editar"
             setUpdate={setUpdate}
           />

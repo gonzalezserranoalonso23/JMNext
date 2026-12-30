@@ -1,8 +1,10 @@
 import { useState } from 'react'
 
-export const useCatalogEditor = () => {
+interface CatalogItem { [key: string]: unknown }
+
+export const useCatalogEditor = <T = CatalogItem>() => {
   const [modalShow, setModalShow] = useState(false)
-  const [item, setItem] = useState(null)
+  const [item, setItem] = useState<T | null>(null)
   const [editing, setEditing] = useState(false)
 
   const openCreate = () => {
@@ -11,7 +13,7 @@ export const useCatalogEditor = () => {
     setModalShow(true)
   }
 
-  const openEdit = (data) => {
+  const openEdit = (data: T) => {
     setItem(data)
     setEditing(true)
     setModalShow(true)
@@ -19,7 +21,7 @@ export const useCatalogEditor = () => {
 
   const close = () => setModalShow(false)
 
-  const remove = (mutate, id) => {
+  const remove = (mutate: (id: string) => void, id: string) => {
     if (window.confirm('Esta seguro que desea borrar?')) mutate(id)
   }
 

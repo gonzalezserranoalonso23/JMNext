@@ -165,7 +165,9 @@ if (mongoose.connection.readyState !== 1) {
       minPoolSize: 2
     })
   } catch (error) {
-    console.error(`No se pudo precalentar la conexión a MongoDB: ${error.message}`)
+    console.error(
+      `No se pudo precalentar la conexión a MongoDB: ${error.message}`
+    )
   }
 }
 

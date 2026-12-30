@@ -26,8 +26,9 @@ const asHttpError = (value: unknown): HttpError | null =>
   value instanceof Error ? value as HttpError : null
 
 const withPublicFields = (source: HttpError | RequestBody, target: RequestBody) => {
+  const fields = source as RequestBody
   for (const field of PUBLIC_FIELDS) {
-    if (source[field] !== undefined) target[field] = source[field]
+    if (fields[field] !== undefined) target[field] = fields[field]
   }
   return target
 }
@@ -40,10 +41,11 @@ export const normalizeError = (value: unknown): RequestBody & {
 } => {
   const err = asHttpError(value)
   if (!err) return { status: 500, message: 'Error del servidor' }
+  const status = err.status ?? 500
 
-  if (err.status >= 300 && err.status < 400) {
+  if (status >= 300 && status < 400) {
     return {
-      status: err.status,
+      status,
       message: err.message || 'El recurso se movió',
       location: err.location,
       redirect: Boolean(err.location)
@@ -55,7 +57,7 @@ export const normalizeError = (value: unknown): RequestBody & {
     err.type === 'entity.too.large' ||
     (err instanceof SyntaxError && err.status === 400)
   ) {
-    const tooLarge = err.type === 'entity.too.large' || err.status === 413
+    const tooLarge = err.type === 'entity.too.large' || status === 413
     return {
       status: tooLarge ? 413 : 400,
       message: tooLarge
@@ -81,15 +83,15 @@ export const normalizeError = (value: unknown): RequestBody & {
     return { status: 409, message: STATUS_MESSAGES[409] }
   }
 
-  if (err.status === 413) {
+  if (status === 413) {
     return { status: 413, message: STATUS_MESSAGES[413] }
   }
 
-  if (Number.isInteger(err.status) && err.status >= 400 && err.status < 600) {
+  if (Number.isInteger(status) && status >= 400 && status < 600) {
     return withPublicFields(err, {
-      status: err.status,
+      status,
       message:
-        err.message || STATUS_MESSAGES[err.status] || 'Error del servidor'
+        err.message || STATUS_MESSAGES[status] || 'Error del servidor'
     }) as RequestBody & { status: number; message: string }
   }
 

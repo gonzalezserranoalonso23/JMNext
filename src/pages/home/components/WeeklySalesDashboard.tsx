@@ -4,9 +4,11 @@ import { formatDate, mondayMexicoCity, sundayMexicoCity } from '@/utils/dateDisp
 import { formatMoney } from '@/utils/commonFunctions'
 import { Alert } from '@/components/atoms/alert'
 import { SalesCard, SalesFigures } from './SalesCard'
+interface WeeklyRecord { cashSales?: number; cardSales?: number; totalTransactions?: number }
+interface WeeklyTotals { cashSales: number; cardSales: number; totalTransactions: number; registeredDays: number }
 
-export const weeklySalesReducer = (totals, record) => {
-  const numberOf = (value) => {
+export const weeklySalesReducer = (totals: WeeklyTotals, record: WeeklyRecord): WeeklyTotals => {
+  const numberOf = (value: unknown) => {
     const number = Number(value)
     return Number.isFinite(number) ? number : 0
   }
@@ -27,7 +29,7 @@ const EMPTY_TOTALS = {
   registeredDays: 0
 }
 
-const average = (value, days) => (days ? value / days : 0)
+const average = (value: number, days: number) => (days ? value / days : 0)
 
 const WeeklySalesDashboard = () => {
   const from = mondayMexicoCity()

@@ -26,17 +26,19 @@ import {
 import InfiniteScrollFooter from '@/components/molecules/InfiniteScrollFooter'
 import { cn } from '@/lib/utils'
 import { taskUserId } from './task'
+import type { FormEvent } from 'react'
+import type { Task } from '@/services/tasks.services'
 
 const selectClass =
   'h-10 min-w-0 max-w-full w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 [&>option]:bg-popover [&>option]:text-popover-foreground'
 
-const priorityLabel = { low: 'Baja', medium: 'Media', high: 'Alta' }
-const priorityBorder = {
+const priorityLabel: Record<string, string> = { low: 'Baja', medium: 'Media', high: 'Alta' }
+const priorityBorder: Record<string, string> = {
   low: 'border-l-muted-foreground',
   medium: 'border-l-amber-400',
   high: 'border-l-destructive'
 }
-const priorityBadge = {
+const priorityBadge: Record<string, string> = {
   low: 'text-muted-foreground',
   medium: 'text-amber-400',
   high: 'text-destructive'
@@ -76,7 +78,7 @@ export const TaskBoard = () => {
     }
   }, [token])
 
-  const canManageTask = (task) =>
+  const canManageTask = (task: Task) =>
     fullAccess ||
     taskUserId(task.createdBy) === userId ||
     taskUserId(task.assignedTo) === userId
@@ -86,7 +88,7 @@ export const TaskBoard = () => {
   const [priority, setPriority] = useState('medium')
   const [assignedTo, setAssignedTo] = useState('')
 
-  const handleCreateTask = (e) => {
+  const handleCreateTask = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     if (!title.trim()) {
       toast.error('Ingresa un título para el pendiente')
@@ -111,35 +113,35 @@ export const TaskBoard = () => {
     )
   }
 
-  const handleCompleteTask = (taskId) => {
+  const handleCompleteTask = (taskId: string) => {
     updateTask.mutate({
       id: taskId,
       data: { status: 'completed' }
     })
   }
 
-  const handleReactivateTask = (taskId) => {
+  const handleReactivateTask = (taskId: string) => {
     updateTask.mutate({
       id: taskId,
       data: { status: 'pending' }
     })
   }
 
-  const handleAssignTask = (taskId, assignedTo) => {
+  const handleAssignTask = (taskId: string, assignedTo: string) => {
     updateTask.mutate({
       id: taskId,
       data: { assignedTo: assignedTo || null }
     })
   }
 
-  const handleDeleteTask = (taskId) => {
+  const handleDeleteTask = (taskId: string) => {
     if (window.confirm('¿Eliminar este pendiente?')) {
       deleteTask.mutate(taskId)
     }
   }
 
   return (
-    <Card as="section" className="min-w-0 overflow-hidden" aria-labelledby="tasks-title">
+    <section className="min-w-0 overflow-hidden" aria-labelledby="tasks-title">
       <CardHeader className="min-w-0 px-4 pt-4 sm:px-6 sm:pt-6">
         <h1 id="tasks-title" className="page-section-title">
           Pendientes
@@ -210,7 +212,7 @@ export const TaskBoard = () => {
               className="min-h-20 resize-y text-sm placeholder:text-muted-foreground"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              rows="2"
+              rows={2}
               disabled={createTask.isPending}
             />
           </form>
@@ -262,7 +264,7 @@ export const TaskBoard = () => {
                       key={task._id}
                       className={cn(
                         'rounded-lg border border-l-4 bg-card p-4',
-                        priorityBorder[task.priority]
+                        priorityBorder[task.priority || 'medium']
                       )}
                     >
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -272,10 +274,10 @@ export const TaskBoard = () => {
                             variant="outline"
                             className={cn(
                               'uppercase',
-                              priorityBadge[task.priority]
+                              priorityBadge[task.priority || 'medium']
                             )}
                           >
-                            {priorityLabel[task.priority] || 'Alta'}
+                            {priorityLabel[task.priority || 'medium'] || 'Alta'}
                           </Badge>
                         </div>
                         {canManageTask(task) && (
@@ -346,7 +348,7 @@ export const TaskBoard = () => {
                           )}
                         </small>
                         <small className="min-w-0 break-words">
-                          {new Date(task.createdAt).toLocaleDateString()}
+                          {task.createdAt ? new Date(task.createdAt).toLocaleDateString() : 'Sin fecha'}
                         </small>
                       </div>
                     </article>
@@ -373,7 +375,7 @@ export const TaskBoard = () => {
                   {completedTasks.map((task) => (
                     <article
                       key={task._id}
-                      className="rounded-lg border border-l-4 border-l-emerald-400 bg-card p-4"
+                      className="rounded-lg border border-emerald-400/40 bg-card p-4"
                     >
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                         <div className="flex flex-1 items-center gap-3">
@@ -431,7 +433,7 @@ export const TaskBoard = () => {
                           </strong>
                         </small>
                         <small className="break-words">
-                          {new Date(task.completedAt).toLocaleDateString()}
+                          {task.completedAt ? new Date(task.completedAt).toLocaleDateString() : 'Sin fecha'}
                         </small>
                       </div>
                     </article>
@@ -452,7 +454,7 @@ export const TaskBoard = () => {
           </>
         )}
       </CardContent>
-    </Card>
+    </section>
   )
 }
 

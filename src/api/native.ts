@@ -258,9 +258,9 @@ const runAuth = async (
   }
 
   try {
-    const claims = jwt.verify(token, process.env.SECURITY_JM, {
+    const claims = jwt.verify(token, process.env.SECURITY_JM || '', {
       algorithms: ['HS256']
-    }) as AuthClaims
+    }) as unknown as AuthClaims
     if (!claims?.id || claims.sv !== RELEASE_VERSION)
       throw new Error('Invalid session')
 

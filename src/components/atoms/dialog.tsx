@@ -39,7 +39,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogSurfaceProps>(
     },
     ref
   ) => {
-    const [content, setContent] = React.useState(null)
+    const [content, setContent] = React.useState<HTMLDivElement | null>(null)
     const dirtyRef = React.useRef(false)
 
     // Ask only after the user has typed something. true means the dialog can close.
@@ -50,7 +50,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogSurfaceProps>(
     React.useEffect(() => {
       if (!content) return
 
-      let frameId
+      let frameId: number | undefined
 
       dirtyRef.current = false
       const markDirty = () => {
@@ -62,7 +62,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogSurfaceProps>(
       }
 
       const revealFocusedField = () => {
-        window.cancelAnimationFrame(frameId)
+        if (frameId !== undefined) window.cancelAnimationFrame(frameId)
         frameId = window.requestAnimationFrame(() => {
           const focused = document.activeElement
           const HTMLElementConstructor =
@@ -134,9 +134,9 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogSurfaceProps>(
         }
       }
       syncHeight()
-      let resizeTimer
+      let resizeTimer: number | undefined
       const handleResize = () => {
-        window.clearTimeout(resizeTimer)
+        if (resizeTimer !== undefined) window.clearTimeout(resizeTimer)
         resizeTimer = window.setTimeout(revealFocusedField, 150)
       }
       if (isMobile) {
@@ -164,13 +164,13 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogSurfaceProps>(
           body.style.width = previousBody.width
           window.scrollTo(0, lockedScrollY)
         }
-        window.cancelAnimationFrame(frameId)
-        window.clearTimeout(resizeTimer)
+        if (frameId !== undefined) window.cancelAnimationFrame(frameId)
+        if (resizeTimer !== undefined) window.clearTimeout(resizeTimer)
       }
     }, [content, trackChanges])
 
     const setContentRef = React.useCallback(
-      (node) => {
+      (node: HTMLDivElement | null) => {
         setContent(node)
         if (typeof ref === 'function') ref(node)
         else if (ref) ref.current = node

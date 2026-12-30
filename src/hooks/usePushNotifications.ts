@@ -3,7 +3,7 @@ import { subscribeBrowserPush } from '@/services/push.services'
 import { useAuthStore } from '@/store/auth'
 
 // Bind this device to the signed-in user so the push reaches that person.
-const usePushNotifications = (permission) => {
+const usePushNotifications = (permission: NotificationPermission) => {
   const token = useAuthStore((state) => state.auth)
   const [ready, setReady] = useState(false)
   const [settled, setSettled] = useState(permission !== 'granted')

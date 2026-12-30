@@ -12,11 +12,22 @@ import {
   Truck,
   UsersRound,
   MessageCircle,
-  ArrowLeftRight
-  ,Vault
+  ArrowLeftRight,
+  Vault,
+  type LucideIcon
 } from 'lucide-react'
 
-export const NAV_ICONS = {
+export type NavChild = { to: string; label: string; end?: boolean }
+export type NavLinkItem = {
+  to?: string
+  label: string
+  end?: boolean
+  badge?: boolean
+  icon?: LucideIcon
+  children?: NavChild[]
+}
+
+export const NAV_ICONS: Record<string, LucideIcon> = {
   '/payment-history': Banknote,
   '/attendance': Clock3,
   '/products': Package,
@@ -36,7 +47,7 @@ export const NAV_ICONS = {
   '/chat-history': MessageCircle
 }
 
-const STAFF_LINKS = [
+const STAFF_LINKS: NavLinkItem[] = [
   { to: '/home', label: 'Inicio', end: true },
   { to: '/recordMovement', label: 'Movimientos' },
   { to: '/todolist', label: 'Pendientes', badge: true },
@@ -46,11 +57,11 @@ const STAFF_LINKS = [
   { to: '/chat', label: 'Chat' }
 ]
 
-const LIMITED_LINKS = STAFF_LINKS
+const LIMITED_LINKS: NavLinkItem[] = STAFF_LINKS
 
 const LIMITED_PRIMARY = ['/home', '/recordMovement', '/todolist', '/suppliers']
 
-const ADMIN_LINKS = [
+const ADMIN_LINKS: NavLinkItem[] = [
   { to: '/home', label: 'Inicio', end: true },
   { to: '/recordMovement', label: 'Movimientos' },
   { to: '/todolist', label: 'Pendientes', badge: true },
@@ -74,7 +85,7 @@ const ADMIN_LINKS = [
   }
 ]
 
-const allowLink = (link, isAdmin) => {
+const allowLink = (link: NavLinkItem, isAdmin: boolean): NavLinkItem | null => {
   if (link.children) {
     const children = link.children.filter((child) =>
       canVisit(isAdmin, child.to)
@@ -86,9 +97,9 @@ const allowLink = (link, isAdmin) => {
   return null
 }
 
-export const getNavLinks = (isAdmin = false, haveSchedule = false) => {
+export const getNavLinks = (isAdmin = false, haveSchedule = false): NavLinkItem[] => {
   const links = hasFullAccess(isAdmin)
-    ? ADMIN_LINKS.map((link) => allowLink(link, isAdmin)).filter(Boolean)
+    ? ADMIN_LINKS.map((link) => allowLink(link, isAdmin)).filter((link): link is NavLinkItem => Boolean(link))
     : LIMITED_LINKS
 
   if (!hasFullAccess(isAdmin) && !haveSchedule) {
@@ -97,7 +108,7 @@ export const getNavLinks = (isAdmin = false, haveSchedule = false) => {
   return links
 }
 
-const wideNav = (isAdmin) => hasFullAccess(isAdmin)
+const wideNav = (isAdmin: boolean) => hasFullAccess(isAdmin)
 
 export const desktopLinkAlignment = (isAdmin = false) => {
   if (wideNav(isAdmin)) return 'justify-evenly'
@@ -110,10 +121,10 @@ export const PRIMARY_TABS = [
   '/todolist'
 ]
 
-export const splitMobileTabs = (links, isAdmin = false) => {
+export const splitMobileTabs = (links: NavLinkItem[], isAdmin = false): { primary: NavLinkItem[]; moreLinks: NavLinkItem[] } => {
   if (!wideNav(isAdmin)) {
     return {
-      primary: links.filter((link) => LIMITED_PRIMARY.includes(link.to)),
+      primary: links.filter((link) => link.to !== undefined && LIMITED_PRIMARY.includes(link.to)),
       moreLinks: links.filter(
         (link) => link.to && !LIMITED_PRIMARY.includes(link.to)
       )
@@ -127,7 +138,7 @@ export const splitMobileTabs = (links, isAdmin = false) => {
   }
 }
 
-const TAB_COLUMNS = {
+const TAB_COLUMNS: Record<number, string> = {
   2: 'grid-cols-2',
   3: 'grid-cols-3',
   4: 'grid-cols-4',
@@ -135,12 +146,13 @@ const TAB_COLUMNS = {
   6: 'grid-cols-6'
 }
 
-export const tabGridClass = (primaryCount, hasMore) => {
+export const tabGridClass = (primaryCount: number, hasMore: boolean): string => {
   const columnCount = primaryCount + (hasMore ? 1 : 0)
   return TAB_COLUMNS[columnCount] || TAB_COLUMNS[3]
 }
 
-export const isNavPathActive = (pathname, to, end) => {
+export const isNavPathActive = (pathname: string, to: string | undefined, end?: boolean): boolean => {
+  if (!to) return false
   if (end) return pathname === to
   return pathname === to || pathname.startsWith(`${to}/`)
 }

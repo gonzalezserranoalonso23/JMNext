@@ -51,7 +51,7 @@ const prefetch = async (
 const prefetchInfinite = async (
   queryClient: QueryClient,
   queryKey: readonly unknown[],
-  queryFn: () => Promise<unknown>
+  queryFn: () => Promise<InfinitePage>
 ) => {
   try {
     await queryClient.prefetchInfiniteQuery({

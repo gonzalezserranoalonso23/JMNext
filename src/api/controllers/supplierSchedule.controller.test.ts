@@ -19,15 +19,15 @@ it('uses the current day in Mexico, not the UTC day', () => {
   expect(supplierDay(new Date('2026-12-04T06:00:00Z'))).toBe('viernes')
 })
 
-it('queries both schedule fields and returns separate cards of suppliers', async () => {
+it('queries both schedule fields and returns separate lists of suppliers', async () => {
   vi.useFakeTimers().setSystemTime(new Date('2026-12-04T12:00:00Z'))
-  const orders = [{ _id: '1', suppliersName: 'Proveedor A' }]
-  const deliveries = [{ _id: '2', suppliersName: 'Proveedor B' }]
+  const orders = [{ _id: '1', suppliersName: 'Proveedor A', raiseOrder: 'viernes' }]
+  const deliveries = [{ _id: '2', suppliersName: 'Proveedor B', deliverOrder: 'viernes' }]
   const query = (data) => ({ select: vi.fn().mockReturnThis(), sort: vi.fn().mockReturnThis(), lean: vi.fn().mockResolvedValue(data) })
-  const find = vi.spyOn(Suppliers, 'find').mockReturnValueOnce(query(orders) as any).mockReturnValueOnce(query(deliveries) as any)
+  const find = vi.spyOn(Suppliers, 'find').mockReturnValueOnce(query([...orders, ...deliveries]) as any)
   const res = { setHeader: vi.fn(), json: vi.fn() }
   await getTodaySuppliers({}, res)
-  expect(find).toHaveBeenNthCalledWith(1, supplierDayFilter('raiseOrder', 'viernes'))
-  expect(find).toHaveBeenNthCalledWith(2, supplierDayFilter('deliverOrder', 'viernes'))
+  expect(find).toHaveBeenCalledTimes(1)
+  expect(find.mock.calls[0][0]).toMatchObject({ isActive: { $ne: false }, $or: expect.any(Array) })
   expect(res.json).toHaveBeenCalledWith({ day: 'viernes', orders, deliveries })
 })

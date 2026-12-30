@@ -3,7 +3,7 @@ import DataList, { Column } from '@/components/organisms/DataList'
 import SupplierActive from './SupplierActive'
 import SupplierPhone from './SupplierPhone'
 
-interface SupplierRow {
+export interface SupplierRow {
   _id: string
   suppliersName?: string
   suppliersContact?: string
@@ -13,7 +13,7 @@ interface SupplierRow {
   isActive?: boolean
 }
 
-const dash = (value) => value || '-'
+const dash = (value: unknown): string => value == null || value === '' ? '-' : String(value)
 
 const TableSuppliers = ({
   suppliers,
@@ -25,7 +25,7 @@ const TableSuppliers = ({
   handleDelete,
   canManage = true,
   canDelete = true
-}) => (
+}: { suppliers: SupplierRow[]; total?: number; hasNextPage?: boolean; fetchNextPage: () => void; isFetchingNextPage: boolean; handleUpdate: (supplier: SupplierRow) => void; handleDelete: (id: string) => void; canManage?: boolean; canDelete?: boolean }) => (
   <DataList<SupplierRow>
     rows={suppliers}
     rowKey={(supplier) => supplier?._id}

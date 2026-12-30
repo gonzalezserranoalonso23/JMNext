@@ -20,22 +20,22 @@ const FILLER = new Set([
   'lo'
 ])
 
-export const foldText = (value) =>
+export const foldText = (value: unknown): string =>
   String(value ?? '')
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
 
 // "coca de 600" keeps coca and 600. Filler words are not required in the name.
-export const searchTokens = (query) => {
+export const searchTokens = (query: unknown): string[] => {
   const tokens: string[] = foldText(query).match(WORD) ?? []
   return tokens.filter((token) => token.length > 1 && !FILLER.has(token))
 }
 
 // Every token must appear, in any order, in one of the fields.
 export const productTokenMatch = (
-  tokens,
-  fields = ['productName', 'productDescription']
+  tokens: string[],
+  fields: string[] = ['productName', 'productDescription']
 ) => ({
   $and: tokens.map((token) => ({
     $or: fields.map((field) => ({

@@ -8,7 +8,8 @@ import { addCalendarDays, isoDay } from '@/utils/dateDisplay'
 import { formatMoney } from '@/utils/commonFunctions'
 import Skeleton from '@/components/atoms/skeleton'
 
-const numberOf = (value) => {
+interface SalesRecord { date: string; totalSales?: number }
+const numberOf = (value: unknown) => {
   const number = Number(value)
   return Number.isFinite(number) ? number : 0
 }
@@ -28,14 +29,14 @@ const MONTH_NAMES = [
   'diciembre'
 ]
 
-const formatChartDate = (value) => {
+const formatChartDate = (value: unknown) => {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ''))
   if (!match) return ''
   return `${Number(match[3])} de ${MONTH_NAMES[Number(match[2]) - 1]} de ${match[1]}`
 }
 
-export const dailySalesFromRecords = (records, from, to) => {
-  const totalsByDay = new Map()
+export const dailySalesFromRecords = (records: SalesRecord[], from: string, to: string) => {
+  const totalsByDay = new Map<string, number>()
   records.forEach((record) => {
     const date = isoDay(record.date)
     if (!date) return
@@ -54,7 +55,7 @@ export const dailySalesFromRecords = (records, from, to) => {
   return firstRegisteredDay === -1 ? [] : days.slice(firstRegisteredDay)
 }
 
-const SalesByDayChart = ({ records, from, to, loading }) => {
+const SalesByDayChart = ({ records, from, to, loading }: { records: SalesRecord[]; from: string; to: string; loading: boolean }) => {
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
   const days = useMemo(

@@ -20,7 +20,7 @@ function Input({ className, type, ...props }: React.InputHTMLAttributes<HTMLInpu
     />
   )
 
-  if (!PICKER_TYPES.has(type)) return field
+  if (!PICKER_TYPES.has(type || '')) return field
 
   const Icon = type === 'time' ? Clock : Calendar
 

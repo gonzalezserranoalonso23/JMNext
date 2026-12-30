@@ -20,16 +20,17 @@ import {
 } from '../utils/pagination'
 import { getVisiblePayment } from '../services/paymentVisibility.service'
 import { logError } from '../utils/logError'
-import type { ApiResponse, NativeRequest } from '../types'
+import { httpError, type ApiResponse, type NativeRequest } from '../types'
 
-const sendUserError = (res, error, fallback) => {
-  if (!error.status) logError('users', error)
-  res.status(error.status || 500).json({
-    message: error.status ? error.message : fallback
+const sendUserError = (res: ApiResponse, error: unknown, fallback: string) => {
+  const normalized = httpError(error)
+  if (!normalized.status) logError('users', error)
+  res.status(normalized.status || 500).json({
+    message: normalized.status ? normalized.message : fallback
   })
 }
 
-const setAuthCookie = (res, token, maxAge) => {
+const setAuthCookie = (res: ApiResponse, token: string, maxAge: number) => {
   if (typeof res.setHeader !== 'function') return
   const secure = process.env.NODE_ENV === 'production' ? '; Secure' : ''
   res.setHeader(
@@ -43,8 +44,9 @@ const getAssignableUsers = async (_req: NativeRequest, res: ApiResponse) => {
     const users = await listAssignableUsers()
     res.status(200).json(users)
   } catch (error) {
-    if (error.status) {
-      return res.status(error.status).json({ message: error.message })
+    const normalized = httpError(error)
+    if (normalized.status) {
+      return res.status(normalized.status).json({ message: normalized.message })
     }
     logError('users.assignable', error)
     res.status(500).json({ message: 'Error al obtener usuarios' })
@@ -85,8 +87,9 @@ const getUsers = async (req: NativeRequest, res: ApiResponse) => {
       .status(200)
       .json(createPaginatedResponse(data, total, pagination))
   } catch (error) {
-    if (error.status) {
-      return res.status(error.status).json({ message: error.message })
+    const normalized = httpError(error)
+    if (normalized.status) {
+      return res.status(normalized.status).json({ message: normalized.message })
     }
     logError('users.list', error)
     res.status(500).json({ message: 'Error al cargar los usuarios' })

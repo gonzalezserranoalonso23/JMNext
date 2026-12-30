@@ -42,6 +42,9 @@ import {
 } from '@/features/attendance.features'
 import ListSkeleton from '@/components/molecules/ListSkeleton'
 import { confirmPunch } from './punch'
+import type { AttendanceRecord } from '@/services/attendance.services'
+
+interface AttendanceRow { key: string; name: string; start: string; end: string }
 
 const LiveClock = () => {
   const [label, setLabel] = useState(formatNow)
@@ -61,7 +64,7 @@ const ClockPanel = ({
   today,
   pending,
   onPunch
-}) => {
+}: { failed: boolean; loaded: boolean; open: AttendanceRecord | null; today: string; pending: boolean; onPunch: () => void }) => {
   if (failed) {
     return <Alert variant="destructive">No se pudo cargar tu asistencia</Alert>
   }
@@ -96,14 +99,14 @@ const ClockPanel = ({
         className={
           open
             ? '!h-9 !min-h-9 w-fit px-3'
-            : '!h-9 !min-h-9 w-fit bg-cyan-600 px-3 text-white hover:scale-105 hover:bg-cyan-400'
+            : '!h-9 !min-h-9 w-fit bg-cyan-600 px-3 text-white hover:bg-cyan-400'
         }
         disabled={
           pending
         }
         onClick={onPunch}
       >
-        {punchCopy({ pending, open, dayOff: false })}
+        {punchCopy({ pending, open: Boolean(open), dayOff: false })}
       </Button>
     </>
   )
@@ -118,7 +121,7 @@ const HistoryList = ({
   sentinelRef,
   isFetchingNextPage,
   fetchNextPage
-}) => {
+}: { records: AttendanceRecord[]; listPending: boolean; loaded: boolean; hasNextPage: boolean | undefined; supportsIntersectionObserver: boolean; sentinelRef: (node: Element | null) => void; isFetchingNextPage: boolean; fetchNextPage: () => void }) => {
   if (listPending || !loaded) return <RecordSkeleton />
   if (records.length === 0) {
     return (
@@ -232,7 +235,7 @@ export const StaffClock = () => {
   const today = todayMexicoCity()
   const pending = checkIn.isPending || checkOut.isPending
 
-  const punch = () => confirmPunch({ open, checkIn, checkOut })
+  const punch = () => confirmPunch({ open: Boolean(open), checkIn, checkOut })
 
   const showHistory = !(isError && !data)
 
@@ -248,7 +251,7 @@ export const StaffClock = () => {
         </h1>
       </header>
       <ClockPanel
-        failed={isError && !loaded}
+        failed={Boolean(isError && !loaded)}
         loaded={loaded}
         open={open}
         today={today}
@@ -299,7 +302,7 @@ export const StaffClock = () => {
   )
 }
 
-const AttendanceCards = ({ rows }) => {
+const AttendanceCards = ({ rows }: { rows: AttendanceRow[] }) => {
   if (rows.length === 0) return <Alert>Nadie trabaja este día</Alert>
   return (
     <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -334,7 +337,7 @@ const AdminBoard = () => {
   const [userId, setUserId] = useState(ALL_USERS)
   const { data, isLoading, isError, isPlaceholderData, isFetching } =
     useAttendanceDay(date)
-  const { staff, records } = attendanceDay(data)
+  const { staff = [], records = [] } = attendanceDay(data)
   const selectedUser =
     userId === ALL_USERS ||
     !data ||
@@ -422,7 +425,7 @@ export const AttendancePunch = ({ showTitle = true }) => {
         open={open}
         today={today}
         pending={pending}
-        onPunch={() => confirmPunch({ open, checkIn, checkOut })}
+        onPunch={() => confirmPunch({ open: Boolean(open), checkIn, checkOut })}
       />
     </section>
   )

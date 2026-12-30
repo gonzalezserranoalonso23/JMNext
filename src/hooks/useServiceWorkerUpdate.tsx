@@ -4,7 +4,7 @@ const DEV_WORKER_RELOAD_KEY = 'jm-dev-worker-cleanup-reloaded'
 
 // Register the service worker and expose when a new version is waiting.
 const useServiceWorkerUpdate = () => {
-  const [updateWorker, setUpdateWorker] = useState(null)
+  const [updateWorker, setUpdateWorker] = useState<ServiceWorker | null>(null)
   const applyingUpdate = useRef(false)
 
   useEffect(() => {
@@ -15,7 +15,7 @@ const useServiceWorkerUpdate = () => {
       let cancelled = false
       const clearDevelopmentWorker = async () => {
         const workerUrl = new URL('/sw.js', window.location.origin).href
-        const isAppWorker = (worker) => worker?.scriptURL === workerUrl
+      const isAppWorker = (worker: ServiceWorker | null) => worker?.scriptURL === workerUrl
         const registrations = await sw.getRegistrations()
         const appRegistrations = registrations.filter((registration) =>
           [registration.active, registration.waiting, registration.installing]
@@ -70,13 +70,14 @@ const useServiceWorkerUpdate = () => {
       sw.addEventListener('controllerchange', onControllerChange)
     }
 
-    let registration
-    let installingWorker
-    let onWorkerStateChange
+    let registration: ServiceWorkerRegistration | undefined
+    let installingWorker: ServiceWorker | null | undefined
+    let onWorkerStateChange: (() => void) | undefined
     const onUpdateFound = () => {
       installingWorker = registration?.installing
       if (!installingWorker) return
       onWorkerStateChange = () => {
+        if (!installingWorker) return
         if (installingWorker.state === 'installed' && sw.controller) {
           setUpdateWorker(installingWorker)
         }

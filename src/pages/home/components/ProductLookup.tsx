@@ -3,6 +3,7 @@ import { searchTokens } from '@/utils/productSearch'
 import { useState } from 'react'
 import { Search } from 'lucide-react'
 import { useSearchProducts } from '@/features/products.features'
+import type { ProductRecord } from '@/services/products.services'
 import useDebouncedValue from '@/hooks/useDebouncedValue'
 import { Badge } from '@/components/atoms/badge'
 import { Button } from '@/components/atoms/button'
@@ -29,7 +30,7 @@ const ProductLookup = () => {
   const settled = searchTokens(typed).join(' ')
   const term = useDebouncedValue(settled, 200)
   const { data, isFetching } = useSearchProducts(open ? term : '')
-  const products = term ? data?.data || [] : []
+  const products: ProductRecord[] = term ? data?.data || [] : []
   const pending = typed.length > 0 && (term !== settled || isFetching)
 
   return (
@@ -76,7 +77,7 @@ const ProductLookup = () => {
             <ul className="m-0 list-none divide-y rounded-lg border p-0">
               {products.map((product) => {
                 const isOut = product.productStock === 0
-                const isLow = product.productStock < product.minimumProductStock
+                const isLow = (product.productStock ?? 0) < (product.minimumProductStock ?? 0)
 
                 return (
                   <li key={product._id}>

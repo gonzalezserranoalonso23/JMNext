@@ -6,7 +6,7 @@ import ListSkeleton from '@/components/molecules/ListSkeleton'
 import PageShell from '@/components/templates/PageShell'
 import RouteErrorBoundary from '@/components/templates/RouteErrorBoundary'
 
-const PAGE_TITLES = {
+const PAGE_TITLES: Record<string, string> = {
   '/home': 'Inicio',
   '/entries': 'Entradas',
   '/issues': 'Salidas',

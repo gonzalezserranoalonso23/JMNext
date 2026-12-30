@@ -18,6 +18,10 @@ import {
 } from '@/components/atoms/select'
 import { useFormik } from 'formik'
 import { validateSupplier } from '@/helpers/validations'
+import type { SupplierRow } from './TableSuppliers'
+
+type SupplierValues = Omit<SupplierRow, '_id'>
+type SupplierAction = { mutate: (value: SupplierValues | { id: string; body: SupplierValues }, options?: { onSuccess?: () => void }) => void; isPending?: boolean }
 
 const ModalSuppliers = ({
   supplier = null,
@@ -26,8 +30,8 @@ const ModalSuppliers = ({
   action,
   type,
   setUpdate
-}) => {
-  const formik = useFormik({
+}: { supplier?: SupplierRow | null; modalShow: boolean; handleClose: () => void; action: SupplierAction; type: string; setUpdate: (value: boolean) => void }) => {
+  const formik = useFormik<SupplierValues>({
     enableReinitialize: true,
     initialValues: {
       suppliersName: supplier?.suppliersName || '',
@@ -35,9 +39,9 @@ const ModalSuppliers = ({
       supplierPhone: supplier?.supplierPhone || '',
       raiseOrder: supplier?.raiseOrder || '',
       deliverOrder: supplier?.deliverOrder || '',
-      isActive: supplier?.isActive || ''
+      isActive: Boolean(supplier?.isActive)
     },
-    validate: validateSupplier,
+    validate: (values) => validateSupplier(values),
     validateOnBlur: false,
     validateOnChange: false,
     onSubmit: (values) => {

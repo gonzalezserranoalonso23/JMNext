@@ -98,7 +98,9 @@ const Attendance =
 
 export const ensureAttendanceIndexes = async () => {
   const collection = Attendance.collection
-  const collections = await Attendance.db.db
+  const db = Attendance.db.db
+  if (!db) throw new Error('MongoDB no está conectado')
+  const collections = await db
     .listCollections({ name: collection.collectionName }, { nameOnly: true })
     .toArray()
   if (collections.length === 0) await Attendance.createCollection()
@@ -111,10 +113,10 @@ export const ensureAttendanceIndexes = async () => {
       Object.keys(index.key).length === 1 &&
       index.key.user === 1 &&
       (checkOutFilter === null || checkOutFilter?.$eq === null) &&
-      !Object.hasOwn(index.partialFilterExpression, 'closedAt')
+      !Object.hasOwn(index.partialFilterExpression ?? {}, 'closedAt')
     )
   })
-  if (legacyOpenIndex) await collection.dropIndex(legacyOpenIndex.name)
+  if (legacyOpenIndex?.name) await collection.dropIndex(legacyOpenIndex.name)
 
   await Attendance.createIndexes()
 }

@@ -10,7 +10,7 @@
 import CategoriesModel from '../models/categories.model'
 import { isValidObjectId } from 'mongoose'
 import { logError } from '../utils/logError'
-import type { ApiResponse, NativeRequest } from '../types'
+import { httpError, type ApiResponse, type NativeRequest } from '../types'
 import {
   assertUnpaginatedResultLimit,
   createPaginatedResponse,
@@ -47,8 +47,9 @@ const getCategories = async (req: NativeRequest, res: ApiResponse) => {
       .status(200)
       .json(createPaginatedResponse(data, total, pagination))
   } catch (error) {
-    if (error.status) {
-      return res.status(error.status).json({ message: error.message })
+    const normalized = httpError(error)
+    if (normalized.status) {
+      return res.status(normalized.status).json({ message: normalized.message })
     }
     logError('categories.list', error)
     res.status(500).json({ message: 'Error al cargar las categorías' })
@@ -65,7 +66,7 @@ const getCategory = async (req: NativeRequest, res: ApiResponse) => {
       return res.status(404).json({ message: 'Categoría no encontrada' })
     res.status(200).json(data)
   } catch (error) {
-    logError('categories.get', error)
+    logError('categories.get', httpError(error))
     res.status(500).json({ message: 'Error al cargar la categoría' })
   }
 }
@@ -81,7 +82,7 @@ const createCategory = async (req: NativeRequest, res: ApiResponse) => {
     const data = await newCategory.save()
     res.status(201).json(data)
   } catch (error) {
-    logError('categories.create', error)
+    logError('categories.create', httpError(error))
     res.status(500).json({ message: 'Error al crear la categoría' })
   }
 }
@@ -101,7 +102,7 @@ const updateCategory = async (req: NativeRequest, res: ApiResponse) => {
       return res.status(404).json({ message: 'Categoría no encontrada' })
     res.status(200).json(data)
   } catch (error) {
-    logError('categories.update', error)
+    logError('categories.update', httpError(error))
     res.status(500).json({
       message: 'Error al actualizar la categoría'
     })
@@ -118,7 +119,7 @@ const deleteCategory = async (req: NativeRequest, res: ApiResponse) => {
       return res.status(404).json({ message: 'Categoría no encontrada' })
     res.status(200).json({ message: 'Categoría eliminada exitosamente' })
   } catch (error) {
-    logError('categories.delete', error)
+    logError('categories.delete', httpError(error))
     res.status(500).json({ message: 'Error al eliminar la categoría' })
   }
 }

@@ -82,7 +82,7 @@ const userSchema = createSchema({
     type: Number,
     min: [0, 'El salario semanal no puede ser negativo'],
     required: [
-      function () {
+      function (this: UserDocument) {
         return this.haveSchedule === true
       },
       'El salario semanal es requerido para usuarios con horario'
@@ -122,7 +122,7 @@ export const migrateUsers = async () => {
 export const dropLegacyEmail = async () => {
   const indexes = await UserModel.collection.indexes()
   const emailIndex = indexes.find((index) => index.key?.email)
-  if (emailIndex) await UserModel.collection.dropIndex(emailIndex.name)
+  if (emailIndex?.name) await UserModel.collection.dropIndex(emailIndex.name)
   await UserModel.collection.updateMany(
     { email: { $exists: true } },
     { $unset: { email: '' } }

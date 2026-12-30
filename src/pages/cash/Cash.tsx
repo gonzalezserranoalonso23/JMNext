@@ -8,7 +8,7 @@ import PageShell from '@/components/templates/PageShell'
 import { useAuthStore } from '@/store/auth'
 import { DENOMINATIONS, formatAmount, quantityOf } from '@/utils/cash'
 
-const money = (value) => formatAmount(Number(value) || 0)
+const money = (value: unknown) => formatAmount(Number(value) || 0)
 
 const dateLabel = () => new Date().toLocaleString('es-MX', {
   dateStyle: 'medium',
@@ -33,12 +33,12 @@ const loadLogoDataUrl = async () => {
 }
 
 const Cash = () => {
-  const [quantities, setQuantities] = useState({})
+  const [quantities, setQuantities] = useState<Record<number, number | string>>({})
   const profile = useAuthStore((state) => state.profile)
   const actor = profile || 'Usuario no identificado'
   const total = useMemo(() => DENOMINATIONS.reduce((sum, denomination) => sum + denomination * quantityOf(quantities, denomination), 0), [quantities])
-  const step = (denomination, difference) => setQuantities((current) => ({ ...current, [denomination]: Math.max(0, quantityOf(current, denomination) + difference) || '' }))
-  const change = (denomination, value) => setQuantities((current) => ({ ...current, [denomination]: value }))
+  const step = (denomination: number, difference: number) => setQuantities((current) => ({ ...current, [denomination]: Math.max(0, quantityOf(current, denomination) + difference) || '' }))
+  const change = (denomination: number, value: number | string) => setQuantities((current) => ({ ...current, [denomination]: value }))
   const countedRows = DENOMINATIONS
     .map((denomination) => ({ denomination, quantity: quantityOf(quantities, denomination) }))
     .filter(({ quantity }) => quantity > 0)
@@ -146,7 +146,7 @@ const Cash = () => {
         toast.success('Tu dispositivo no comparte archivos; se descargó el PDF')
       }
     } catch (error) {
-      if (error?.name !== 'AbortError') toast.error('No se pudo compartir el PDF')
+      if (!(error instanceof Error) || error.name !== 'AbortError') toast.error('No se pudo compartir el PDF')
     }
   }
 

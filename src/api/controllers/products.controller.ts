@@ -9,7 +9,7 @@ import {
   listProducts
 } from '../services/products.service'
 import { logError } from '../utils/logError'
-import type { ApiResponse, NativeRequest } from '../types'
+import { httpError, type ApiResponse, type NativeRequest } from '../types'
 import type { Pagination } from '../utils/pagination'
 
 const getProducts = async (req: NativeRequest, res: ApiResponse) => {
@@ -22,8 +22,9 @@ const getProducts = async (req: NativeRequest, res: ApiResponse) => {
     const result = await listProducts(req.query, pagination as Pagination)
     return res.status(200).json(result)
   } catch (error) {
-    if (error.status) {
-      return res.status(error.status).json({ message: error.message })
+    const normalized = httpError(error)
+    if (normalized.status) {
+      return res.status(normalized.status).json({ message: normalized.message })
     }
     logError('products.list', error)
     return res.status(500).json({ message: 'Error al cargar los productos' })
@@ -43,7 +44,7 @@ const getProduct = async (req: NativeRequest, res: ApiResponse) => {
       return res.status(404).json({ message: 'Producto no encontrado' })
     res.status(200).json(data)
   } catch (error) {
-    logError('products.get', error)
+    logError('products.get', httpError(error))
     res.status(500).json({ message: 'Error al cargar el producto' })
   }
 }
@@ -95,7 +96,7 @@ const createProduct = async (req: NativeRequest, res: ApiResponse) => {
     const data = await newProduct.save()
     res.status(201).json(data)
   } catch (error) {
-    logError('products.create', error)
+    logError('products.create', httpError(error))
     res.status(500).json({ message: 'Error al crear el producto' })
   }
 }
@@ -137,7 +138,7 @@ const updateProduct = async (req: NativeRequest, res: ApiResponse) => {
       return res.status(404).json({ message: 'Producto no encontrado' })
     res.status(200).json(data)
   } catch (error) {
-    logError('products.update', error)
+    logError('products.update', httpError(error))
     res.status(500).json({
       message: 'Error al actualizar el producto'
     })
@@ -154,7 +155,7 @@ const deleteProduct = async (req: NativeRequest, res: ApiResponse) => {
       return res.status(404).json({ message: 'Producto no encontrado' })
     res.status(200).json({ message: 'Producto eliminado exitosamente' })
   } catch (error) {
-    logError('products.delete', error)
+    logError('products.delete', httpError(error))
     res.status(500).json({ message: 'Error al eliminar el producto' })
   }
 }

@@ -73,9 +73,11 @@ export const getRecordMovements = async (req: NativeRequest, res: ApiResponse) =
     const pagination = getPagination(req.query)
     if (pagination.error) return res.status(400).json({ message: pagination.error })
     const filter: Record<string, unknown> = {}
-    if (req.isAdmin !== true) Object.assign(filter, todayFilter())
     const from = String(req.query?.from || '').trim()
     const to = String(req.query?.to || '').trim()
+    const summary = String(req.query?.summary || '') === '1'
+    const isGlobalSummary = summary && !from && !to
+    if (req.isAdmin !== true && !isGlobalSummary) Object.assign(filter, todayFilter())
     if (req.isAdmin === true && (from || to)) {
       if (from) validDate(from)
       if (to) validDate(to)
@@ -88,15 +90,25 @@ export const getRecordMovements = async (req: NativeRequest, res: ApiResponse) =
       }
       filter.type = String(req.query.type)
     }
-    const summary = String(req.query?.summary || '') === '1'
     if (summary) {
-      const totals = await RecordMovement.aggregate([
+      const [total] = await RecordMovement.aggregate([
         { $match: filter },
-        { $group: { _id: '$type', amount: { $sum: '$amount' } } }
+        {
+          $group: {
+            _id: null,
+            balance: {
+              $sum: {
+                $cond: [
+                  { $eq: ['$type', 'entrada'] },
+                  '$amount',
+                  { $multiply: ['$amount', -1] }
+                ]
+              }
+            }
+          }
+        }
       ])
-      return res.status(200).json(
-        totals.map((total) => ({ type: total._id, amount: total.amount }))
-      )
+      return res.status(200).json({ balance: total?.balance || 0 })
     }
     const query = RecordMovement.find(filter)
       .sort({ createdAt: -1, _id: -1 })

@@ -1,6 +1,6 @@
 import CashVault from '../models/cashVault.model'
 import { logError } from '../utils/logError'
-import type { ApiResponse, NativeRequest } from '../types'
+import { httpError, type ApiResponse, type NativeRequest } from '../types'
 
 const DENOMINATIONS = [1000, 500, 200, 100, 50, 20, 10, 5, 2, 1, 0.5]
 
@@ -11,11 +11,11 @@ const todayMexico = () => {
     month: '2-digit',
     day: '2-digit'
   }).formatToParts(new Date())
-  const value = (type) => parts.find((part) => part.type === type)?.value
+  const value = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value
   return `${value('year')}-${value('month')}-${value('day')}`
 }
 
-const normalizeDenominations = (value = {}) =>
+const normalizeDenominations = (value: Record<string, unknown> = {}) =>
   Object.fromEntries(
     DENOMINATIONS.map((denomination) => {
       const quantity = Math.max(
@@ -26,17 +26,18 @@ const normalizeDenominations = (value = {}) =>
     })
   )
 
-const totalOf = (denominations) =>
+const totalOf = (denominations: Record<string, number>) =>
   DENOMINATIONS.reduce(
     (total, denomination) =>
       total + denomination * Number(denominations[String(denomination)] || 0),
     0
   )
 
-const sendError = (res, error) => {
-  if (!error.status) logError('cash-vault', error)
-  return res.status(error.status || 500).json({
-    message: error.status ? error.message : 'No se pudo procesar la caja fuerte'
+const sendError = (res: ApiResponse, error: unknown) => {
+  const normalized = httpError(error)
+  if (!normalized.status) logError('cash-vault', normalized)
+  return res.status(normalized.status || 500).json({
+    message: normalized.status ? normalized.message : 'No se pudo procesar la caja fuerte'
   })
 }
 
@@ -53,7 +54,12 @@ export const getCashVault = async (_req: NativeRequest, res: ApiResponse) => {
 
 export const updateCashVault = async (req: NativeRequest, res: ApiResponse) => {
   try {
-    const denominations = normalizeDenominations(req.body?.denominations)
+    const rawDenominations = req.body?.denominations
+    const denominations = normalizeDenominations(
+      rawDenominations && typeof rawDenominations === 'object'
+        ? rawDenominations as Record<string, unknown>
+        : {}
+    )
     const date = todayMexico()
     const data = await CashVault.findOneAndUpdate(
       { date },

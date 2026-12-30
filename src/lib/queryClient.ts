@@ -2,23 +2,27 @@ import { QueryClient, QueryCache, MutationCache } from '@tanstack/react-query'
 import { toast } from 'react-hot-toast'
 import { handleErrors, notifyError } from '@/libs/handleErrors'
 
-const isCanceled = (error) =>
-  error?.code === 'ERR_CANCELED' || error?.name === 'CanceledError'
+interface QueryError { code?: string; name?: string; response?: { status?: number } }
+const isCanceled = (error: unknown) => {
+  const value = error as QueryError
+  return value?.code === 'ERR_CANCELED' || value?.name === 'CanceledError'
+}
 
-export const shouldRetryQuery = (failureCount, error) => {
+export const shouldRetryQuery = (failureCount: number, error: unknown) => {
+  const value = error as QueryError
   if (
     isCanceled(error) ||
-    error?.code === 'ECONNABORTED' ||
-    error?.code === 'ERR_NETWORK' ||
-    !error?.response
+    value?.code === 'ECONNABORTED' ||
+    value?.code === 'ERR_NETWORK' ||
+    !value?.response
   ) {
     return false
   }
-  const status = error?.response?.status
+  const status = value?.response?.status ?? 0
   return failureCount < 1 && (status === 408 || status >= 500)
 }
 
-const reportQueryError = (error, query) => {
+const reportQueryError = (error: unknown, query: { state: { data: unknown } }) => {
   const handled = handleErrors(error)
   if (handled.ignore || handled.offline || query.state.data !== undefined)
     return

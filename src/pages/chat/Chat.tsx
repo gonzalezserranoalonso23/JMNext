@@ -207,13 +207,13 @@ const Chat = () => {
                   <span className="min-w-0 flex-1 truncate">
                     {item.fullName || item.username}
                   </span>
-                  {item.unreadCount > 0 && (
+              {(item.unreadCount ?? 0) > 0 && (
                     <span
                       role="status"
                       aria-label={`${item.unreadCount} mensajes sin leer`}
                       className="rounded-full bg-destructive px-1.5 text-[10px] leading-4 text-white"
                     >
-                      {item.unreadCount > 99 ? '99+' : item.unreadCount}
+                {(item.unreadCount ?? 0) > 99 ? '99+' : (item.unreadCount ?? 0)}
                     </span>
                   )}
                 </button>

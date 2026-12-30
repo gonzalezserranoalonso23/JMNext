@@ -14,16 +14,16 @@ const supportsNotifications = () =>
 const getPermission = () =>
   supportsNotifications() ? window.Notification.permission : 'unsupported'
 
-const readSeen = (key) => {
+const readSeen = (key: string): Set<string> | null => {
   try {
     const raw = localStorage.getItem(key)
-    return raw === null ? null : new Set(JSON.parse(raw))
+    return raw === null ? null : new Set<string>(JSON.parse(raw) as string[])
   } catch {
     return null
   }
 }
 
-const writeSeen = (key, ids) => {
+const writeSeen = (key: string, ids: Iterable<string>) => {
   try {
     localStorage.setItem(key, JSON.stringify([...ids]))
   } catch {
@@ -50,17 +50,18 @@ const isAppleBrowser = () => {
   return /AppleWebKit/.test(ua) && !/Chrome|Chromium|Edg\//.test(ua)
 }
 
-const pushServiceMissing = (error) =>
-  error?.name === 'AbortError' &&
-  /push service not available/i.test(error?.message || '')
+const pushServiceMissing = (error: unknown) => {
+  const value = error as { name?: string; message?: string }
+  return value?.name === 'AbortError' && /push service not available/i.test(value?.message || '')
+}
 
 const useTaskNotifications = (pendingTasks: Task[] | undefined) => {
   const token = useAuthStore((state) => state.auth)
   // Keep the first server and browser render identical. Browser permission is
   // read after hydration because Notification is not available during SSR.
-  const [permission, setPermission] = useState('unsupported')
+  const [permission, setPermission] = useState<NotificationPermission | 'unsupported'>('unsupported')
   const [foregroundOnly, setForegroundOnly] = useState(false)
-  const { ready: pushReady, subscribe } = usePushNotifications(permission)
+  const { ready: pushReady, subscribe } = usePushNotifications(permission === 'unsupported' ? 'default' : permission)
 
   useEffect(() => {
     setPermission(getPermission())
@@ -112,12 +113,13 @@ const useTaskNotifications = (pendingTasks: Task[] | undefined) => {
         return
       }
       if (next === 'granted') return
-      if (next === 'denied' || error?.name === 'NotAllowedError') {
+      const errorName = error instanceof Error ? error.name : ''
+      if (next === 'denied' || errorName === 'NotAllowedError') {
         toast.error(blockedMessage())
         return
       }
       toast.error(
-        error?.publicMessage ||
+        (error as { publicMessage?: string })?.publicMessage ||
           'No se pudo activar las notificaciones en este dispositivo'
       )
     }
@@ -166,7 +168,7 @@ const useTaskNotifications = (pendingTasks: Task[] | undefined) => {
 
   useEffect(() => {
     if (!supportsNotifications() || !navigator.permissions?.query) return undefined
-    let status
+    let status: PermissionStatus | undefined
     navigator.permissions
       .query({ name: 'notifications' })
       .then((result) => {

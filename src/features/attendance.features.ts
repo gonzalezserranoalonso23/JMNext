@@ -14,8 +14,9 @@ import {
   checkOut
 } from '@/services/attendance.services'
 import type { AttendanceDay, AttendancePage } from '@/services/attendance.services'
+import type { QueryClient } from '@tanstack/react-query'
 
-const refreshAttendance = (queryClient) => {
+const refreshAttendance = (queryClient: QueryClient) => {
   queryClient.invalidateQueries({ queryKey: ['Attendance'] })
 }
 
@@ -29,7 +30,7 @@ export const useMyAttendance = ({ from = '', to = '' } = {}) =>
       lastPage.hasNextPage ? lastPage.page + 1 : undefined
   })
 
-export const useAttendanceDay = (date) =>
+export const useAttendanceDay = (date: string) =>
   useQuery<AttendanceDay>({
     queryKey: ['Attendance', 'day', date],
     queryFn: () => getAttendanceDay(date),

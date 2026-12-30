@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { CircleUser, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/atoms/button'
 import {
@@ -21,6 +21,7 @@ import ScheduleDays from '@/pages/users/components/ScheduleDays'
 import { hasSchedule } from '@/pages/users/schedule'
 import { formatMoney } from '@/utils/commonFunctions'
 import { getTheme, setTheme } from '@/ui/theme'
+import type { UserRecord } from '@/services/users.services'
 
 const AttendancePunch = lazy(() =>
   import('@/pages/attendance/Attendance').then((module) => ({
@@ -28,27 +29,28 @@ const AttendancePunch = lazy(() =>
   }))
 )
 
-const Field = ({ label, children }) => (
+const Field = ({ label, children }: { label: string; children: ReactNode }) => (
   <div className="flex items-start justify-between gap-4 py-2.5 text-sm">
     <dt className="text-muted-foreground">{label}</dt>
     <dd className="min-w-0 break-words text-right font-medium">{children}</dd>
   </div>
 )
 
-const accountType = (user) => (user?.isAdmin ? 'Administrador' : 'Usuario')
+const accountType = (user?: UserRecord) => (user?.isAdmin ? 'Administrador' : 'Usuario')
 
-const showsPunch = (user) => user?.isAdmin !== true || hasSchedule(user)
+const showsPunch = (user?: UserRecord) => user?.isAdmin !== true || hasSchedule(user)
 
-const showsSchedule = (user) => {
+const showsSchedule = (user?: UserRecord) => {
   return hasSchedule(user)
 }
 
-const themeVariant = (theme, name) => {
+const themeVariant = (theme: string, name: string) => {
   if (theme === name) return 'default'
   return 'outline'
 }
 
-const PermissionPrompts = ({ notifications, location }) => {
+interface PermissionPromptsProps { notifications: { show?: boolean; request: () => void }; location: { show: boolean; request: () => void } }
+const PermissionPrompts = ({ notifications, location }: PermissionPromptsProps) => {
   const handleNotifications = () => notifications.request()
   const handleLocation = () => location.request()
   if (!notifications?.show && !location.show) return null
@@ -73,11 +75,12 @@ const PermissionPrompts = ({ notifications, location }) => {
   )
 }
 
+interface AccountProfileProps { notifications?: PermissionPromptsProps['notifications'] | null; updateAvailable?: boolean; onUpdate?: () => void }
 const AccountProfile = ({
   notifications = null,
   updateAvailable = false,
   onUpdate = () => undefined
-}) => {
+}: AccountProfileProps) => {
   const [open, setOpen] = useState(false)
   const [theme, setThemeState] = useState(getTheme)
   const { data: user, isLoading, isError } = useGetCurrentUser(open)
@@ -85,7 +88,7 @@ const AccountProfile = ({
   const showSchedule = showsSchedule(user)
   const showPunch = showsPunch(user)
 
-  const chooseTheme = (next) => {
+  const chooseTheme = (next: string) => {
     setThemeState(setTheme(next))
   }
 

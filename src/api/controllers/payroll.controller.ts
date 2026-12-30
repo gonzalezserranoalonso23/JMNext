@@ -20,7 +20,7 @@ const validNumber = (value: unknown, positive = false) =>
   typeof value === 'number' && Number.isFinite(value) &&
   (positive ? value > 0 : value >= 0)
 
-let paymentStatusMigrationPromise
+let paymentStatusMigrationPromise: Promise<void> | undefined
 const ensurePaymentsStartPending = async () => {
   if (!paymentStatusMigrationPromise) {
     paymentStatusMigrationPromise = (async () => {
@@ -33,7 +33,8 @@ const ensurePaymentsStartPending = async () => {
         await PaymentStatusMigration.create({ key })
       } catch (error) {
         // Another server instance may have completed the same one-time migration.
-        if (error?.code !== 11000) throw error
+        const code = error instanceof Error ? (error as Error & { code?: number }).code : undefined
+        if (code !== 11000) throw error
       }
     })().catch((error) => {
       paymentStatusMigrationPromise = undefined
@@ -69,6 +70,7 @@ export const saveHourType = async (req: NativeRequest, res: ApiResponse) => {
 export const getPayments = async (req: NativeRequest, res: ApiResponse) => {
   const pagination = getPagination({ ...req.query, page: req.query?.page ?? 1 })
   if (pagination.error) return res.status(400).json({ message: pagination.error })
+  if (!pagination.requested) return res.status(400).json({ message: 'La paginación es requerida' })
   try {
     await ensurePaymentsStartPending()
     const [payments, total] = await Promise.all([
@@ -96,7 +98,9 @@ export const savePayment = async (req: NativeRequest, res: ApiResponse) => {
     !isValidObjectId(user)) {
     return res.status(400).json({ message: 'Selecciona un usuario válido' })
   }
-  if (!validDay(periodStart) || !validDay(periodEnd) || periodEnd < periodStart) {
+  const startDay = typeof periodStart === 'string' ? periodStart : ''
+  const endDay = typeof periodEnd === 'string' ? periodEnd : ''
+  if (!validDay(startDay) || !validDay(endDay) || endDay < startDay) {
     return res.status(400).json({ message: 'Indica un período válido: el día final no puede ser anterior al inicial' })
   }
   if (!Array.isArray(items) || !items.length || items.some((item) =>
@@ -122,7 +126,7 @@ export const savePayment = async (req: NativeRequest, res: ApiResponse) => {
     if (references.some((reference) => !reference)) {
       return res.status(400).json({ message: 'El usuario o tipo de hora ya no existe' })
     }
-    const paymentBody = { user, periodStart: periodStart as string, periodEnd: periodEnd as string, items: normalizedItems, amount: cents / 100, paidAt: new Date() }
+    const paymentBody = { user, periodStart: startDay, periodEnd: endDay, items: normalizedItems, amount: cents / 100, paidAt: new Date() }
     const data = id
       ? await PaymentHistory.findByIdAndUpdate(id, { $set: paymentBody, $unset: { type_salary_hour: '', hours: '' } }, { returnDocument: 'after', runValidators: true })
       : await PaymentHistory.create({ ...paymentBody, status: 'pendiente' })

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useId, useRef, useState, type MouseEvent, type RefObject } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from '@/lib/router'
 import { Bell, ChevronDown } from 'lucide-react'
 import { Button } from '@/components/atoms/button'
@@ -19,6 +19,7 @@ import {
   isNavPathActive,
   NAV_ICONS,
   splitMobileTabs
+  , type NavChild, type NavLinkItem
 } from '@/components/organisms/navLinks'
 import {
   AdminLogoutButton,
@@ -33,7 +34,7 @@ const AccountProfile = lazy(
   () => import('@/components/organisms/AccountProfile')
 )
 
-const navItemClass = (active) => {
+const navItemClass = (active: boolean) => {
   let tone =
     'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
   if (active) {
@@ -46,7 +47,7 @@ const navItemClass = (active) => {
   )
 }
 
-const menuItemClass = (isActive) => {
+const menuItemClass = (isActive: boolean) => {
   let tone = 'text-foreground hover:bg-accent hover:text-accent-foreground'
   if (isActive) tone = 'font-semibold text-primary'
   return cn(
@@ -55,13 +56,19 @@ const menuItemClass = (isActive) => {
   )
 }
 
-const NavGroup = ({ label, items, icon: Icon }) => {
+type NavGroupProps = {
+  label: string
+  items: NavChild[]
+  icon?: typeof NAV_ICONS[string]
+}
+
+const NavGroup = ({ label, items, icon: Icon }: NavGroupProps) => {
   const [open, setOpen] = useState(false)
-  const [menuPos, setMenuPos] = useState(null)
+  const [menuPos, setMenuPos] = useState<{ top: number; left: number } | null>(null)
   const menuId = useId()
   const { pathname } = useLocation()
-  const menuRef = useRef(null)
-  const buttonRef = useRef(null)
+  const menuRef = useRef<HTMLDivElement | null>(null)
+  const buttonRef = useRef<HTMLButtonElement | null>(null)
   const active = items.some((child) =>
     isNavPathActive(pathname, child.to, child.end)
   )
@@ -84,10 +91,10 @@ const NavGroup = ({ label, items, icon: Icon }) => {
 
   useEffect(() => {
     if (!open) return undefined
-    const closeOnOutside = (event) => {
-      if (!menuRef.current?.contains(event.target)) setOpen(false)
+    const closeOnOutside = (event: PointerEvent) => {
+      if (!(event.target instanceof Node) || !menuRef.current?.contains(event.target)) setOpen(false)
     }
-    const closeOnEscape = (event) => {
+    const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setOpen(false)
         buttonRef.current?.focus()
@@ -144,7 +151,9 @@ const NavGroup = ({ label, items, icon: Icon }) => {
   )
 }
 
-const NotifyButton = ({ show, onRequest }) => {
+type NotifyButtonProps = { show: boolean; onRequest: () => void }
+
+const NotifyButton = ({ show, onRequest }: NotifyButtonProps) => {
   if (!show) return null
   return (
     <>
@@ -170,13 +179,20 @@ const NotifyButton = ({ show, onRequest }) => {
   )
 }
 
-const DesktopLink = ({ link, pendingCount, chatUnreadCount }) => {
+type DesktopLinkProps = {
+  link: NavLinkItem
+  pendingCount: number
+  chatUnreadCount: number
+}
+
+const DesktopLink = ({ link, pendingCount, chatUnreadCount }: DesktopLinkProps) => {
   if (link.children) {
     return (
       <NavGroup label={link.label} items={link.children} icon={link.icon} />
     )
   }
 
+  if (!link.to) return null
   const Icon = NAV_ICONS[link.to]
 
   return (

@@ -12,17 +12,18 @@ import {
   getAdminChatHistory,
   getAdminChatUsers
 } from '@/services/chat.services'
+import type { ChatSummary } from '@/services/chat.services'
 
-const displayName = (user) => user?.fullName || user?.username || 'Usuario'
+const displayName = (user: ChatSummary | null | undefined) => user?.fullName || user?.username || 'Usuario'
 
-const formatDate = (value) => {
-  const date = new Date(value)
+const formatDate = (value: string | undefined) => {
+  const date = new Date(value || '')
   return Number.isNaN(date.getTime())
     ? 'Sin fecha'
     : date.toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' })
 }
 
-const Summary = ({ item, onClick, selected }) => (
+const Summary = ({ item, onClick, selected }: { item: ChatSummary; onClick: () => void; selected: boolean }) => (
   <button
     type="button"
     onClick={onClick}
@@ -48,14 +49,14 @@ const Summary = ({ item, onClick, selected }) => (
 const ChatHistory = () => {
   const [search, setSearch] = useState('')
   const [submittedSearch, setSubmittedSearch] = useState('')
-  const [selectedUser, setSelectedUser] = useState(null)
-  const [selectedConversation, setSelectedConversation] = useState(null)
+  const [selectedUser, setSelectedUser] = useState<ChatSummary | null>(null)
+  const [selectedConversation, setSelectedConversation] = useState<ChatSummary | null>(null)
   const [messagePage, setMessagePage] = useState(1)
   const [navigationAnnouncement, setNavigationAnnouncement] = useState('')
-  const conversationsHeadingRef = useRef(null)
-  const messagesHeadingRef = useRef(null)
-  const usersHeadingRef = useRef(null)
-  const pendingFocusRef = useRef(null)
+  const conversationsHeadingRef = useRef<HTMLHeadingElement | null>(null)
+  const messagesHeadingRef = useRef<HTMLHeadingElement | null>(null)
+  const usersHeadingRef = useRef<HTMLHeadingElement | null>(null)
+  const pendingFocusRef = useRef<'users' | 'conversations' | 'messages' | null>(null)
 
   const usersQuery = useQuery({
     queryKey: ['admin', 'chat-users', submittedSearch],
@@ -64,7 +65,7 @@ const ChatHistory = () => {
   })
   const conversationsQuery = useQuery({
     queryKey: ['admin', 'chat-conversations', selectedUser?._id],
-    queryFn: () => getAdminChatConversations({ userId: selectedUser._id }),
+      queryFn: () => getAdminChatConversations({ userId: selectedUser!._id }),
     enabled: Boolean(selectedUser),
     refetchOnWindowFocus: false
   })
@@ -78,17 +79,17 @@ const ChatHistory = () => {
     ],
     queryFn: () =>
       getAdminChatHistory({
-        senderId: selectedUser._id,
-        recipientId: selectedConversation._id,
+        senderId: selectedUser!._id,
+        recipientId: selectedConversation!._id,
         page: messagePage
       }),
     enabled: Boolean(selectedUser && selectedConversation),
     refetchOnWindowFocus: false
   })
 
-  const users = usersQuery.data?.data || []
-  const conversations = conversationsQuery.data?.data || []
-  const messages = messagesQuery.data?.data || []
+  const users: ChatSummary[] = usersQuery.data?.data || []
+  const conversations: ChatSummary[] = conversationsQuery.data?.data || []
+  const messages: ChatSummary[] = messagesQuery.data?.data || []
 
   useEffect(() => {
     const target = pendingFocusRef.current
@@ -105,7 +106,7 @@ const ChatHistory = () => {
     pendingFocusRef.current = null
   }, [selectedUser, selectedConversation])
 
-  const selectUser = (user) => {
+  const selectUser = (user: ChatSummary) => {
     pendingFocusRef.current = 'conversations'
     setNavigationAnnouncement(`Conversaciones de ${displayName(user)}.`)
     setSelectedUser(user)
@@ -113,7 +114,7 @@ const ChatHistory = () => {
     setMessagePage(1)
   }
 
-  const selectConversation = (conversation) => {
+  const selectConversation = (conversation: ChatSummary) => {
     pendingFocusRef.current = 'messages'
     setNavigationAnnouncement(`Mensajes de ${displayName(conversation)}.`)
     setSelectedConversation(conversation)
