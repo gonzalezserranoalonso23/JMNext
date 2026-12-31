@@ -4,7 +4,26 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/atoms/tooltip'
 import AccountProfile from './AccountProfile'
 
-const profile = vi.hoisted(() => ({
+interface ProfileFixture {
+  username: string
+  fullName?: string
+  email?: string
+  isAdmin?: boolean
+  haveSchedule?: boolean
+  salary?: number
+  payment?: {
+    amount?: number
+    date: string
+    isToday?: boolean
+  } | null
+  schedule?: Record<string, { enabled?: boolean; start?: string; end?: string }>
+}
+
+const profile = vi.hoisted<{
+  data: ProfileFixture | null
+  isLoading: boolean
+  isError: boolean
+}>(() => ({
   data: null,
   isLoading: false,
   isError: false

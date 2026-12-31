@@ -9,13 +9,26 @@ const main = readFileSync('src/components/ClientViewport.tsx', 'utf8')
 const manifest = JSON.parse(readFileSync('public/manifest.webmanifest', 'utf8'))
 
 const REM = 16
+interface Viewport {
+  width: number
+  height: number
+  safeTop?: number
+  safeBottom?: number
+}
+
+interface ViewportProfile extends Viewport {
+  name: string
+  system: string
+  browser: string
+  pwa: boolean
+}
 
 /**
  * Réplica del shell real: 100dvh, barra superior con el inset de arriba completo
  * y barra inferior con el inset de abajo recortado a 0.5rem. En escritorio (>=1280)
  * no hay barra inferior.
  */
-const shell = ({ width, height, safeTop = 0, safeBottom = 0 }) => {
+const shell = ({ width, height, safeTop = 0, safeBottom = 0 }: Viewport) => {
   const desktop = width >= 1280
   const nav = (desktop ? 4 : 3.5) * REM + safeTop
   const cappedBottom = Math.min(safeBottom, 0.5 * REM)
@@ -28,7 +41,7 @@ const shell = ({ width, height, safeTop = 0, safeBottom = 0 }) => {
   }
 }
 
-const profiles = [
+const profiles: ViewportProfile[] = [
   {
     name: 'iOS Safari',
     system: 'ios',
@@ -155,6 +168,7 @@ describe('simulación de viewport PWA', () => {
 
   it('el teclado tapa el contenido y no encoge el shell', () => {
     const phone = profiles.find((profile) => profile.name === 'Android PWA')
+    if (!phone) throw new Error('Android PWA test profile is missing')
     const open = shell(phone)
     const withKeyboard = shell({ ...phone, height: phone.height })
     expect(withKeyboard.content).toBe(open.content)

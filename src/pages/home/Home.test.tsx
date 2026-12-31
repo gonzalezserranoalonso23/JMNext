@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Home from './Home'
 
@@ -8,12 +8,16 @@ const { pendingTasks } = vi.hoisted(() => ({
     total: 1
   }
 }))
+const currentUserQuery = vi.hoisted(() => ({
+  data: null as { isAdmin: boolean } | null,
+  isLoading: false,
+  isError: false,
+  isFetching: false,
+  refetch: vi.fn()
+}))
 
 vi.mock('@/features/users.features', () => ({
-  useGetCurrentUser: () => ({
-    data: { isAdmin: false },
-    isLoading: false
-  })
+  useGetCurrentUser: () => currentUserQuery
 }))
 
 vi.mock('./components/TodaySuppliers', () => ({
@@ -35,6 +39,11 @@ vi.mock('@/pages/attendance/Attendance', () => ({
 describe('Inicio de Staff', () => {
   afterEach(cleanup)
   beforeEach(() => {
+    currentUserQuery.data = { isAdmin: false }
+    currentUserQuery.isLoading = false
+    currentUserQuery.isError = false
+    currentUserQuery.isFetching = false
+    currentUserQuery.refetch.mockClear()
     pendingTasks.tasks = [{ _id: 'task-1', title: 'Revisar bodega' }]
     pendingTasks.total = 1
   })
@@ -45,7 +54,12 @@ describe('Inicio de Staff', () => {
     expect(await screen.findByText('Checador')).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'Levantar pedido hoy' })).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'Entregan hoy' })).toBeTruthy()
-    expect(screen.getByRole('heading', { name: 'Pendientes' })).toBeTruthy()
+    expect(
+      screen.getByRole('heading', { name: 'Registrar entrada' }).querySelector('svg')
+    ).toHaveAttribute('aria-hidden', 'true')
+    expect(
+      screen.getByRole('heading', { name: 'Pendientes' }).querySelector('svg')
+    ).toHaveAttribute('aria-hidden', 'true')
     expect(screen.getByText('1 por atender')).toBeTruthy()
     expect(
       screen.getByRole('link', { name: 'Ver pendientes' })
@@ -61,5 +75,18 @@ describe('Inicio de Staff', () => {
     expect(await screen.findByText('Checador')).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'Pendientes' })).toBeTruthy()
     expect(screen.getByText('No tienes pendientes por atender.')).toBeTruthy()
+  })
+
+  it('permite reintentar cuando falla la carga del perfil', () => {
+    currentUserQuery.data = null
+    currentUserQuery.isError = true
+
+    render(<Home />)
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'No se pudo cargar tu información.'
+    )
+    fireEvent.click(screen.getByRole('button', { name: /reintentar/i }))
+    expect(currentUserQuery.refetch).toHaveBeenCalledOnce()
   })
 })

@@ -1,10 +1,29 @@
 import { describe, it, expect } from 'vitest'
 import { existsSync, readFileSync } from 'node:fs'
 
+interface ManifestIcon {
+  src: string
+}
+
+interface ManifestShortcut {
+  icons?: ManifestIcon[]
+}
+
+interface WebManifest {
+  description: string
+  categories: string[]
+  display: string
+  display_override: string[]
+  icons: ManifestIcon[]
+  shortcuts: ManifestShortcut[]
+}
+
 const html =
   readFileSync('pages/_document.tsx', 'utf8') +
   readFileSync('pages/_app.tsx', 'utf8')
-const manifest = JSON.parse(readFileSync('public/manifest.webmanifest', 'utf8'))
+const manifest = JSON.parse(
+  readFileSync('public/manifest.webmanifest', 'utf8')
+) as WebManifest
 
 describe('metadatos', () => {
   it('describe la app como herramienta de control de inventario', () => {

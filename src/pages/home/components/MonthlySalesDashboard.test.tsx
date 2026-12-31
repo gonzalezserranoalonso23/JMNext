@@ -2,18 +2,16 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import MonthlySalesDashboard, { monthlySalesReducer } from './MonthlySalesDashboard'
 import { useGetDailyInformationDashboard } from '@/features/dailyInformation.features'
-import { useQueryClient } from '@tanstack/react-query'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { successfulQueryResult } from '@/test/queryResults'
+import type { DailyInformationDashboardData } from '@/types/dailyInformation'
 
 vi.mock('@/features/dailyInformation.features', () => ({
   useGetDailyInformationDashboard: vi.fn()
 }))
 
-vi.mock('@tanstack/react-query', () => ({
-  useQueryClient: vi.fn()
-}))
-
 vi.mock('@/utils/dateDisplay', () => ({
-  addCalendarDays: (value, offset) =>
+  addCalendarDays: (value: unknown, offset: number) =>
     offset === -29
       ? '2026-11-02'
       : offset === -6
@@ -23,27 +21,45 @@ vi.mock('@/utils/dateDisplay', () => ({
             date.setUTCDate(date.getUTCDate() + offset)
             return date.toISOString().slice(0, 10)
           })(),
-  formatDate: (value) => value,
-  isoDay: (value) => value,
+  formatDate: (value: unknown) => value,
+  isoDay: (value: unknown) => value,
   todayMexicoCity: () => '2026-12-01'
 }))
 
 const getDashboardMock = vi.mocked(useGetDailyInformationDashboard)
-const queryClientMock = vi.mocked(useQueryClient)
+const renderDashboard = (queryClient = new QueryClient()) =>
+  render(
+    <QueryClientProvider client={queryClient}>
+      <MonthlySalesDashboard />
+    </QueryClientProvider>
+  )
+const dashboardData = (
+  latest: DailyInformationDashboardData['latest'],
+  recent: DailyInformationDashboardData['recent']
+): DailyInformationDashboardData => ({
+  latest,
+  recent,
+  monthly: [],
+  weekday: [],
+  historical: {
+    cashSales: 0,
+    cardSales: 0,
+    totalTransactions: 0,
+    registeredDays: 0
+  }
+})
 
 describe('MonthlySalesDashboard', () => {
   afterEach(() => cleanup())
 
   it('invalida el dashboard cuando cambia el rango', () => {
-    const invalidateQueries = vi.fn()
-    queryClientMock.mockReturnValue({ invalidateQueries } as any)
-    getDashboardMock.mockReturnValue({
-      data: { latest: { date: '2026-12-01' }, recent: [], monthly: [], weekday: [], historical: {} },
-      isLoading: false,
-      isError: false
-    } as any)
+    const queryClient = new QueryClient()
+    const invalidateQueries = vi.spyOn(queryClient, 'invalidateQueries')
+    getDashboardMock.mockReturnValue(successfulQueryResult(
+      dashboardData({ _id: 'latest', date: '2026-12-01' }, [])
+    ))
 
-    render(<MonthlySalesDashboard />)
+    renderDashboard(queryClient)
     fireEvent.change(screen.getByLabelText('Rango de ventas'), { target: { value: '30' } })
 
     expect(invalidateQueries).toHaveBeenCalledWith({
@@ -55,12 +71,16 @@ describe('MonthlySalesDashboard', () => {
     expect(
       [
         {
+          _id: '1',
+          date: '2026-12-01',
           totalSales: 300,
           cashSales: 100,
           cardSales: 200,
           totalTransactions: 3
         },
         {
+          _id: '2',
+          date: '2026-12-02',
           totalSales: 150,
           cashSales: 50,
           cardSales: 100,
@@ -81,16 +101,21 @@ describe('MonthlySalesDashboard', () => {
   })
 
   it('consulta los últimos 7 días por defecto', () => {
-    queryClientMock.mockReturnValue({ invalidateQueries: vi.fn() } as any)
-    getDashboardMock.mockReturnValue({
-      data: { latest: { date: '2026-12-01' }, recent: [{
-        date: '2026-12-01', totalSales: 1000, cashSales: 600, cardSales: 400, totalTransactions: 5
-      }], monthly: [], weekday: [], historical: {} },
-      isLoading: false,
-      isError: false
-    } as any)
+    getDashboardMock.mockReturnValue(successfulQueryResult(
+      dashboardData(
+        { _id: 'latest', date: '2026-12-01' },
+        [{
+          _id: 'record-1',
+          date: '2026-12-01',
+          totalSales: 1000,
+          cashSales: 600,
+          cardSales: 400,
+          totalTransactions: 5
+        }]
+      )
+    ))
 
-    render(<MonthlySalesDashboard />)
+    renderDashboard()
 
     expect(
       screen.getByRole('heading', { name: 'Ventas de los últimos 7 días' })

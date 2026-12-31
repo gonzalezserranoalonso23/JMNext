@@ -1,4 +1,5 @@
 import { useGetDailyInformationDashboard } from '@/features/dailyInformation.features'
+import { Clock } from 'lucide-react'
 import { formatMoney } from '@/utils/commonFunctions'
 import { SalesCard, SalesFigures } from './SalesCard'
 import DashboardError from './DashboardError'
@@ -14,6 +15,7 @@ const HistoricalAveragesDashboard = () => {
     <SalesCard
       id="historical-averages-title"
       title="Promedios históricos"
+      icon={Clock}
       aside={
         <p className="text-sm text-muted-foreground">
           {historical?.registeredDays

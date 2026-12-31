@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { ChartColumnIncreasing, ChartLine } from 'lucide-react'
 import { useGetDailyInformationPages } from '@/features/dailyInformation.features'
 import { formatDate, mondayMexicoCity, sundayMexicoCity } from '@/utils/dateDisplay'
 import { formatMoney } from '@/utils/commonFunctions'
@@ -57,6 +58,7 @@ const WeeklySalesDashboard = () => {
       <SalesCard
         id="weekly-sales-title"
         title="Ventas de esta semana"
+        icon={ChartColumnIncreasing}
         aside={
           <p className="text-sm text-muted-foreground">
             {formatDate(from)} – {formatDate(to)}
@@ -87,7 +89,7 @@ const WeeklySalesDashboard = () => {
         />
       </SalesCard>
 
-      <SalesCard id="weekly-averages-title" title="Promedios">
+      <SalesCard id="weekly-averages-title" title="Promedios" icon={ChartLine}>
         <SalesFigures
           loading={isLoading}
           items={[

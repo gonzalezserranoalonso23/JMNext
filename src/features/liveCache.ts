@@ -1,6 +1,16 @@
 interface CatalogItem {
   _id?: unknown
-  [key: string]: unknown
+  categories?: unknown
+  suppliersName?: unknown
+  productName?: unknown
+  productDescription?: unknown
+  purchasePrice?: unknown
+  productPrice?: unknown
+  productStock?: unknown
+  minimumProductStock?: unknown
+  isActive?: unknown
+  supplier?: unknown
+  category?: unknown
 }
 
 interface Catalogs {

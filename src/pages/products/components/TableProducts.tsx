@@ -17,8 +17,17 @@ import {
   TableHead,
   TableCell
 } from '@/components/atoms/table'
+import type { ProductRecord } from '@/services/products.services'
 
-interface Product { _id: string; productName?: string; productDescription?: string; purchasePrice?: number; productPrice?: number; productStock?: number; minimumProductStock?: number; isActive?: boolean; supplier?: { suppliersName?: string; name?: string }; category?: { categories?: string } }
+const supplierName = (supplier: ProductRecord['supplier']) =>
+  typeof supplier === 'string'
+    ? supplier
+    : supplier?.suppliersName || supplier?.name || 'Sin proveedor'
+
+const categoryName = (category: ProductRecord['category']) =>
+  typeof category === 'string'
+    ? category
+    : category?.categories || 'Sin categoría'
 
 const useDesktopTable = () =>
   useSyncExternalStore(
@@ -44,7 +53,7 @@ const TableProducts = ({
   handleToggleActive,
   canManage = true,
   canDelete = true
-}: { products: Product[]; total?: number; hasNextPage?: boolean; fetchNextPage: () => void; isFetchingNextPage: boolean; isLoading: boolean; isError: boolean; handleUpdate: (product: Product) => void; handleDelete: (id: string) => void; handleToggleActive: (product: Product) => void; canManage?: boolean; canDelete?: boolean }) => {
+}: { products: ProductRecord[]; total?: number; hasNextPage?: boolean; fetchNextPage: () => void; isFetchingNextPage: boolean; isLoading: boolean; isError: boolean; handleUpdate: (product: ProductRecord) => void; handleDelete: (id: string) => void; handleToggleActive: (product: ProductRecord) => void; canManage?: boolean; canDelete?: boolean }) => {
   const tableContainerRef = useRef(null)
   const isDesktopTable = useDesktopTable()
   // Only the desktop table scrolls internally; on mobile the page scrolls.
@@ -108,8 +117,8 @@ const TableProducts = ({
                           : `shrink-0 ${
                               (product?.productStock ?? 0) <
                               (product?.minimumProductStock ?? 0)
-                                ? 'text-amber-400'
-                                : 'text-emerald-400'
+                                ? 'text-amber-700 dark:text-amber-300'
+                                : 'text-emerald-700 dark:text-emerald-400'
                             }`
                       }
                     >
@@ -137,7 +146,7 @@ const TableProducts = ({
                         {product?.isActive === false ? (
                           <X className="h-4 w-4 text-destructive" />
                         ) : (
-                          <Check className="h-4 w-4 text-emerald-400" />
+                          <Check className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                         )}
                         {product?.isActive === false
                           ? 'Desactivado'
@@ -149,9 +158,7 @@ const TableProducts = ({
                         Proveedor
                       </dt>
                       <dd className="break-words">
-                        {product?.supplier?.suppliersName ||
-                          product?.supplier?.name ||
-                          'Sin proveedor'}
+                        {supplierName(product?.supplier)}
                       </dd>
                     </div>
                     <div>
@@ -159,7 +166,7 @@ const TableProducts = ({
                         Categoría
                       </dt>
                       <dd className="break-words">
-                        {product?.category?.categories || 'Sin categoría'}
+                        {categoryName(product?.category)}
                       </dd>
                     </div>
                   </dl>
@@ -238,16 +245,14 @@ const TableProducts = ({
                         {formatQty(product?.productPrice)}
                       </p>
                       <p>
-                        {product?.supplier?.suppliersName ||
-                          product?.supplier?.name ||
-                          'Sin proveedor'}{' '}
-                        · {product?.category?.categories || 'Sin categoría'}
+                        {supplierName(product?.supplier)} ·{' '}
+                        {categoryName(product?.category)}
                       </p>
                       <p className="flex items-center gap-1">
                         {product?.isActive === false ? (
                           <X className="h-3.5 w-3.5 text-destructive" />
                         ) : (
-                          <Check className="h-3.5 w-3.5 text-emerald-400" />
+                          <Check className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
                         )}
                         {product?.isActive === false
                           ? 'Desactivado'
@@ -273,8 +278,8 @@ const TableProducts = ({
                         product?.productStock === 0
                           ? undefined
                           : (product?.productStock ?? 0) < (product?.minimumProductStock ?? 0)
-                            ? 'text-amber-400'
-                            : 'text-emerald-400'
+                            ? 'text-amber-700 dark:text-amber-300'
+                            : 'text-emerald-700 dark:text-emerald-400'
                       }
                     >
                       {formatQty(product?.productStock)}
@@ -287,10 +292,10 @@ const TableProducts = ({
                     {formatQty(product?.minimumProductStock)}
                   </TableCell>
                   <TableCell className="hidden lg:table-cell">
-                    <small>{product?.supplier?.suppliersName}</small>
+                    <small>{supplierName(product?.supplier)}</small>
                   </TableCell>
                   <TableCell className="hidden lg:table-cell">
-                    <small>{product?.category?.categories}</small>
+                    <small>{categoryName(product?.category)}</small>
                   </TableCell>
                   <TableCell className="hidden text-center lg:table-cell">
                     {product?.isActive === false ? (
@@ -300,7 +305,7 @@ const TableProducts = ({
                       />
                     ) : (
                       <Check
-                        className="h-5 w-5 text-emerald-400"
+                        className="h-5 w-5 text-emerald-700 dark:text-emerald-400"
                         aria-label="Activado"
                       />
                     )}

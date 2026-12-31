@@ -39,7 +39,7 @@ export const getMyAttendance = async ({
   from = '',
   to = ''
 } = {}): Promise<AttendancePage> => {
-  const { data } = await axios.get('/api/attendance/me', {
+  const { data } = await axios.get<AttendancePage>('/api/attendance/me', {
     params: {
       page,
       limit: 10,
@@ -51,22 +51,22 @@ export const getMyAttendance = async ({
 }
 
 export const getAttendanceDay = async (date: string): Promise<AttendanceDay> => {
-  const { data } = await axios.get('/api/attendance', { params: { date } })
+  const { data } = await axios.get<AttendanceDay>('/api/attendance', { params: { date } })
   return data
 }
 
 export const checkIn = async ({ latitude, longitude }: { latitude: number; longitude: number }) => {
-  const { data } = await axios.post('/api/attendance/check-in', {
-    latitude,
-    longitude
-  })
+  const { data } = await axios.post<AttendanceRecord>(
+    '/api/attendance/check-in',
+    { latitude, longitude }
+  )
   return data
 }
 
 export const checkOut = async ({ latitude, longitude }: { latitude: number; longitude: number }) => {
-  const { data } = await axios.post('/api/attendance/check-out', {
-    latitude,
-    longitude
-  })
+  const { data } = await axios.post<AttendanceRecord>(
+    '/api/attendance/check-out',
+    { latitude, longitude }
+  )
   return data
 }

@@ -20,10 +20,12 @@ import { useFormik } from 'formik'
 import { validateProduct } from '@/helpers/validations'
 import { useGetCategories } from '@/features/categories.features'
 import { useGetSuppliers } from '@/features/suppliers.features'
+import type { ProductRecord } from '@/services/products.services'
 
-interface Product { _id?: string; productName?: string; productDescription?: string; purchasePrice?: number; productPrice?: number; minimumProductStock?: number; productStock?: number; supplier?: string | { _id?: string; suppliersName?: string; name?: string }; category?: string | { _id?: string; categories?: string } }
 export interface ProductValues { productName: string; productDescription: string; purchasePrice: number | string; productPrice: number | string; minimumProductStock: number | string; productStock: number | string; supplier: string; category: string; [key: string]: string | number | null | undefined }
-const relationId = (value: Product['supplier']): string => typeof value === 'string' ? value : value?._id || ''
+const relationId = (
+  value: ProductRecord['supplier'] | ProductRecord['category']
+): string => typeof value === 'string' ? value : value?._id || ''
 
 const ModalProducts = ({
   product = null,
@@ -32,7 +34,7 @@ const ModalProducts = ({
   action,
   type,
   setUpdate
-}: { product?: Product | null; modalShow: boolean; handleClose: () => void; action: { mutate: (value: ProductValues | { id: string; body: ProductValues }, options?: { onSuccess?: () => void }) => void }; type: string; setUpdate: (value: boolean) => void }) => {
+}: { product?: Partial<ProductRecord> | null; modalShow: boolean; handleClose: () => void; action: { mutate: (value: ProductValues | { id: string; body: ProductValues }, options?: { onSuccess?: () => void }) => void }; type: string; setUpdate: (value: boolean) => void }) => {
   const { data: categories, isLoading: loadingCategories } = useGetCategories()
   const { data: suppliers, isLoading: loadingSuppliers } = useGetSuppliers()
 

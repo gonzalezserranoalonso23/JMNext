@@ -24,13 +24,15 @@ const action = () => ({ mutate: vi.fn(), isPending: false })
 
 describe('modales de captura', () => {
   it('daily information envía los importes para que el controlador calcule el total', () => {
-    const api = action()
+    const onSave = vi.fn()
+    const handleClose = vi.fn()
     render(
       <ModalDailyInformation
         modalShow
         record={null}
-        action={api}
-        handleClose={vi.fn()}
+        onSave={onSave}
+        isSaving={false}
+        handleClose={handleClose}
       />
     )
 
@@ -45,13 +47,14 @@ describe('modales de captura', () => {
     })
     fireEvent.click(screen.getByRole('button', { name: 'Guardar registro' }))
 
-    expect(api.mutate).toHaveBeenCalledWith(
+    expect(onSave).toHaveBeenCalledWith(
+      null,
       expect.objectContaining({
         cashSales: 100,
         cardSales: 50,
         totalTransactions: 3
       }),
-      expect.any(Object)
+      handleClose
     )
   })
 
@@ -120,7 +123,7 @@ describe('modales de captura', () => {
     render(
       <ScheduleModal
         open
-        user={{ username: 'usuario', fullName: 'Usuario Demo', schedule: {} }}
+        user={{ _id: 'user-1', username: 'usuario', fullName: 'Usuario Demo', schedule: {} }}
         onClose={onClose}
       />
     )

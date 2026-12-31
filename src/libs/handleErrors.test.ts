@@ -7,7 +7,7 @@ vi.mock('react-hot-toast', () => ({
 
 import { toast } from 'react-hot-toast'
 
-const setOnline = (value) => {
+const setOnline = (value: boolean) => {
   Object.defineProperty(navigator, 'onLine', {
     configurable: true,
     value

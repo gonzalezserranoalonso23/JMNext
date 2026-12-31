@@ -50,9 +50,25 @@ function CatalogModal({ paymentMode, item, types, users, close }: {
   const [dirty, setDirty] = useState(false)
   const queryClient = useQueryClient()
   const mutation = useMutation({
-    mutationFn: () => paymentMode
-      ? savePayment({ user, periodStart, periodEnd, items: items.map((entry) => ({ type_salary_hour: entry.type_salary_hour, hours: Number(entry.hours), amount: Number(entry.amount) })) }, item?._id)
-      : saveHourType({ type: type.trim(), amout: Number(rate) }, item?._id),
+    mutationFn: async (): Promise<void> => {
+      if (paymentMode) {
+        await savePayment(
+          {
+            user,
+            periodStart,
+            periodEnd,
+            items: items.map((entry) => ({
+              type_salary_hour: entry.type_salary_hour,
+              hours: Number(entry.hours),
+              amount: Number(entry.amount)
+            }))
+          },
+          item?._id
+        )
+        return
+      }
+      await saveHourType({ type: type.trim(), amout: Number(rate) }, item?._id)
+    },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['payroll'] })
       void queryClient.invalidateQueries({ queryKey: ['users', 'me'] })

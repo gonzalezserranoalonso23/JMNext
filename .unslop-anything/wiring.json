@@ -1,69 +1,958 @@
 {
   "version": 1,
   "targets": [
-    "src/pages/cash-vault/CashVault.tsx",
-    "src/components/organisms/CountRow.tsx",
-    "src/pages/cash-vault/CashVault.test.tsx"
+    "src/index.css",
+    "src/components/atoms/button.tsx",
+    "src/components/atoms/badge.tsx",
+    "src/components/organisms/MobileTabBar.tsx",
+    "src/pages/suppliers/components/SupplierPhone.tsx",
+    "src/pages/home/components/MonthlySalesProjectionDashboard.tsx",
+    "src/pages/products/components/TableProducts.tsx",
+    "src/pages/suppliers/components/SupplierActive.tsx",
+    "src/pages/users/components/IsAdminBadge.tsx",
+    "src/pages/reports/components/ReportsSalesAndMovements.tsx",
+    "src/pages/daily-information/components/SectionDailyInformation.tsx",
+    "src/pages/todolist/ToDoList.tsx",
+    "src/pages/record-movements/RecordMovements.tsx",
+    "src/pages/home/components/MonthlySalesTrendDashboard.tsx",
+    "src/pages/attendance/Attendance.tsx",
+    "src/pages/products/components/SectionProducts.tsx",
+    "src/pages/suppliers/components/SectionSuppliers.tsx",
+    "src/pages/users/SectionUsers.tsx",
+    "src/pages/home/components/DailyInformationDashboard.tsx",
+    "src/pages/home/components/MonthlySalesDashboard.tsx",
+    "src/pages/home/components/WeekdaySalesAveragesDashboard.tsx",
+    "src/pages/home/components/WeekdaySalesAveragesDashboard.test.tsx",
+    "src/pages/home/components/DashboardError.tsx",
+    "src/services/products.services.ts",
+    "src/pages/products/components/ModalProducts.tsx",
+    "src/types/dailyInformation.ts",
+    "src/pages/home/components/SalesByDayChart.tsx",
+    "src/pages/home/components/WeekdaySalesAverageChart.tsx"
   ],
   "items": [
     {
       "kind": "file",
-      "value": "src/pages/cash-vault/CashVault.tsx",
-      "file": "src/pages/cash-vault/CashVault.tsx",
+      "value": "src/index.css",
+      "file": "src/index.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/components/atoms/button.tsx",
+      "file": "src/components/atoms/button.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/components/atoms/badge.tsx",
+      "file": "src/components/atoms/badge.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/components/organisms/MobileTabBar.tsx",
+      "file": "src/components/organisms/MobileTabBar.tsx",
       "line": 1
     },
     {
       "kind": "handler",
-      "value": "onChange change",
-      "line": 51,
-      "file": "src/pages/cash-vault/CashVault.tsx"
+      "value": "onClick setOpenGroup",
+      "line": 100,
+      "file": "src/components/organisms/MobileTabBar.tsx"
     },
     {
       "kind": "handler",
-      "value": "onStep step",
-      "line": 51,
-      "file": "src/pages/cash-vault/CashVault.tsx"
+      "value": "onClick onNavigate",
+      "line": 129,
+      "file": "src/components/organisms/MobileTabBar.tsx"
     },
     {
       "kind": "handler",
-      "value": "onClick update.mutate",
-      "line": 54,
-      "file": "src/pages/cash-vault/CashVault.tsx"
+      "value": "onClick onNavigate",
+      "line": 155,
+      "file": "src/components/organisms/MobileTabBar.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPrimaryTab primary.some",
+      "line": 202,
+      "file": "src/components/organisms/MobileTabBar.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onOpenChange setMoreOpen",
+      "line": 224,
+      "file": "src/components/organisms/MobileTabBar.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onNavigate setMoreOpen",
+      "line": 250,
+      "file": "src/components/organisms/MobileTabBar.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick requestPermission",
+      "line": 265,
+      "file": "src/components/organisms/MobileTabBar.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setMoreOpen",
+      "line": 277,
+      "file": "src/components/organisms/MobileTabBar.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setMoreOpen",
+      "line": 307,
+      "file": "src/components/organisms/MobileTabBar.tsx"
     },
     {
       "kind": "id",
-      "value": "cash-vault-title",
-      "line": 38,
-      "file": "src/pages/cash-vault/CashVault.tsx"
+      "value": "mobile-more-dialog",
+      "line": 226,
+      "file": "src/components/organisms/MobileTabBar.tsx"
     },
     {
       "kind": "file",
-      "value": "src/components/organisms/CountRow.tsx",
-      "file": "src/components/organisms/CountRow.tsx",
+      "value": "src/pages/suppliers/components/SupplierPhone.tsx",
+      "file": "src/pages/suppliers/components/SupplierPhone.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/home/components/MonthlySalesProjectionDashboard.tsx",
+      "file": "src/pages/home/components/MonthlySalesProjectionDashboard.tsx",
       "line": 1
     },
     {
       "kind": "handler",
-      "value": "onClick onStep",
-      "line": 17,
-      "file": "src/components/organisms/CountRow.tsx"
+      "value": "onRetry refetch",
+      "line": 50,
+      "file": "src/pages/home/components/MonthlySalesProjectionDashboard.tsx"
     },
     {
-      "kind": "handler",
-      "value": "onChange onChange",
-      "line": 17,
-      "file": "src/components/organisms/CountRow.tsx"
-    },
-    {
-      "kind": "handler",
-      "value": "onClick onStep",
-      "line": 17,
-      "file": "src/components/organisms/CountRow.tsx"
+      "kind": "id",
+      "value": "monthly-sales-projection-title",
+      "line": 43,
+      "file": "src/pages/home/components/MonthlySalesProjectionDashboard.tsx"
     },
     {
       "kind": "file",
-      "value": "src/pages/cash-vault/CashVault.test.tsx",
-      "file": "src/pages/cash-vault/CashVault.test.tsx",
+      "value": "src/pages/products/components/TableProducts.tsx",
+      "file": "src/pages/products/components/TableProducts.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleUpdate",
+      "line": 171,
+      "file": "src/pages/products/components/TableProducts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleToggleActive",
+      "line": 182,
+      "file": "src/pages/products/components/TableProducts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleDelete",
+      "line": 187,
+      "file": "src/pages/products/components/TableProducts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleUpdate",
+      "line": 314,
+      "file": "src/pages/products/components/TableProducts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleToggleActive",
+      "line": 327,
+      "file": "src/pages/products/components/TableProducts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleDelete",
+      "line": 332,
+      "file": "src/pages/products/components/TableProducts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick fetchNextPage",
+      "line": 363,
+      "file": "src/pages/products/components/TableProducts.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/suppliers/components/SupplierActive.tsx",
+      "file": "src/pages/suppliers/components/SupplierActive.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/users/components/IsAdminBadge.tsx",
+      "file": "src/pages/users/components/IsAdminBadge.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/reports/components/ReportsSalesAndMovements.tsx",
+      "file": "src/pages/reports/components/ReportsSalesAndMovements.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleExport",
+      "line": 61,
+      "file": "src/pages/reports/components/ReportsSalesAndMovements.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setFrom",
+      "line": 81,
+      "file": "src/pages/reports/components/ReportsSalesAndMovements.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setTo",
+      "line": 95,
+      "file": "src/pages/reports/components/ReportsSalesAndMovements.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setFrom",
+      "line": 104,
+      "file": "src/pages/reports/components/ReportsSalesAndMovements.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "reports-title",
+      "line": 53,
+      "file": "src/pages/reports/components/ReportsSalesAndMovements.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "reports-from",
+      "line": 75,
+      "file": "src/pages/reports/components/ReportsSalesAndMovements.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "reports-to",
+      "line": 89,
+      "file": "src/pages/reports/components/ReportsSalesAndMovements.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/daily-information/components/SectionDailyInformation.tsx",
+      "file": "src/pages/daily-information/components/SectionDailyInformation.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleCreate",
+      "line": 86,
+      "file": "src/pages/daily-information/components/SectionDailyInformation.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSave handleSave",
+      "line": 96,
+      "file": "src/pages/daily-information/components/SectionDailyInformation.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setFrom",
+      "line": 113,
+      "file": "src/pages/daily-information/components/SectionDailyInformation.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setTo",
+      "line": 128,
+      "file": "src/pages/daily-information/components/SectionDailyInformation.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setFrom",
+      "line": 134,
+      "file": "src/pages/daily-information/components/SectionDailyInformation.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "daily-information-title",
+      "line": 82,
+      "file": "src/pages/daily-information/components/SectionDailyInformation.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "daily-information-from",
+      "line": 106,
+      "file": "src/pages/daily-information/components/SectionDailyInformation.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "daily-information-to",
+      "line": 121,
+      "file": "src/pages/daily-information/components/SectionDailyInformation.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/todolist/ToDoList.tsx",
+      "file": "src/pages/todolist/ToDoList.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleCreateTask",
+      "line": 160,
+      "file": "src/pages/todolist/ToDoList.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setTitle",
+      "line": 174,
+      "file": "src/pages/todolist/ToDoList.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setPriority",
+      "line": 179,
+      "file": "src/pages/todolist/ToDoList.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setAssignedTo",
+      "line": 191,
+      "file": "src/pages/todolist/ToDoList.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setDescription",
+      "line": 214,
+      "file": "src/pages/todolist/ToDoList.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setActiveTab",
+      "line": 229,
+      "file": "src/pages/todolist/ToDoList.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setActiveTab",
+      "line": 236,
+      "file": "src/pages/todolist/ToDoList.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleCompleteTask",
+      "line": 290,
+      "file": "src/pages/todolist/ToDoList.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleDeleteTask",
+      "line": 299,
+      "file": "src/pages/todolist/ToDoList.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange handleAssignTask",
+      "line": 326,
+      "file": "src/pages/todolist/ToDoList.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleReactivateTask",
+      "line": 392,
+      "file": "src/pages/todolist/ToDoList.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleDeleteTask",
+      "line": 401,
+      "file": "src/pages/todolist/ToDoList.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "tasks-title",
+      "line": 146,
+      "file": "src/pages/todolist/ToDoList.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "new-task-title",
+      "line": 157,
+      "file": "src/pages/todolist/ToDoList.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/record-movements/RecordMovements.tsx",
+      "file": "src/pages/record-movements/RecordMovements.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setFrom",
+      "line": 30,
+      "file": "src/pages/record-movements/RecordMovements.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setTo",
+      "line": 30,
+      "file": "src/pages/record-movements/RecordMovements.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onValueChange setFilterType",
+      "line": 30,
+      "file": "src/pages/record-movements/RecordMovements.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setEditing",
+      "line": 30,
+      "file": "src/pages/record-movements/RecordMovements.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onValueChange if",
+      "line": 30,
+      "file": "src/pages/record-movements/RecordMovements.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setEditing",
+      "line": 30,
+      "file": "src/pages/record-movements/RecordMovements.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setEditing",
+      "line": 30,
+      "file": "src/pages/record-movements/RecordMovements.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick saveEdit",
+      "line": 30,
+      "file": "src/pages/record-movements/RecordMovements.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setEditingId",
+      "line": 30,
+      "file": "src/pages/record-movements/RecordMovements.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick startEdit",
+      "line": 30,
+      "file": "src/pages/record-movements/RecordMovements.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick if",
+      "line": 30,
+      "file": "src/pages/record-movements/RecordMovements.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "movement-from",
+      "line": 30,
+      "file": "src/pages/record-movements/RecordMovements.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "movement-to",
+      "line": 30,
+      "file": "src/pages/record-movements/RecordMovements.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "movement-filter-type",
+      "line": 30,
+      "file": "src/pages/record-movements/RecordMovements.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/home/components/MonthlySalesTrendDashboard.tsx",
+      "file": "src/pages/home/components/MonthlySalesTrendDashboard.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onRetry refetch",
+      "line": 98,
+      "file": "src/pages/home/components/MonthlySalesTrendDashboard.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "monthly-sales-trend-title",
+      "line": 86,
+      "file": "src/pages/home/components/MonthlySalesTrendDashboard.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/attendance/Attendance.tsx",
+      "file": "src/pages/attendance/Attendance.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onPunch",
+      "line": 107,
+      "file": "src/pages/attendance/Attendance.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick fetchNextPage",
+      "line": 149,
+      "file": "src/pages/attendance/Attendance.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPunch punch",
+      "line": 259,
+      "file": "src/pages/attendance/Attendance.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setFrom",
+      "line": 272,
+      "file": "src/pages/attendance/Attendance.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setTo",
+      "line": 283,
+      "file": "src/pages/attendance/Attendance.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setDate",
+      "line": 378,
+      "file": "src/pages/attendance/Attendance.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onValueChange setUserId",
+      "line": 383,
+      "file": "src/pages/attendance/Attendance.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPunch confirmPunch",
+      "line": 428,
+      "file": "src/pages/attendance/Attendance.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "attendance-title",
+      "line": 249,
+      "file": "src/pages/attendance/Attendance.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "attendance-from",
+      "line": 267,
+      "file": "src/pages/attendance/Attendance.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "attendance-to",
+      "line": 278,
+      "file": "src/pages/attendance/Attendance.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "attendance-board-title",
+      "line": 365,
+      "file": "src/pages/attendance/Attendance.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "attendance-date",
+      "line": 373,
+      "file": "src/pages/attendance/Attendance.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "attendance-user",
+      "line": 384,
+      "file": "src/pages/attendance/Attendance.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "profile-punch",
+      "line": 418,
+      "file": "src/pages/attendance/Attendance.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/products/components/SectionProducts.tsx",
+      "file": "src/pages/products/components/SectionProducts.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleExport",
+      "line": 96,
+      "file": "src/pages/products/components/SectionProducts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleShow",
+      "line": 103,
+      "file": "src/pages/products/components/SectionProducts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setDataFilter",
+      "line": 111,
+      "file": "src/pages/products/components/SectionProducts.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "products-title",
+      "line": 88,
+      "file": "src/pages/products/components/SectionProducts.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "product-filter",
+      "line": 107,
+      "file": "src/pages/products/components/SectionProducts.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/suppliers/components/SectionSuppliers.tsx",
+      "file": "src/pages/suppliers/components/SectionSuppliers.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleShow",
+      "line": 62,
+      "file": "src/pages/suppliers/components/SectionSuppliers.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setDataFilter",
+      "line": 70,
+      "file": "src/pages/suppliers/components/SectionSuppliers.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "suppliers-title",
+      "line": 58,
+      "file": "src/pages/suppliers/components/SectionSuppliers.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "supplier-filter",
+      "line": 66,
+      "file": "src/pages/suppliers/components/SectionSuppliers.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/users/SectionUsers.tsx",
+      "file": "src/pages/users/SectionUsers.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleShowCreate",
+      "line": 89,
+      "file": "src/pages/users/SectionUsers.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setScheduleUser",
+      "line": 118,
+      "file": "src/pages/users/SectionUsers.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setSearch",
+      "line": 127,
+      "file": "src/pages/users/SectionUsers.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setScheduleUser",
+      "line": 162,
+      "file": "src/pages/users/SectionUsers.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleShowEdit",
+      "line": 169,
+      "file": "src/pages/users/SectionUsers.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleRevoke",
+      "line": 177,
+      "file": "src/pages/users/SectionUsers.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleDelete",
+      "line": 184,
+      "file": "src/pages/users/SectionUsers.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "users-title",
+      "line": 82,
+      "file": "src/pages/users/SectionUsers.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "user-filter",
+      "line": 123,
+      "file": "src/pages/users/SectionUsers.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/home/components/DailyInformationDashboard.tsx",
+      "file": "src/pages/home/components/DailyInformationDashboard.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setSelectedDate",
+      "line": 33,
+      "file": "src/pages/home/components/DailyInformationDashboard.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onRetry dailyQuery.refetch",
+      "line": 40,
+      "file": "src/pages/home/components/DailyInformationDashboard.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "daily-summary-title",
+      "line": 21,
+      "file": "src/pages/home/components/DailyInformationDashboard.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "daily-information-date",
+      "line": 27,
+      "file": "src/pages/home/components/DailyInformationDashboard.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/home/components/MonthlySalesDashboard.tsx",
+      "file": "src/pages/home/components/MonthlySalesDashboard.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onChange handleRangeChange",
+      "line": 81,
+      "file": "src/pages/home/components/MonthlySalesDashboard.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "monthly-sales-title",
+      "line": 64,
+      "file": "src/pages/home/components/MonthlySalesDashboard.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-by-day-range",
+      "line": 76,
+      "file": "src/pages/home/components/MonthlySalesDashboard.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/home/components/WeekdaySalesAveragesDashboard.tsx",
+      "file": "src/pages/home/components/WeekdaySalesAveragesDashboard.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setMetric",
+      "line": 24,
+      "file": "src/pages/home/components/WeekdaySalesAveragesDashboard.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "weekday-sales-averages-title",
+      "line": 13,
+      "file": "src/pages/home/components/WeekdaySalesAveragesDashboard.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/home/components/WeekdaySalesAveragesDashboard.test.tsx",
+      "file": "src/pages/home/components/WeekdaySalesAveragesDashboard.test.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/home/components/DashboardError.tsx",
+      "file": "src/pages/home/components/DashboardError.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onRetry",
+      "line": 17,
+      "file": "src/pages/home/components/DashboardError.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/services/products.services.ts",
+      "file": "src/services/products.services.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/products/components/ModalProducts.tsx",
+      "file": "src/pages/products/components/ModalProducts.tsx",
+      "line": 1
+    },
+    {
+      "kind": "field",
+      "value": "productName",
+      "line": 89,
+      "file": "src/pages/products/components/ModalProducts.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "productDescription",
+      "line": 98,
+      "file": "src/pages/products/components/ModalProducts.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "purchasePrice",
+      "line": 108,
+      "file": "src/pages/products/components/ModalProducts.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "productPrice",
+      "line": 119,
+      "file": "src/pages/products/components/ModalProducts.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "minimumProductStock",
+      "line": 131,
+      "file": "src/pages/products/components/ModalProducts.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "productStock",
+      "line": 142,
+      "file": "src/pages/products/components/ModalProducts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onOpenChange open",
+      "line": 74,
+      "file": "src/pages/products/components/ModalProducts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit formik.handleSubmit",
+      "line": 82,
+      "file": "src/pages/products/components/ModalProducts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onValueChange formik.setFieldValue",
+      "line": 155,
+      "file": "src/pages/products/components/ModalProducts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onValueChange formik.setFieldValue",
+      "line": 181,
+      "file": "src/pages/products/components/ModalProducts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleCloseUpdate",
+      "line": 206,
+      "file": "src/pages/products/components/ModalProducts.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "productName",
+      "line": 91,
+      "file": "src/pages/products/components/ModalProducts.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "productDescription",
+      "line": 100,
+      "file": "src/pages/products/components/ModalProducts.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "purchasePrice",
+      "line": 110,
+      "file": "src/pages/products/components/ModalProducts.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "productPrice",
+      "line": 121,
+      "file": "src/pages/products/components/ModalProducts.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "minimumProductStock",
+      "line": 133,
+      "file": "src/pages/products/components/ModalProducts.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "productStock",
+      "line": 144,
+      "file": "src/pages/products/components/ModalProducts.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "supplier",
+      "line": 159,
+      "file": "src/pages/products/components/ModalProducts.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "category",
+      "line": 185,
+      "file": "src/pages/products/components/ModalProducts.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/types/dailyInformation.ts",
+      "file": "src/types/dailyInformation.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/home/components/SalesByDayChart.tsx",
+      "file": "src/pages/home/components/SalesByDayChart.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/home/components/WeekdaySalesAverageChart.tsx",
+      "file": "src/pages/home/components/WeekdaySalesAverageChart.tsx",
       "line": 1
     }
   ]

@@ -4,18 +4,32 @@ import { notifyError } from '@/libs/handleErrors'
 import {
   createRecordMovement,
   deleteRecordMovement,
+  getRecordMovementSummary,
   getRecordMovements,
   updateRecordMovement,
+  type RecordMovementQuery,
   type RecordMovementInput
 } from '@/services/recordMovements.services'
 
 const queryKey = ['RecordMovements']
 
-export const useRecordMovements = ({ from = '', to = '', type = '', summary = false, enabled = true } = {}) =>
+export const useRecordMovements = ({
+  from = '',
+  to = '',
+  type = '',
+  enabled = true
+}: RecordMovementQuery & { enabled?: boolean } = {}) =>
   useQuery({
-    queryKey: [...queryKey, from, to, type, summary],
-    queryFn: () => getRecordMovements({ from, to, type, summary }),
+    queryKey: [...queryKey, from, to, type],
+    queryFn: () => getRecordMovements({ from, to, type }),
     enabled,
+    staleTime: 2 * 60_000
+  })
+
+export const useRecordMovementSummary = () =>
+  useQuery({
+    queryKey: [...queryKey, 'summary'],
+    queryFn: getRecordMovementSummary,
     staleTime: 2 * 60_000
   })
 

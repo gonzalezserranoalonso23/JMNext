@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { ChartColumnIncreasing } from 'lucide-react'
 import {
   useGetDailyInformationDashboard
 } from '@/features/dailyInformation.features'
@@ -11,11 +12,11 @@ import { formatMoney } from '@/utils/commonFunctions'
 import { Alert } from '@/components/atoms/alert'
 import SalesByDayChart from './SalesByDayChart'
 import { SalesCard, SalesFigures } from './SalesCard'
+import type { DailyInformationRecord } from '@/types/dailyInformation'
 
-interface SalesRecord { date: string; totalSales?: number; cashSales?: number; cardSales?: number; totalTransactions?: number }
 interface SalesTotals { totalSales: number; cashSales: number; cardSales: number; totalTransactions: number }
 
-export const monthlySalesReducer = (totals: SalesTotals, record: SalesRecord): SalesTotals => {
+export const monthlySalesReducer = (totals: SalesTotals, record: DailyInformationRecord): SalesTotals => {
   const numberOf = (value: unknown) => {
     const number = Number(value)
     return Number.isFinite(number) ? number : 0
@@ -47,7 +48,7 @@ const MonthlySalesDashboard = () => {
   const isLoading = dashboardLoading
   const isError = dashboardError
   const rangeRecords = useMemo(
-    () => records.filter((record: SalesRecord) => record.date >= from && record.date <= to),
+    () => records.filter((record) => record.date >= from && record.date <= to),
     [records, from, to]
   )
   const totals = useMemo(
@@ -63,6 +64,7 @@ const MonthlySalesDashboard = () => {
     <SalesCard
       id="monthly-sales-title"
       title={`Ventas de los últimos ${days} días`}
+      icon={ChartColumnIncreasing}
       headerClassName="w-full sm:flex-row sm:items-center sm:justify-between gap-3"
       aside={
         <div className="flex w-full min-w-0 items-center gap-3 sm:w-auto">
@@ -75,8 +77,7 @@ const MonthlySalesDashboard = () => {
             <select
               id="sales-by-day-range"
               aria-label="Rango de ventas"
-              className="h-7 w-full min-w-0 touch-manipulation rounded-md border border-input bg-transparent px-3 py-0 text-sm shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30"
-              style={{ height: '28px', minHeight: '28px' }}
+              className="h-11 w-full min-w-0 touch-manipulation rounded-md border border-input bg-transparent px-3 py-0 text-sm shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30"
               value={days}
               onChange={handleRangeChange}
             >

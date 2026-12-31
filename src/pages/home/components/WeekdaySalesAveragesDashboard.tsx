@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { CalendarDays } from 'lucide-react'
 import { useGetDailyInformationDashboard } from '@/features/dailyInformation.features'
 import { SalesCard } from './SalesCard'
 import WeekdaySalesAverageChart from './WeekdaySalesAverageChart'
@@ -13,13 +14,13 @@ const WeekdaySalesAveragesDashboard = () => {
       id="weekday-sales-averages-title"
       className="min-w-0"
       title={`Promedio de ${isTransactions ? 'transacciones' : 'ventas'} por día de la semana`}
+      icon={CalendarDays}
       aside={
         <label className="flex w-full min-w-0 flex-col gap-1 text-sm text-muted-foreground sm:w-48">
           <span className="sr-only">Tipo de promedio</span>
           <select
             aria-label="Tipo de promedio"
-            className="h-7 w-full min-w-0 touch-manipulation rounded-md border border-input bg-transparent px-3 py-0 text-sm shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30"
-            style={{ height: '28px', minHeight: '28px' }}
+            className="h-11 w-full min-w-0 touch-manipulation rounded-md border border-input bg-transparent px-3 py-0 text-sm shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30"
             value={metric}
             onChange={(event) => setMetric(event.target.value)}
           >

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import {
   useGetDailyInformation
 } from '@/features/dailyInformation.features'
+import { CalendarDays } from 'lucide-react'
 import { Input } from '@/components/atoms/input'
 import { formatMoney } from '@/utils/commonFunctions'
 import { SalesCard, SalesFigures } from './SalesCard'
@@ -20,14 +21,14 @@ const DailyInformationDashboard = () => {
     <SalesCard
       id="daily-summary-title"
       title="Ventas por día"
+      icon={CalendarDays}
       headerClassName="w-full flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between"
       aside={
         <div className="w-full min-w-0 sm:w-48 sm:shrink-0">
           <Input
             id="daily-information-date"
             aria-label="Fecha"
-            className="h-7 py-0 text-sm"
-            style={{ height: '28px', minHeight: '28px' }}
+            className="h-11 py-0 text-sm"
             type="date"
             value={selected}
             onChange={(event) => setSelectedDate(event.target.value)}

@@ -21,17 +21,40 @@ export interface PaymentInput {
   items: { type_salary_hour: string; hours: number; amount: number }[]
 }
 export const getHourTypes = async (): Promise<HourType[]> =>
-  (await axios.get('/api/hour-types')).data
+  (await axios.get<HourType[]>('/api/hour-types')).data
 
-export const getPayments = async (page: number): Promise<{
-  data: Payment[]; total: number; hasNextPage: boolean
-}> => (await axios.get('/api/payment-history', { params: { page, limit: 20 } })).data
+export interface PaymentPage {
+  data: Payment[]
+  total: number
+  hasNextPage: boolean
+}
 
-export const saveHourType = async (body: Omit<HourType, '_id'>, id?: string) =>
-  (id ? await axios.put(`/api/hour-types/${id}`, body) : await axios.post('/api/hour-types', body)).data
+export const getPayments = async (page: number): Promise<PaymentPage> =>
+  (
+    await axios.get<PaymentPage>('/api/payment-history', {
+      params: { page, limit: 20 }
+    })
+  ).data
 
-export const savePayment = async (body: PaymentInput, id?: string) =>
-  (id ? await axios.put(`/api/payment-history/${id}`, body) : await axios.post('/api/payment-history', body)).data
+export const saveHourType = async (
+  body: Omit<HourType, '_id'>,
+  id?: string
+): Promise<HourType> =>
+  (
+    id
+      ? await axios.put<HourType>(`/api/hour-types/${id}`, body)
+      : await axios.post<HourType>('/api/hour-types', body)
+  ).data
+
+export const savePayment = async (
+  body: PaymentInput,
+  id?: string
+): Promise<Payment> =>
+  (
+    id
+      ? await axios.put<Payment>(`/api/payment-history/${id}`, body)
+      : await axios.post<Payment>('/api/payment-history', body)
+  ).data
 
 export const markPaymentPaid = async (id: string) =>
-  (await axios.patch(`/api/payment-history/${id}/paid`)).data
+  (await axios.patch<Payment>(`/api/payment-history/${id}/paid`)).data

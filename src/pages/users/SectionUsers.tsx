@@ -86,7 +86,9 @@ const SectionUsers = () => {
             Gestión de cuentas del sistema
           </p>
         </div>
-        <Button size="sm" onClick={handleShowCreate}>+ Nuevo Usuario</Button>
+        <Button size="sm" className="h-11" onClick={handleShowCreate}>
+          + Nuevo Usuario
+        </Button>
       </header>
 
       {/* Modal */}

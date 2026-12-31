@@ -40,7 +40,7 @@ const priorityBorder: Record<string, string> = {
 }
 const priorityBadge: Record<string, string> = {
   low: 'text-muted-foreground',
-  medium: 'text-amber-400',
+  medium: 'text-amber-700 dark:text-amber-300',
   high: 'text-destructive'
 }
 
@@ -201,7 +201,12 @@ export const TaskBoard = () => {
                   ))}
                 </select>
               )}
-              <Button type="submit" size="sm" disabled={createTask.isPending}>
+              <Button
+                type="submit"
+                size="sm"
+                className="h-11"
+                disabled={createTask.isPending}
+              >
                 {createTask.isPending ? '...' : '+ Agregar'}
               </Button>
             </div>
@@ -285,7 +290,7 @@ export const TaskBoard = () => {
                             <Button
                               variant="outline"
                               size="icon"
-                              className="text-emerald-400"
+                              className="text-emerald-700 dark:text-emerald-400"
                               aria-label="Marcar como completada"
                               onClick={() => handleCompleteTask(task._id)}
                               title="Marcar como completada"

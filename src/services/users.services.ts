@@ -50,27 +50,34 @@ export interface UserQuery {
   signal?: AbortSignal
 }
 
-export const login = (values: { username: string; password: string }) => publicApi.post('/api/users/login', values)
+export interface LoginResponse {
+  token: string
+  username: string
+  isAdmin: boolean
+}
 
-export const logout = () => axios.post('/api/users/logout')
+export const login = (values: { username: string; password: string }) =>
+  publicApi.post<LoginResponse>('/api/users/login', values)
+
+export const logout = () => axios.post<void>('/api/users/logout')
 
 export const revokeUserSessions = async (id: string) => {
-  const { data } = await axios.post(`/api/users/${id}/logout`)
+  const { data } = await axios.post<{ message: string }>(`/api/users/${id}/logout`)
   return data
 }
 
 export const getAssignableUsers = async (): Promise<UserRecord[]> => {
-  const { data } = await axios.get('/api/users/assignable')
+  const { data } = await axios.get<UserRecord[]>('/api/users/assignable')
   return data
 }
 
 export const getCurrentUser = async (): Promise<UserRecord> => {
-  const { data } = await axios.get('/api/users/me')
+  const { data } = await axios.get<UserRecord>('/api/users/me')
   return data
 }
 
 export const getUsersPage = async ({ page, limit, search, signal }: UserQuery): Promise<UserPage> => {
-  const { data } = await axios.get('/api/users', {
+  const { data } = await axios.get<UserPage>('/api/users', {
     signal,
     params: { page, limit, ...(search ? { search } : {}) }
   })
@@ -80,16 +87,22 @@ export const getUsersPage = async ({ page, limit, search, signal }: UserQuery): 
 const withoutEmail = ({ email: _email, ...user }: UserInput): Omit<UserInput, 'email'> => user
 
 export const registerUser = async (userData: UserInput) => {
-  const { data } = await axios.post('/api/users/register', withoutEmail(userData))
+  const { data } = await axios.post<UserRecord>(
+    '/api/users/register',
+    withoutEmail(userData)
+  )
   return data
 }
 
 export const updateUser = async (id: string, userData: UserInput) => {
-  const { data } = await axios.put(`/api/users/${id}`, withoutEmail(userData))
+  const { data } = await axios.put<UserRecord>(
+    `/api/users/${id}`,
+    withoutEmail(userData)
+  )
   return data
 }
 
 export const deleteUser = async (id: string) => {
-  const { data } = await axios.delete(`/api/users/${id}`)
+  const { data } = await axios.delete<{ message: string }>(`/api/users/${id}`)
   return data
 }

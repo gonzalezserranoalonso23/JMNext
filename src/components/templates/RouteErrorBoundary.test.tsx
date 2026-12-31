@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import RouteErrorBoundary from './RouteErrorBoundary'
 
-const QuietBoom = ({ message }) => {
+const QuietBoom = ({ message }: { message: string }) => {
   throw new Error(message)
 }
 

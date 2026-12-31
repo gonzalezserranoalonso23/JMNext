@@ -130,7 +130,7 @@ const ReportsSalesAndMovements = () => {
             isFetchingNextPage={isFetchingNextPage}
           />
         ) : (
-          <Alert className="text-amber-400">
+          <Alert className="text-amber-700 dark:text-amber-300">
             No hay información de ventas registrada
           </Alert>
         )}

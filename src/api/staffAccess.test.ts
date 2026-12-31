@@ -4,9 +4,11 @@ import User from './models/users.model'
 import { RELEASE_VERSION } from './config/release'
 import { dispatchNativeApi } from './native'
 import { getNavLinks, splitMobileTabs } from '@/components/organisms/navLinks'
+import type { ApiController, ApiResponse } from './types'
 
 vi.mock('./controllers/products.controller', () => {
-  const handler = (_req, res) => res.status(200).json({ ok: true })
+  const handler: ApiController = (_req, res) =>
+    res.status(200).json({ ok: true })
   return {
     getProduct: handler,
     getProducts: handler,
@@ -16,7 +18,8 @@ vi.mock('./controllers/products.controller', () => {
   }
 })
 vi.mock('./controllers/suppliers.controller', () => {
-  const handler = (_req, res) => res.status(200).json({ ok: true })
+  const handler: ApiController = (_req, res) =>
+    res.status(200).json({ ok: true })
   return {
     getSupplier: handler,
     getSuppliers: handler,
@@ -26,22 +29,41 @@ vi.mock('./controllers/suppliers.controller', () => {
   }
 })
 vi.mock('./controllers/supplierSchedule.controller', () => ({
-  getTodaySuppliers: (_req, res) =>
+  getTodaySuppliers: (_req: Parameters<ApiController>[0], res: ApiResponse) =>
     res.status(200).json({ orders: [], deliveries: [] })
 }))
 
+const response = () => {
+  const value = {
+    status: vi.fn().mockReturnThis(),
+    json: vi.fn(),
+    end: vi.fn(),
+    setHeader: vi.fn(),
+    redirect: vi.fn(),
+    headersSent: false
+  }
+  return value satisfies ApiResponse
+}
+
+const secret = 'staff-access-test-secret'
+const token = () => jwt.sign({
+  id: 'staff',
+  sv: RELEASE_VERSION,
+  tv: 0,
+  isAdmin: true
+}, secret)
+
 beforeEach(() => {
-  vi.spyOn(jwt, 'verify').mockReturnValue({
-    id: 'staff',
-    sv: RELEASE_VERSION,
-    tv: 0
-  } as any)
+  process.env.SECURITY_JM = secret
   vi.spyOn(User, 'findAuthState').mockResolvedValue({
     isAdmin: false,
     tokenVersion: 0
   })
 })
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+  vi.restoreAllMocks()
+  delete process.env.SECURITY_JM
+})
 
 it.each([
   ['PUT', 'products/id', 200],
@@ -57,14 +79,14 @@ it.each([
   ['GET', 'users', 403],
   ['GET', 'payment-history', 403]
 ])('staff permission: %s %s => %s', async (method, path, status) => {
-  const res = { status: vi.fn().mockReturnThis(), json: vi.fn() }
+  const res = response()
   await dispatchNativeApi(
     {
       method,
       url: `/api/${path}`,
-      headers: { authorization: 'Bearer token' }
-    } as any,
-    res as any
+      headers: { authorization: `Bearer ${token()}` }
+    },
+    res
   )
   expect(res.status).toHaveBeenCalledWith(status)
 })
@@ -83,9 +105,6 @@ it('shows operational staff links and nests Users under admin Reports', () => {
   expect(splitMobileTabs(links, false).primary).toHaveLength(4)
   const admin = getNavLinks(true)
   expect(admin.some((link) => link.to === '/users')).toBe(false)
-  expect(
-    admin
-      .find((link) => link.label === 'Reportes')
-      .children.some((link) => link.to === '/users')
-  ).toBe(true)
+  const reports = admin.find((link) => link.label === 'Reportes')
+  expect(reports?.children?.some((link) => link.to === '/users')).toBe(true)
 })

@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from './dialog'
 
-const Harness = ({ onClose }) => {
+const Harness = ({ onClose }: { onClose: () => void }) => {
   const [open, setOpen] = useState(true)
   return (
     <Dialog

@@ -1,4 +1,3 @@
-import type { NextApiRequest, NextApiResponse } from 'next'
 import jwt from 'jsonwebtoken'
 import {
   getMyAttendance,
@@ -90,7 +89,14 @@ import {
   updateRecordMovement
 } from './controllers/recordMovements.controller'
 import { getCashVault, updateCashVault } from './controllers/cashVault.controller'
-import type { ApiController, AuthClaims, NativeRequest } from './types'
+import { asRecord } from './types'
+import type {
+  ApiController,
+  ApiResponse,
+  AuthClaims,
+  NativeApiRequest,
+  NativeRequest
+} from './types'
 
 interface Route {
   method: string
@@ -238,14 +244,14 @@ const routes: Route[] = [
   route('PATCH', 'chat/messages/read', readChatMessages, { auth: true })
 ]
 
-const pathFromRequest = (req: NextApiRequest) => {
+const pathFromRequest = (req: Pick<NativeApiRequest, 'url'>) => {
   const pathname = req.url?.split('?')[0] || ''
   return pathname.replace(/^\/api\/?/, '').replace(/\/+$/, '')
 }
 
 const runAuth = async (
   req: NativeRequest,
-  res: NextApiResponse,
+  res: ApiResponse,
   admin: boolean
 ) => {
   const authorization = Array.isArray(req.headers.authorization)
@@ -294,8 +300,8 @@ const runAuth = async (
 }
 
 export const dispatchNativeApi = async (
-  req: NextApiRequest,
-  res: NextApiResponse
+  req: NativeApiRequest,
+  res: ApiResponse
 ) => {
   const path = pathFromRequest(req)
   const match = routes.find(
@@ -306,8 +312,17 @@ export const dispatchNativeApi = async (
     return res.status(404).json({ message: 'Ruta no encontrada' })
   }
 
-  const nativeReq = req as unknown as NativeRequest
-  nativeReq.params = {}
+  const nativeReq: NativeRequest = {
+    method: req.method,
+    url: req.url,
+    headers: req.headers,
+    body: asRecord(req.body),
+    query: req.query || {},
+    params: {},
+    user: { id: '', sv: RELEASE_VERSION },
+    userId: '',
+    isAdmin: false
+  }
   const parameterMatch = match.pattern.exec(path)
   if (parameterMatch?.[1]) nativeReq.params.id = parameterMatch[1]
 

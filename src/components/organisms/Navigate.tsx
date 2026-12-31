@@ -1,10 +1,12 @@
 import { lazy, Suspense, useEffect, useId, useRef, useState, type MouseEvent, type RefObject } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from '@/lib/router'
 import { Bell, ChevronDown } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
 import { Button } from '@/components/atoms/button'
 import { Badge } from '@/components/atoms/badge'
 import { cn } from '@/lib/utils'
 import { toast } from 'react-hot-toast'
+import { notifyError } from '@/libs/handleErrors'
 import { useAuthStore } from '@/store/auth'
 import { useGetCurrentUser } from '@/features/users.features'
 import { useGetPendingTasks } from '@/features/tasks.features'
@@ -39,7 +41,7 @@ const navItemClass = (active: boolean) => {
     'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
   if (active) {
     tone =
-      "font-semibold text-primary after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary after:content-['']"
+      "font-semibold text-accent-foreground after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary after:content-['']"
   }
   return cn(
     'relative inline-flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 2xl:px-2.5',
@@ -49,7 +51,7 @@ const navItemClass = (active: boolean) => {
 
 const menuItemClass = (isActive: boolean) => {
   let tone = 'text-foreground hover:bg-accent hover:text-accent-foreground'
-  if (isActive) tone = 'font-semibold text-primary'
+  if (isActive) tone = 'font-semibold text-accent-foreground'
   return cn(
     'flex min-h-10 items-center gap-2 rounded-md px-3 text-sm font-medium',
     tone
@@ -222,23 +224,30 @@ const Navigate = () => {
   const logOut = useAuthStore((state) => state.logOut)
   const isAdmin = useAuthStore((state) => state.isAdmin)
   const { data: me } = useGetCurrentUser()
-  const [chatUnreadCount, setChatUnreadCount] = useState(0)
+  const unreadQuery = useQuery({
+    queryKey: ['Chat', 'unread'],
+    queryFn: getChatUnread,
+    staleTime: 30_000,
+    refetchInterval: 30_000,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: false
+  })
+  const unreadErrorReported = useRef(false)
   useEffect(() => {
-    let cancelled = false
-    const refresh = () => {
-      getChatUnread()
-        .then((data) => {
-          if (!cancelled) setChatUnreadCount(Number(data?.count) || 0)
-        })
-        .catch(() => {})
+    if (!unreadQuery.isError) {
+      unreadErrorReported.current = false
+      return
     }
-    refresh()
-    const timer = window.setInterval(refresh, 30_000)
-    return () => {
-      cancelled = true
-      window.clearInterval(timer)
+    if (!unreadErrorReported.current && unreadQuery.error) {
+      unreadErrorReported.current = true
+      notifyError(unreadQuery.error, 'No se pudieron actualizar los mensajes no leídos')
     }
-  }, [])
+  }, [unreadQuery.error, unreadQuery.isError])
+  const unreadCount = unreadQuery.data?.count
+  const chatUnreadCount =
+    typeof unreadCount === 'number' && Number.isFinite(unreadCount)
+      ? Math.max(0, unreadCount)
+    : 0
   const shouldLoadPendingTasks =
     pathname === '/home' || pathname === '/todolist'
   const { tasks: pendingTasks, total: pendingCount } = useGetPendingTasks({

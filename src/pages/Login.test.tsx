@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import Login from './Login'
 
 vi.mock('@/store/auth', () => ({
-  useAuthStore: (selector) =>
+  useAuthStore: (selector: (state: { auth: string | null; logOut: () => void }) => unknown) =>
     selector({
       auth: null,
       logOut: vi.fn()

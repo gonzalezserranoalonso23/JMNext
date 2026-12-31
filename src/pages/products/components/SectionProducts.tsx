@@ -100,7 +100,11 @@ const SectionProducts = () => {
           >
             {isExporting ? 'Exportando...' : 'Exportar a Excel'}
           </Button>
-          {fullAccess && <Button size="sm" onClick={handleShow}>+ Crear Producto</Button>}
+          {fullAccess && (
+            <Button size="sm" className="h-11" onClick={handleShow}>
+              + Crear Producto
+            </Button>
+          )}
         </div>
       </header>
         <FormFilter

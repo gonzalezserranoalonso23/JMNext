@@ -1,12 +1,15 @@
 import { useMemo } from 'react'
+import { TrendingUp } from 'lucide-react'
 import { useGetDailyInformationDashboard } from '@/features/dailyInformation.features'
 import Skeleton from '@/components/atoms/skeleton'
 import { formatMoney } from '@/utils/commonFunctions'
 import { formatDate, isoDay } from '@/utils/dateDisplay'
 import { SalesCard } from './SalesCard'
 import DashboardError from './DashboardError'
-
-interface SalesRecord { date: string; totalSales?: number }
+import type {
+  DailyInformationRecord,
+  DailySalesRecord
+} from '@/types/dailyInformation'
 
 const numberOf = (value: unknown) => {
   const number = Number(value)
@@ -19,8 +22,11 @@ const previousMonth = (month: string) => {
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`
 }
 
-export const monthlySalesTrend = (records: SalesRecord[]) => {
-  const recordsByMonth = new Map<string, { day: number; record: SalesRecord }[]>()
+export const monthlySalesTrend = (records: DailySalesRecord[]) => {
+  const recordsByMonth = new Map<
+    string,
+    { day: number; record: DailySalesRecord }[]
+  >()
   let latestDay = ''
 
   records.forEach((record) => {
@@ -85,6 +91,7 @@ const MonthlySalesTrendDashboard = () => {
       id="monthly-sales-trend-title"
       className="min-w-0"
       title="Tendencia mensual"
+      icon={TrendingUp}
       aside={
         <p className="text-sm text-muted-foreground">
           Acumulado al día {trend.elapsedDay || '—'} · promedio de 2 meses
@@ -124,7 +131,9 @@ const MonthlySalesTrendDashboard = () => {
           </div>
           <div
             className={`col-span-2 min-w-0 sm:col-span-1 ${
-              isGrowth ? 'text-emerald-600' : 'text-destructive'
+              isGrowth
+                ? 'text-emerald-700 dark:text-emerald-400'
+                : 'text-destructive'
             }`}
             aria-label={isGrowth ? 'Crecimiento mensual' : 'Decremento mensual'}
           >

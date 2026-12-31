@@ -14,6 +14,7 @@ const DashboardError = ({ message, onRetry, isRetrying = false }: DashboardError
       type="button"
       variant="outline"
       size="sm"
+      className="h-11"
       onClick={onRetry}
       disabled={isRetrying}
       aria-label={`Reintentar: ${message}`}

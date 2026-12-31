@@ -2,6 +2,9 @@ import axios from '@/libs/axios'
 
 type PushError = { publicMessage?: string; response?: { data?: { message?: string }; status?: number } }
 type PreparedPush = { registration: ServiceWorkerRegistration; publicKey: string; applicationServerKey: Uint8Array }
+interface VapidPublicKeyResponse {
+  publicKey: string
+}
 
 const urlBase64ToUint8Array = (base64String: string) => {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4)
@@ -27,7 +30,9 @@ const keyError = (message: string) => {
 
 const getVapidPublicKey = async () => {
   try {
-    const { data } = await axios.get('/api/push/vapid-public-key')
+    const { data } = await axios.get<VapidPublicKeyResponse>(
+      '/api/push/vapid-public-key'
+    )
     const publicKey = String(data?.publicKey || '').trim()
     if (urlBase64ToUint8Array(publicKey).length !== 65) {
       throw keyError('La clave pública de notificaciones no es válida')
@@ -43,7 +48,10 @@ const getVapidPublicKey = async () => {
 }
 
 const savePushSubscription = async (subscription: PushSubscriptionJSON) => {
-  const { data } = await axios.post('/api/push/subscribe', subscription)
+  const { data } = await axios.post<void>(
+    '/api/push/subscribe',
+    subscription
+  )
   return data
 }
 

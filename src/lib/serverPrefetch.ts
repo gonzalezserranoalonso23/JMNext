@@ -1,15 +1,12 @@
 import type { GetServerSidePropsContext } from 'next'
 import { QueryClient, dehydrate } from '@tanstack/react-query'
-import { addCalendarDays, todayMexicoCity } from '@/utils/dateDisplay'
+import { todayMexicoCity } from '@/utils/dateDisplay'
+import type { DailyInformationDashboardData } from '@/types/dailyInformation'
 
 type ServerQueryContext = GetServerSidePropsContext
 interface InfinitePage {
   hasNextPage?: boolean
   page?: number
-}
-
-interface DailyInformationPage {
-  data?: Array<{ date?: unknown }>
 }
 const SSR_PREFETCH_TIMEOUT_MS = 2_000
 
@@ -102,33 +99,14 @@ export const getDehydratedRouteState = async (
       getRouteJson('/api/suppliers/today')
     )
     const dashboard = isAdmin
-      ? (async () => {
-          try {
-            const page = await getRouteJson<DailyInformationPage>(
-              '/api/daily-information?page=1&limit=100'
+      ? prefetch(
+          queryClient,
+          ['DailyInformation', 'dashboard'],
+          () =>
+            getRouteJson<DailyInformationDashboardData>(
+              '/api/daily-information/dashboard'
             )
-            const records = Array.isArray(page?.data) ? page.data : []
-            queryClient.setQueryData(['DailyInformation', 'historical'], records)
-            const latest = records
-              .map((record) => String(record?.date || '').slice(0, 10))
-              .filter(Boolean)
-              .sort()
-              .at(-1) || ''
-            if (latest) {
-              const from = addCalendarDays(latest, -6)
-              await prefetch(
-                queryClient,
-                ['DailyInformation', 'chart', from, latest],
-                () =>
-                  getRouteJson(
-                    `/api/daily-information/chart?from=${from}&to=${latest}`
-                  )
-              )
-            }
-          } catch {
-            // Dashboard queries can retry in the browser when SSR data is unavailable.
-          }
-        })()
+        )
       : Promise.resolve()
     await Promise.all([tasks, suppliers, dashboard])
   }

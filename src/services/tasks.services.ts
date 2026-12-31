@@ -49,7 +49,7 @@ export interface TaskMutationInput {
 }
 
 export const getPendingTasks = async ({ page, limit, signal }: TaskQuery): Promise<TaskPage> => {
-  const { data } = await axios.get('/api/tasks/pending', {
+  const { data } = await axios.get<TaskPage>('/api/tasks/pending', {
     signal,
     params: { page, limit }
   })
@@ -57,7 +57,7 @@ export const getPendingTasks = async ({ page, limit, signal }: TaskQuery): Promi
 }
 
 export const getCompletedTasks = async ({ page, limit, signal }: TaskQuery): Promise<TaskPage> => {
-  const { data } = await axios.get('/api/tasks/completed', {
+  const { data } = await axios.get<TaskPage>('/api/tasks/completed', {
     signal,
     params: { page, limit }
   })
@@ -65,16 +65,16 @@ export const getCompletedTasks = async ({ page, limit, signal }: TaskQuery): Pro
 }
 
 export const createTask = async (taskData: TaskInput): Promise<Task> => {
-  const { data } = await axios.post('/api/tasks', taskData)
+  const { data } = await axios.post<Task>('/api/tasks', taskData)
   return data
 }
 
 export const updateTask = async (id: string, taskData: TaskUpdateInput): Promise<Task> => {
-  const { data } = await axios.put(`/api/tasks/${id}`, taskData)
+  const { data } = await axios.put<Task>(`/api/tasks/${id}`, taskData)
   return data
 }
 
 export const deleteTask = async (id: string): Promise<{ message: string }> => {
-  const { data } = await axios.delete(`/api/tasks/${id}`)
+  const { data } = await axios.delete<{ message: string }>(`/api/tasks/${id}`)
   return data
 }

@@ -3,11 +3,35 @@ import jwt from 'jsonwebtoken'
 import User from './models/users.model'
 import { RELEASE_VERSION } from './config/release'
 import { dispatchNativeApi } from './native'
+import type { ApiController, ApiResponse } from './types'
 
 vi.mock('./controllers/payroll.controller', () => {
-  const handler = (_req, res) => res.status(200).json({ ok: true })
+  const handler: ApiController = (_req, res) =>
+    res.status(200).json({ ok: true })
   return { getHourTypes: handler, saveHourType: handler, getPayments: handler, savePayment: handler, markPaymentPaid: handler }
 })
+
+const secret = 'payroll-access-test-secret'
+
+const token = () =>
+  jwt.sign({
+    id: 'admin',
+    sv: RELEASE_VERSION,
+    tv: 0,
+    isAdmin: true
+  }, secret)
+
+const response = () => {
+  const value = {
+    status: vi.fn().mockReturnThis(),
+    json: vi.fn(),
+    end: vi.fn(),
+    setHeader: vi.fn(),
+    redirect: vi.fn(),
+    headersSent: false
+  }
+  return value satisfies ApiResponse
+}
 
 const routes = [['GET', 'hour-types'], ...['payment-history'].flatMap((path) => [
   ['GET', path], ['POST', path], ['PATCH', `${path}/507f1f77bcf86cd799439011/paid`], ['PUT', `${path}/507f1f77bcf86cd799439011`]
@@ -15,27 +39,30 @@ const routes = [['GET', 'hour-types'], ...['payment-history'].flatMap((path) => 
 
 describe('payroll API permissions', () => {
   beforeEach(() => {
-    vi.spyOn(jwt, 'verify').mockReturnValue({ id: 'admin', sv: RELEASE_VERSION, tv: 0, isAdmin: true } as any)
+    process.env.SECURITY_JM = secret
   })
-  afterEach(() => vi.restoreAllMocks())
+  afterEach(() => {
+    vi.restoreAllMocks()
+    delete process.env.SECURITY_JM
+  })
 
   it.each(routes)('rejects unauthenticated %s %s', async (method, path) => {
-    const res = { status: vi.fn().mockReturnThis(), json: vi.fn() }
-    await dispatchNativeApi({ method, url: `/api/${path}`, headers: {} } as any, res as any)
+    const res = response()
+    await dispatchNativeApi({ method, url: `/api/${path}`, headers: {} }, res)
     expect(res.status).toHaveBeenCalledWith(401)
   })
 
   it.each(routes)('rejects staff even with stale admin claims: %s %s', async (method, path) => {
     vi.spyOn(User, 'findAuthState').mockResolvedValue({ isAdmin: false, tokenVersion: 0 })
-    const res = { status: vi.fn().mockReturnThis(), json: vi.fn() }
-    await dispatchNativeApi({ method, url: `/api/${path}`, headers: { authorization: 'Bearer token' } } as any, res as any)
+    const res = response()
+    await dispatchNativeApi({ method, url: `/api/${path}`, headers: { authorization: `Bearer ${token()}` } }, res)
     expect(res.status).toHaveBeenCalledWith(403)
   })
 
   it.each(routes)('allows admins: %s %s', async (method, path) => {
     vi.spyOn(User, 'findAuthState').mockResolvedValue({ isAdmin: true, tokenVersion: 0 })
-    const res = { status: vi.fn().mockReturnThis(), json: vi.fn() }
-    await dispatchNativeApi({ method, url: `/api/${path}`, headers: { authorization: 'Bearer token' } } as any, res as any)
+    const res = response()
+    await dispatchNativeApi({ method, url: `/api/${path}`, headers: { authorization: `Bearer ${token()}` } }, res)
     expect(res.status).toHaveBeenCalledWith(200)
   })
 })

@@ -22,7 +22,7 @@ const tabClass = (isActive: boolean) => {
   let tone = 'text-muted-foreground'
   if (isActive) {
     tone =
-      'rounded-lg bg-[#fff2f3] font-semibold text-primary dark:bg-transparent'
+      'rounded-lg bg-[#fff2f3] font-semibold text-accent-foreground dark:bg-transparent'
   }
   return cn(
     'relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-md px-1 py-1.5 text-xs font-medium focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
@@ -33,7 +33,7 @@ const tabClass = (isActive: boolean) => {
 const sheetLinkClass = (isActive: boolean) => {
   let tone =
     'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
-  if (isActive) tone = 'bg-accent text-primary'
+  if (isActive) tone = 'bg-accent text-accent-foreground'
   return cn(
     'flex min-h-11 min-w-0 items-center gap-3 rounded-lg px-3 text-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
     tone
@@ -43,7 +43,7 @@ const sheetLinkClass = (isActive: boolean) => {
 const sheetRowClass = (isActive: boolean) => {
   let tone =
     'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
-  if (isActive) tone = 'bg-accent text-primary'
+  if (isActive) tone = 'bg-accent text-accent-foreground'
   return cn(
     'flex min-h-12 items-center justify-between gap-3 rounded-lg px-3 text-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
     tone
@@ -54,7 +54,7 @@ const sheetIconClass = (isActive: boolean) =>
   cn(
     'flex size-8 shrink-0 items-center justify-center rounded-lg',
     isActive
-      ? 'bg-[#ffe2e4] text-primary ring-1 ring-inset ring-primary/30 dark:bg-accent dark:text-primary dark:ring-0'
+      ? 'bg-[#ffe2e4] text-accent-foreground ring-1 ring-inset ring-primary/30 dark:bg-accent dark:text-accent-foreground dark:ring-0'
       : 'text-muted-foreground'
   )
 
@@ -85,7 +85,7 @@ const MoreLink = ({
     const groupOpen = openGroup === link.label
     const Icon = link.icon
     const groupTone = groupOpen
-      ? 'bg-accent text-primary'
+      ? 'bg-accent text-accent-foreground'
       : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
     return (
       <div>
@@ -112,7 +112,7 @@ const MoreLink = ({
           <ChevronDown
             className={cn(
               'h-4 w-4 shrink-0 transition-transform',
-              groupOpen && 'rotate-180 text-primary'
+              groupOpen && 'rotate-180 text-accent-foreground'
             )}
             aria-hidden="true"
           />
@@ -206,7 +206,7 @@ const MobileTabBar = ({
   let moreTone = 'text-muted-foreground'
   if (moreOpen || moreActive) {
     moreTone =
-      'rounded-lg bg-[#fff2f3] font-semibold text-primary dark:bg-transparent'
+      'rounded-lg bg-[#fff2f3] font-semibold text-accent-foreground dark:bg-transparent'
   }
 
   useEffect(() => {
@@ -224,7 +224,7 @@ const MobileTabBar = ({
       <Dialog open={moreOpen} onOpenChange={setMoreOpen}>
         <DialogContent
           id="mobile-more-dialog"
-          closeClassName="bg-transparent text-primary hover:bg-transparent focus-visible:bg-transparent"
+          closeClassName="bg-transparent text-accent-foreground hover:bg-transparent focus-visible:bg-transparent"
           className="max-sm:bottom-0! max-sm:top-auto! max-sm:h-auto! max-sm:max-h-[calc(100dvh-1rem)]! max-sm:rounded-t-2xl max-sm:rounded-b-none max-sm:pt-14 max-sm:pb-[max(1rem,var(--app-safe-bottom))]"
         >
           <DialogTitle className="sr-only">Más opciones</DialogTitle>
@@ -289,7 +289,7 @@ const MobileTabBar = ({
         >
           <div
             className={cn(
-              'mx-auto grid h-[3.25rem] w-full px-1 sm:max-w-2xl sm:px-2',
+              'mx-auto grid h-[3.25rem] w-full px-1 sm:max-w-2xl sm:px-2 max-[337px]:h-auto max-[337px]:min-h-[6rem]',
               tabGridClass(primary.length, true)
             )}
           >
@@ -311,7 +311,7 @@ const MobileTabBar = ({
                     className={cn(
                       'relative flex h-7 w-7 items-center justify-center rounded-lg',
                       active &&
-                        'bg-[#ffe2e4] text-primary ring-1 ring-inset ring-primary/30 dark:bg-accent dark:text-primary dark:ring-0'
+                        'bg-[#ffe2e4] text-accent-foreground ring-1 ring-inset ring-primary/30 dark:bg-accent dark:text-accent-foreground dark:ring-0'
                     )}
                   >
                     <Icon className="h-[1.375rem] w-[1.375rem]" aria-hidden="true" />
@@ -322,7 +322,9 @@ const MobileTabBar = ({
                       </span>
                     )}
                   </span>
-                  <span className="w-full truncate text-center">{label}</span>
+                  <span className="w-full break-words hyphens-auto text-balance text-center">
+                    {label}
+                  </span>
                 </NavLink>
               )
             })}
@@ -339,7 +341,7 @@ const MobileTabBar = ({
                   className={cn(
                     'flex h-7 w-7 items-center justify-center rounded-lg',
                     (moreOpen || moreActive) &&
-                      'bg-[#ffe2e4] text-primary ring-1 ring-inset ring-primary/30 dark:bg-accent dark:text-primary dark:ring-0'
+                      'bg-[#ffe2e4] text-accent-foreground ring-1 ring-inset ring-primary/30 dark:bg-accent dark:text-accent-foreground dark:ring-0'
                   )}
                 >
                   <Ellipsis className="h-[1.375rem] w-[1.375rem]" aria-hidden="true" />

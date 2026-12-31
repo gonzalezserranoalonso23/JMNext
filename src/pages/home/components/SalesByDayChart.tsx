@@ -7,8 +7,8 @@ import { tooltip } from '@tanstack/charts/tooltip'
 import { addCalendarDays, isoDay } from '@/utils/dateDisplay'
 import { formatMoney } from '@/utils/commonFunctions'
 import Skeleton from '@/components/atoms/skeleton'
+import type { DailySalesRecord } from '@/types/dailyInformation'
 
-interface SalesRecord { date: string; totalSales?: number }
 const numberOf = (value: unknown) => {
   const number = Number(value)
   return Number.isFinite(number) ? number : 0
@@ -35,7 +35,7 @@ const formatChartDate = (value: unknown) => {
   return `${Number(match[3])} de ${MONTH_NAMES[Number(match[2]) - 1]} de ${match[1]}`
 }
 
-export const dailySalesFromRecords = (records: SalesRecord[], from: string, to: string) => {
+export const dailySalesFromRecords = (records: DailySalesRecord[], from: string, to: string) => {
   const totalsByDay = new Map<string, number>()
   records.forEach((record) => {
     const date = isoDay(record.date)
@@ -55,7 +55,7 @@ export const dailySalesFromRecords = (records: SalesRecord[], from: string, to: 
   return firstRegisteredDay === -1 ? [] : days.slice(firstRegisteredDay)
 }
 
-const SalesByDayChart = ({ records, from, to, loading }: { records: SalesRecord[]; from: string; to: string; loading: boolean }) => {
+const SalesByDayChart = ({ records, from, to, loading }: { records: DailySalesRecord[]; from: string; to: string; loading: boolean }) => {
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
   const days = useMemo(

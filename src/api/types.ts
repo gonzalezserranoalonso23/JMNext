@@ -1,4 +1,4 @@
-import type { NextApiRequest, NextApiResponse } from 'next'
+import type { NextApiRequest } from 'next'
 
 export interface AuthClaims {
   id: string
@@ -29,7 +29,23 @@ export interface NativeRequest {
   isAdmin: boolean
 }
 
-export type ApiResponse = NextApiResponse
+export interface NativeApiRequest {
+  method?: string
+  url?: string
+  headers: NextApiRequest['headers']
+  body?: unknown
+  query?: ApiQuery
+}
+
+export interface ApiResponse {
+  status(statusCode: number): ApiResponse
+  json(body: unknown): unknown
+  end(): unknown
+  setHeader(name: string, value: string | string[] | number): unknown
+  redirect(statusCode: number, url: string): unknown
+  headersSent: boolean
+}
+
 export type ApiController = (req: NativeRequest, res: ApiResponse) => unknown
 
 export interface HttpError extends Error {

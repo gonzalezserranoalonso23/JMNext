@@ -110,12 +110,14 @@ describe('filterMatcher', () => {
 
   it('coincide por includes sin importar mayúsculas', () => {
     const m = buildMatcher('cola')
+    if (!m) throw new Error('Expected a matcher for a non-empty query')
     expect(m('Coca COLA 600ml')).toBe(true)
     expect(m('Agua')).toBe(false)
   })
 
   it('un patrón inválido no truena', () => {
     const m = buildMatcher('(')
+    if (!m) throw new Error('Expected a matcher for a non-empty query')
     expect(m('a (b')).toBe(true)
   })
 })
@@ -130,8 +132,12 @@ describe('clampNumberInputValue', () => {
   })
 
   it('solo aplica a inputs number', () => {
-    const numberInput = { tagName: 'INPUT', type: 'number', value: '1.23456' }
-    const textInput = { tagName: 'INPUT', type: 'text', value: '1.23456' }
+    const numberInput = document.createElement('input')
+    numberInput.type = 'number'
+    numberInput.value = '1.23456'
+    const textInput = document.createElement('input')
+    textInput.type = 'text'
+    textInput.value = '1.23456'
     limitNumberInputDecimals(numberInput)
     limitNumberInputDecimals(textInput)
     expect(numberInput.value).toBe('1.234')
@@ -172,6 +178,7 @@ describe('attendanceRows', () => {
   it('muestra No registrado si el sistema cerró el turno', () => {
     expect(
       recordEnd({
+        _id: 'shift-1',
         date: '2026-11-17',
         checkOutAt: null,
         closedAt: '2026-11-18T06:00:00.000Z'
@@ -185,7 +192,8 @@ describe('attendanceRows', () => {
       [
         {
           _id: 's1',
-          user: { _id: 'u1' },
+          date: '2026-11-11',
+          user: { _id: 'u1', username: 'ana' },
           checkInAt: '2026-11-11T15:00:00.000Z',
           cashReceived: 100,
           supplierPayments: []
@@ -205,8 +213,8 @@ describe('attendanceRows', () => {
     expect(
       attendancePages({
         pages: [
-          { open: { _id: '1' }, workDay: true, records: [{ _id: 'a' }] },
-          { records: [{ _id: 'b' }] }
+          { open: { _id: '1', date: '2026-11-17' }, workDay: true, records: [{ _id: 'a', date: '2026-11-17' }] },
+          { records: [{ _id: 'b', date: '2026-11-16' }] }
         ]
       })
     ).toMatchObject({

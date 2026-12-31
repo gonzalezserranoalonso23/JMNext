@@ -2,6 +2,8 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import MonthlySalesTrendDashboard, { monthlySalesTrend } from './MonthlySalesTrendDashboard'
 import { useGetDailyInformationDashboard } from '@/features/dailyInformation.features'
+import { successfulQueryResult } from '@/test/queryResults'
+import type { DailyInformationDashboardData } from '@/types/dailyInformation'
 
 vi.mock('@/features/dailyInformation.features', () => ({
   useGetDailyInformationDashboard: vi.fn()
@@ -36,18 +38,26 @@ describe('MonthlySalesTrendDashboard', () => {
   afterEach(() => cleanup())
 
   it('muestra crecimiento y los totales de ambos meses', () => {
-    getDashboardMock.mockReturnValue({
-      data: { recent: [
-        { date: '2026-10-01', totalSales: 250 },
-        { date: '2026-10-02', totalSales: 250 },
-        { date: '2026-11-01', totalSales: 500 },
-        { date: '2026-11-02', totalSales: 500 },
-        { date: '2026-12-01', totalSales: 2000 },
-        { date: '2026-12-02', totalSales: 0 }
-      ], monthly: [], weekday: [], historical: {}, latest: { date: '2026-12-02' } },
-      isLoading: false,
-      isError: false
-    } as any)
+    const recent: DailyInformationDashboardData['recent'] = [
+      { _id: '1', date: '2026-10-01', totalSales: 250 },
+      { _id: '2', date: '2026-10-02', totalSales: 250 },
+      { _id: '3', date: '2026-11-01', totalSales: 500 },
+      { _id: '4', date: '2026-11-02', totalSales: 500 },
+      { _id: '5', date: '2026-12-01', totalSales: 2000 },
+      { _id: '6', date: '2026-12-02', totalSales: 0 }
+    ]
+    getDashboardMock.mockReturnValue(successfulQueryResult({
+      recent,
+      monthly: [],
+      weekday: [],
+      historical: {
+        cashSales: 0,
+        cardSales: 0,
+        totalTransactions: 0,
+        registeredDays: 0
+      },
+      latest: { _id: '6', date: '2026-12-02' }
+    }))
 
     render(<MonthlySalesTrendDashboard />)
 

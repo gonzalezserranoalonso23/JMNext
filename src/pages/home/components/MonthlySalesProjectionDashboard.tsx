@@ -1,15 +1,16 @@
 import { useMemo } from 'react'
+import { ChartNoAxesCombined } from 'lucide-react'
 import { useGetDailyInformationDashboard } from '@/features/dailyInformation.features'
 import { Alert } from '@/components/atoms/alert'
 import Skeleton from '@/components/atoms/skeleton'
 import { formatMoney } from '@/utils/commonFunctions'
 import { SalesCard } from './SalesCard'
 import DashboardError from './DashboardError'
+import type { MonthlySalesTotal } from '@/types/dailyInformation'
 
 const MONTHS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
-interface MonthlyTotal { month: string; totalSales: number }
 
-export const monthlySalesProjection = (monthly: MonthlyTotal[], latestDay = '') => {
+export const monthlySalesProjection = (monthly: MonthlySalesTotal[], latestDay = '') => {
   const history: [string, number][] = monthly.map(({ month, totalSales }) => [month, Number(totalSales) || 0])
   const currentMonth = latestDay.slice(0, 7)
   const currentTotal = history.find(([month]) => month === currentMonth)?.[1] || 0
@@ -42,6 +43,7 @@ const MonthlySalesProjectionDashboard = () => {
     <SalesCard
       id="monthly-sales-projection-title"
       title="Ventas mensuales y proyección"
+      icon={ChartNoAxesCombined}
       aside={<p className="text-sm text-muted-foreground">Histórico por mes</p>}
     >
       {isError ? (
@@ -53,7 +55,7 @@ const MonthlySalesProjectionDashboard = () => {
       ) : isLoading ? (
         <Skeleton className="h-72 w-full" />
       ) : !history.length ? (
-        <Alert className="text-amber-400">Aún no hay ventas para graficar.</Alert>
+        <Alert className="text-amber-700 dark:text-amber-300">Aún no hay ventas para graficar.</Alert>
       ) : (
         <>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
@@ -63,7 +65,7 @@ const MonthlySalesProjectionDashboard = () => {
             </div>
             <div>
               <p className="text-sm text-muted-foreground">{isPartialMonth ? 'Proyección de cierre' : 'Proyección siguiente mes'}</p>
-              <p className="mt-1 text-lg font-bold text-primary">{formatMoney(projection)}</p>
+              <p className="mt-1 text-lg font-bold text-accent-foreground">{formatMoney(projection)}</p>
             </div>
             <div className="col-span-2 sm:col-span-1">
               <p className="text-sm text-muted-foreground">Meses registrados</p>

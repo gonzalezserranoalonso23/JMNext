@@ -1,5 +1,6 @@
 import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import Navigate from './Navigate'
 import { getNavLinks } from './navLinks'
@@ -14,7 +15,7 @@ const notifications = vi.hoisted(() => ({
 }))
 
 vi.mock('@/store/auth', () => ({
-  useAuthStore: (selector) =>
+  useAuthStore: (selector: (state: { logOut: () => void; isAdmin: boolean }) => unknown) =>
     selector({
       logOut: vi.fn(),
       isAdmin: auth.isAdmin
@@ -42,6 +43,10 @@ vi.mock('@/services/users.services', () => ({
   logout: vi.fn()
 }))
 
+vi.mock('@/services/chat.services', () => ({
+  getChatUnread: vi.fn().mockResolvedValue({ count: 0 })
+}))
+
 vi.mock('@/pages/home/components/ProductLookup', () => ({
   default: () => null
 }))
@@ -50,7 +55,12 @@ vi.mock('@/components/organisms/AccountProfile', () => ({
   default: () => null
 }))
 
-const renderNav = (initialPath = '/home') => render(<Navigate />)
+const renderNav = (_initialPath = '/home') =>
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <Navigate />
+    </QueryClientProvider>
+  )
 
 describe('Navigate de administrador', () => {
   afterEach(() => {

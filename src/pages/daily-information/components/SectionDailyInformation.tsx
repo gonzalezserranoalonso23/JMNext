@@ -15,8 +15,8 @@ import { hasFullAccess } from '@/auth/access'
 import { useIsAdmin } from '@/features/users.features'
 import ModalDailyInformation from './ModalDailyInformation'
 import TableDailyInformation from './TableDailyInformation'
-
-interface DailyRecord { _id: string; date: string; cashSales?: number; cardSales?: number; totalSales?: number; totalTransactions?: number }
+import type { DailyInformationInput } from '@/services/dailyInformation.services'
+import type { DailyInformationRecord } from '@/types/dailyInformation'
 
 const SectionDailyInformation = () => {
   const fullAccess = hasFullAccess(useIsAdmin())
@@ -38,7 +38,7 @@ const SectionDailyInformation = () => {
   const updateAction = useUpdateDailyInformation()
   const deleteAction = useDeleteDailyInformation()
   const [modalShow, setModalShow] = useState(false)
-  const [record, setRecord] = useState<DailyRecord | null>(null)
+  const [record, setRecord] = useState<DailyInformationRecord | null>(null)
   const handleClose = () => {
     setModalShow(false)
     setRecord(null)
@@ -49,9 +49,24 @@ const SectionDailyInformation = () => {
     setModalShow(true)
   }
 
-  const handleUpdate = (selectedRecord: DailyRecord) => {
+  const handleUpdate = (selectedRecord: DailyInformationRecord) => {
     setRecord(selectedRecord)
     setModalShow(true)
+  }
+
+  const handleSave = (
+    selectedRecord: DailyInformationRecord | null,
+    input: DailyInformationInput,
+    onSuccess: () => void
+  ) => {
+    if (selectedRecord) {
+      updateAction.mutate(
+        { id: selectedRecord._id, body: input },
+        { onSuccess }
+      )
+    } else {
+      createAction.mutate(input, { onSuccess })
+    }
   }
 
   const handleDelete = (id: string) => {
@@ -68,7 +83,12 @@ const SectionDailyInformation = () => {
             Información diaria
           </h1>
           {fullAccess && (
-            <Button type="button" size="sm" onClick={handleCreate}>
+            <Button
+              type="button"
+              size="sm"
+              className="h-11"
+              onClick={handleCreate}
+            >
               + Nuevo registro
             </Button>
           )}
@@ -78,13 +98,8 @@ const SectionDailyInformation = () => {
           record={record}
           modalShow={modalShow}
           handleClose={handleClose}
-          action={record
-            ? { mutate: (value, options) => {
-                if (typeof value === 'object' && value && 'id' in value && 'body' in value) {
-                  updateAction.mutate({ id: String(value.id), body: value.body as Record<string, unknown> }, { onSuccess: options?.onSuccess })
-                }
-              }, isPending: updateAction.isPending }
-            : { mutate: (value, options) => createAction.mutate(value as Record<string, unknown>, { onSuccess: options?.onSuccess }), isPending: createAction.isPending }}
+          onSave={handleSave}
+          isSaving={createAction.isPending || updateAction.isPending}
         />
 
         <div className="flex flex-wrap items-end gap-4">
@@ -96,8 +111,7 @@ const SectionDailyInformation = () => {
               id="daily-information-from"
               type="date"
               placeholder="dd/mm/aaaa"
-              className="h-7 py-0"
-              style={{ height: '28px', minHeight: '28px' }}
+              className="h-11 py-0"
               value={from}
               aria-invalid={invalidRange}
               onChange={(event) => setFrom(event.target.value)}
@@ -111,8 +125,7 @@ const SectionDailyInformation = () => {
               id="daily-information-to"
               type="date"
               placeholder="dd/mm/aaaa"
-              className="h-7 py-0"
-              style={{ height: '28px', minHeight: '28px' }}
+              className="h-11 py-0"
               value={to}
               aria-invalid={invalidRange}
               onChange={(event) => setTo(event.target.value)}
@@ -153,7 +166,7 @@ const SectionDailyInformation = () => {
             canManage={fullAccess}
           />
         ) : (
-          <Alert className="text-amber-400">
+          <Alert className="text-amber-700 dark:text-amber-300">
             No hay registros que coincidan
           </Alert>
         )}

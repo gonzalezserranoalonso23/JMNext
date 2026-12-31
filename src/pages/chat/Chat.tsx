@@ -9,22 +9,48 @@ import {
   markChatRead,
   postChatMessage
 } from '@/services/chat.services'
+import type { ChatContact, ChatMessageRecord } from '@/services/chat.services'
 import { Button } from '@/components/atoms/button'
 import { Card } from '@/components/atoms/card'
 import { Input } from '@/components/atoms/input'
 import PageShell from '@/components/templates/PageShell'
 
-type Contact = {
-  _id: string
-  username: string
-  fullName?: string
-  unreadCount?: number
-}
-type ChatMessage = {
-  id: string
-  body: string
-  createdAt: string
-  sender: { id: string; username: string; fullName?: string }
+type ChatEvent =
+  | { type: 'chat:error'; message: string }
+  | { type: 'chat:message'; message: ChatMessageRecord }
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+
+const isChatPerson = (value: unknown): value is ChatMessageRecord['sender'] =>
+  isRecord(value) &&
+  typeof value.id === 'string' &&
+  typeof value.username === 'string'
+
+const isChatMessage = (value: unknown): value is ChatMessageRecord =>
+  isRecord(value) &&
+  typeof value.id === 'string' &&
+  typeof value.body === 'string' &&
+  (typeof value.createdAt === 'string' || value.createdAt === null) &&
+  isChatPerson(value.sender) &&
+  isChatPerson(value.recipient)
+
+const parseChatEvent = (payload: string): ChatEvent => {
+  const parsed: unknown = JSON.parse(payload)
+  if (!isRecord(parsed)) throw new Error('Invalid chat event')
+  if (parsed.type === 'chat:error') {
+    return {
+      type: 'chat:error',
+      message:
+        typeof parsed.message === 'string'
+          ? parsed.message
+          : 'No se pudo enviar el mensaje'
+    }
+  }
+  if (parsed.type === 'chat:message' && isChatMessage(parsed.message)) {
+    return { type: 'chat:message', message: parsed.message }
+  }
+  throw new Error('Invalid chat event')
 }
 
 const dateFromObjectId = (id: unknown) => {
@@ -39,7 +65,12 @@ const formatMessageTime = (value: unknown, id: unknown) => {
     value && typeof value === 'object' && '$date' in value
       ? value.$date
       : value
-  let date = rawValue ? new Date(rawValue as string) : null
+  let date =
+    rawValue instanceof Date
+      ? new Date(rawValue)
+      : typeof rawValue === 'string' || typeof rawValue === 'number'
+        ? new Date(rawValue)
+        : null
   if (!date || Number.isNaN(date.getTime())) date = dateFromObjectId(id)
   if (!date || Number.isNaN(date.getTime())) return 'Sin fecha'
   return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -49,13 +80,13 @@ const Chat = () => {
   const token = useAuthStore((state) => state.auth)
   const currentUser = useAuthStore((state) => state.profile)
   const queryClient = useQueryClient()
-  const [contact, setContact] = useState<Contact | null>(null)
-  const [messages, setMessages] = useState<ChatMessage[]>([])
+  const [contact, setContact] = useState<ChatContact | null>(null)
+  const [messages, setMessages] = useState<ChatMessageRecord[]>([])
   const [body, setBody] = useState('')
   const [connected, setConnected] = useState(false)
   const [liveAnnouncement, setLiveAnnouncement] = useState('')
   const socketRef = useRef<WebSocket | null>(null)
-  const contactRef = useRef<Contact | null>(null)
+  const contactRef = useRef<ChatContact | null>(null)
   const bottomRef = useRef<HTMLDivElement | null>(null)
   const contactsQuery = useQuery({
     queryKey: ['chat', 'contacts'],
@@ -108,7 +139,7 @@ const Chat = () => {
       }
       socket.onmessage = (event) => {
         try {
-          const data = JSON.parse(event.data)
+          const data = parseChatEvent(event.data)
           if (data.type === 'chat:error') {
             toast.error(data.message || 'No se pudo enviar el mensaje')
             return
@@ -183,7 +214,7 @@ const Chat = () => {
       toast.error('No se pudo enviar el mensaje. Intenta de nuevo.')
     }
   }
-  const contacts = (contactsQuery.data || []) as Contact[]
+  const contacts = contactsQuery.data || []
 
   return (
     <PageShell>

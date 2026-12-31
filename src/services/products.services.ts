@@ -16,8 +16,8 @@ export interface ProductRecord {
   productStock?: number
   minimumProductStock?: number
   isActive?: boolean
-  supplier?: { suppliersName?: string; name?: string }
-  category?: { categories?: string }
+  supplier?: string | { _id?: string; suppliersName?: string; name?: string }
+  category?: string | { _id?: string; categories?: string }
 }
 export interface ProductPage { data: ProductRecord[]; page: number; total?: number; hasNextPage?: boolean }
 
@@ -27,7 +27,7 @@ export const getProductsPage = async ({
   search = '',
   signal
 }: ProductPageParams): Promise<ProductPage> => {
-  const { data } = await axios.get('/api/products', {
+  const { data } = await axios.get<ProductPage>('/api/products', {
     signal,
     params: { page, limit, ...(search ? { search } : {}) }
   })
@@ -54,7 +54,7 @@ export const getAllProducts = (search = '') =>
   collectPages((page) => getProductsPage({ page, limit: EXPORT_LIMIT, search }))
 
 export const createProduct = async (body: Record<string, unknown>) => {
-  const { data } = await axios.post('/api/products', body)
+  const { data } = await axios.post<ProductRecord>('/api/products', body)
   return data
 }
 
@@ -65,11 +65,13 @@ export const updateProduct = async ({
   id: string
   body: Record<string, unknown>
 }) => {
-  const { data } = await axios.put(`/api/products/${id}`, body)
+  const { data } = await axios.put<ProductRecord>(`/api/products/${id}`, body)
   return data
 }
 
 export const deleteProduct = async (id: string) => {
-  const { data } = await axios.delete(`/api/products/${id}`)
+  const { data } = await axios.delete<{ message: string }>(
+    `/api/products/${id}`
+  )
   return data
 }

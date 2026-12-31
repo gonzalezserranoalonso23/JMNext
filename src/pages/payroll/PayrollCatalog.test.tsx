@@ -23,13 +23,19 @@ beforeEach(() => {
   vi.mocked(getHourTypes).mockResolvedValue([{ _id: 'type1', type: 'Hora normal', amout: 50 }, { _id: 'type2', type: 'Hora extra', amout: 100 }])
   vi.mocked(getAssignableUsers).mockResolvedValue([{ _id: 'user1', username: 'ana', fullName: 'Ana' }])
   vi.mocked(getPayments).mockResolvedValue({ data: [], total: 0, hasNextPage: false })
-  vi.mocked(savePayment).mockResolvedValue({})
+  vi.mocked(savePayment).mockResolvedValue({
+    _id: 'payment-1',
+    user: null,
+    amount: 0,
+    status: 'pendiente',
+    paidAt: ''
+  })
 })
 
 describe('payroll catalogs', () => {
   it('keeps payments in admin Reports and hides the paused hour-type catalog', () => {
     const reports = getNavLinks(true).find((link) => link.label === 'Reportes')
-    expect(reports.children.map((link) => link.to)).toContain('/payment-history')
+    expect(reports?.children?.map((link) => link.to)).toContain('/payment-history')
     expect(JSON.stringify(getNavLinks(true))).not.toContain('/hour-types')
     expect(JSON.stringify(getNavLinks(false))).not.toContain('/hour-types')
     expect(JSON.stringify(getNavLinks(false))).not.toContain('/payment-history')

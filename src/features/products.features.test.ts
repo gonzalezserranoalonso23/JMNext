@@ -12,10 +12,14 @@ describe('caché de productos', () => {
       supplier: 's1',
       category: 'c1'
     })
-    expect(next.pages[0].data[0]).toMatchObject({
-      productName: 'Arroz premium',
-      supplier: { _id: 's1' },
-      category: { _id: 'c1' }
+    expect(next).toMatchObject({
+      pages: [{
+        data: [{
+          productName: 'Arroz premium',
+          supplier: { _id: 's1' },
+          category: { _id: 'c1' }
+        }]
+      }]
     })
   })
 })

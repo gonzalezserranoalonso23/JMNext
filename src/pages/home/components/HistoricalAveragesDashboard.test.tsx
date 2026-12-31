@@ -8,8 +8,8 @@ vi.mock('@/features/dailyInformation.features', () => ({
 }))
 
 vi.mock('@/utils/dateDisplay', () => ({
-  formatDate: (value) => value,
-  isoDay: (value) => value
+  formatDate: (value: unknown) => value,
+  isoDay: (value: unknown) => value
 }))
 
 const getDashboardMock = vi.mocked(useGetDailyInformationDashboard)
@@ -22,7 +22,7 @@ describe('HistoricalAveragesDashboard', () => {
       data: { historical: { cashSales: 200, cardSales: 300, totalTransactions: 3, registeredDays: 2 } },
       isLoading: false,
       isError: false
-    } as any)
+    } as ReturnType<typeof useGetDailyInformationDashboard>)
 
     render(<HistoricalAveragesDashboard />)
 

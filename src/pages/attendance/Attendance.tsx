@@ -266,8 +266,7 @@ export const StaffClock = () => {
               <Input
                 id="attendance-from"
                 type="date"
-                className="h-7 py-0 text-base"
-                style={{ height: '28px', minHeight: '28px' }}
+                className="h-11 py-0 text-base"
                 value={from}
                 onChange={(event) => setFrom(event.target.value)}
               />
@@ -277,8 +276,7 @@ export const StaffClock = () => {
               <Input
                 id="attendance-to"
                 type="date"
-                className="h-7 py-0 text-base"
-                style={{ height: '28px', minHeight: '28px' }}
+                className="h-11 py-0 text-base"
                 value={to}
                 onChange={(event) => setTo(event.target.value)}
               />
@@ -318,11 +316,11 @@ const AttendanceCards = ({ rows }: { rows: AttendanceRow[] }) => {
           </CardHeader>
           <CardContent className="grid grid-cols-2 gap-2 px-3 py-2 text-sm">
             <div>
-              <p className="text-xs text-muted-foreground">Entrada</p>
+              <p className="text-xs text-foreground">Entrada</p>
               <p>{row.start}</p>
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">Salida</p>
+              <p className="text-xs text-foreground">Salida</p>
               <p>{row.end}</p>
             </div>
           </CardContent>
@@ -372,8 +370,7 @@ const AdminBoard = () => {
           <Input
             id="attendance-date"
             type="date"
-            className="h-7 py-0 text-base"
-            style={{ height: '28px', minHeight: '28px' }}
+            className="h-11 py-0 text-base"
             value={date}
             onChange={(event) => setDate(event.target.value)}
           />

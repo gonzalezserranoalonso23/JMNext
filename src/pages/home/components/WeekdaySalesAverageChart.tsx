@@ -6,6 +6,10 @@ import { scaleLinear } from '@tanstack/charts/scales/linear'
 import { tooltip } from '@tanstack/charts/tooltip'
 import { formatMoney } from '@/utils/commonFunctions'
 import { isoDay } from '@/utils/dateDisplay'
+import type {
+  DailySalesRecord,
+  WeekdaySalesAverage
+} from '@/types/dailyInformation'
 
 const WEEKDAYS = [
   { index: 1, label: 'Lunes', short: 'Lun' },
@@ -17,7 +21,6 @@ const WEEKDAYS = [
   { index: 0, label: 'Domingo', short: 'Dom' }
 ]
 
-interface SalesRecord { date: string; totalSales?: number; totalTransactions?: number }
 interface Average { index: number; label: string; short: string; average: number; count: number }
 const weekdayOf = (value: unknown) => {
   const day = isoDay(value)
@@ -26,7 +29,10 @@ const weekdayOf = (value: unknown) => {
   return new Date(Date.UTC(year, month - 1, date)).getUTCDay()
 }
 
-export const averageByWeekday = (records: SalesRecord[], field: keyof SalesRecord) => {
+export const averageByWeekday = (
+  records: DailySalesRecord[],
+  field: 'totalSales' | 'totalTransactions'
+) => {
   const totals = new Map<number, { total: number; count: number }>(
     WEEKDAYS.map(({ index }) => [index, { total: 0, count: 0 }])
   )
@@ -49,10 +55,10 @@ export const averageByWeekday = (records: SalesRecord[], field: keyof SalesRecor
   })
 }
 
-export const averageSalesByWeekday = (records: SalesRecord[]) =>
+export const averageSalesByWeekday = (records: DailySalesRecord[]) =>
   averageByWeekday(records, 'totalSales')
 
-const WeekdaySalesAverageChart = ({ records = [], averages, loading, metric = 'sales' }: { records?: SalesRecord[]; averages?: Array<{ weekday: number; salesAverage?: number; transactionsAverage?: number; registeredDays?: number }>; loading: boolean; metric?: string }) => {
+const WeekdaySalesAverageChart = ({ records = [], averages, loading, metric = 'sales' }: { records?: DailySalesRecord[]; averages?: WeekdaySalesAverage[]; loading: boolean; metric?: string }) => {
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
   const isTransactions = metric === 'transactions'

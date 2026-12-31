@@ -16,7 +16,9 @@ describe('unpaginated result limits', () => {
       )
       throw new Error('Expected pagination to be required')
     } catch (error) {
-      expect(error.status).toBe(400)
+      expect(error).toBeInstanceOf(Error)
+      if (!(error instanceof Error)) throw error
+      expect(error).toMatchObject({ status: 400 })
       expect(error.message).toMatch(/page y limit/)
     }
   })

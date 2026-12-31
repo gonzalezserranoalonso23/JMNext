@@ -1,18 +1,42 @@
 import axios from '@/libs/axios'
+import type {
+  DailyInformationDashboardData,
+  DailyInformationPage,
+  DailyInformationRecord
+} from '@/types/dailyInformation'
+
+export interface DailyInformationInput {
+  date: string
+  cashSales: number
+  cardSales: number
+  totalTransactions: number
+}
+
+export interface DailyInformationDeleteResult {
+  message: string
+}
 
 export const getDailyInformationByDate = async (
   date: string,
   signal?: AbortSignal
 ) => {
-  const { data } = await axios.get('/api/daily-information', {
+  const { data } = await axios.get<DailyInformationRecord | null>(
+    '/api/daily-information',
+    {
     signal,
     params: { date }
-  })
+    }
+  )
   return data
 }
 
 export const getDailyInformationDashboard = async (signal?: AbortSignal) =>
-  (await axios.get('/api/daily-information/dashboard', { signal })).data
+  (
+    await axios.get<DailyInformationDashboardData>(
+      '/api/daily-information/dashboard',
+      { signal }
+    )
+  ).data
 
 export const getDailyInformationsPage = async ({
   page,
@@ -29,16 +53,19 @@ export const getDailyInformationsPage = async ({
   to?: string
   signal?: AbortSignal
 }) => {
-  const { data } = await axios.get('/api/daily-information', {
-    signal,
-    params: {
-      page,
-      limit,
-      ...(search ? { search } : {}),
-      ...(from ? { from } : {}),
-      ...(to ? { to } : {})
+  const { data } = await axios.get<DailyInformationPage>(
+    '/api/daily-information',
+    {
+      signal,
+      params: {
+        page,
+        limit,
+        ...(search ? { search } : {}),
+        ...(from ? { from } : {}),
+        ...(to ? { to } : {})
+      }
     }
-  })
+  )
   return data
 }
 
@@ -80,8 +107,11 @@ export const getAllDailyInformations = async ({ from = '', to = '' } = {}) => {
   return rows
 }
 
-export const createDailyInformation = async (body: Record<string, unknown>) => {
-  const { data } = await axios.post('/api/daily-information', body)
+export const createDailyInformation = async (body: DailyInformationInput) => {
+  const { data } = await axios.post<DailyInformationRecord>(
+    '/api/daily-information',
+    body
+  )
   return data
 }
 
@@ -90,13 +120,18 @@ export const updateDailyInformation = async ({
   body
 }: {
   id: string
-  body: Record<string, unknown>
+  body: DailyInformationInput
 }) => {
-  const { data } = await axios.put(`/api/daily-information/${id}`, body)
+  const { data } = await axios.put<DailyInformationRecord>(
+    `/api/daily-information/${id}`,
+    body
+  )
   return data
 }
 
 export const deleteDailyInformation = async (id: string) => {
-  const { data } = await axios.delete(`/api/daily-information/${id}`)
+  const { data } = await axios.delete<DailyInformationDeleteResult>(
+    `/api/daily-information/${id}`
+  )
   return data
 }

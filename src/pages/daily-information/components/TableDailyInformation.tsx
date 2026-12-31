@@ -1,15 +1,7 @@
 import ActionIconButton from '@/components/molecules/ActionIconButton'
 import DataList, { Column } from '@/components/organisms/DataList'
 import { formatCurrency } from '@/utils/commonFunctions'
-
-interface DailyRecord {
-  _id: string
-  date: string
-  cashSales?: number
-  cardSales?: number
-  totalSales?: number
-  totalTransactions?: number
-}
+import type { DailyInformationRecord } from '@/types/dailyInformation'
 
 const TableDailyInformation = ({
   records,
@@ -17,11 +9,11 @@ const TableDailyInformation = ({
   hasNextPage,
   fetchNextPage,
   isFetchingNextPage,
-  handleUpdate = (_record: DailyRecord) => undefined,
+  handleUpdate = (_record: DailyInformationRecord) => undefined,
   handleDelete = (_id: string) => undefined,
   canManage = false
-}: { records: DailyRecord[]; total?: number; hasNextPage?: boolean; fetchNextPage: () => void; isFetchingNextPage: boolean; handleUpdate?: (record: DailyRecord) => void; handleDelete?: (id: string) => void; canManage?: boolean }) => (
-  <DataList<DailyRecord>
+}: { records: DailyInformationRecord[]; total?: number; hasNextPage?: boolean; fetchNextPage: () => void; isFetchingNextPage: boolean; handleUpdate?: (record: DailyInformationRecord) => void; handleDelete?: (id: string) => void; canManage?: boolean }) => (
+  <DataList<DailyInformationRecord>
     rows={records}
     rowKey={(record) => record._id}
     total={total}
@@ -30,23 +22,23 @@ const TableDailyInformation = ({
     isFetchingNextPage={isFetchingNextPage}
     totalLabel={`Total: ${total} registros`}
   >
-    <Column<DailyRecord> header="Fecha" primary>
+    <Column<DailyInformationRecord> header="Fecha" primary>
       {(record) => record.date}
     </Column>
-    <Column<DailyRecord> header="Efectivo" align="right">
+    <Column<DailyInformationRecord> header="Efectivo" align="right">
       {(record) => formatCurrency(record.cashSales)}
     </Column>
-    <Column<DailyRecord> header="Tarjeta" align="right">
+    <Column<DailyInformationRecord> header="Tarjeta" align="right">
       {(record) => formatCurrency(record.cardSales)}
     </Column>
-    <Column<DailyRecord> header="Ventas totales" align="right">
+    <Column<DailyInformationRecord> header="Ventas totales" align="right">
       {(record) => formatCurrency(record.totalSales)}
     </Column>
-    <Column<DailyRecord> header="Transacciones" align="center">
+    <Column<DailyInformationRecord> header="Transacciones" align="center">
       {(record) => record.totalTransactions}
     </Column>
     {canManage && (
-      <Column<DailyRecord> header="Acciones" align="center" actions>
+      <Column<DailyInformationRecord> header="Acciones" align="center" actions>
         {(record) => (
           <>
             <ActionIconButton

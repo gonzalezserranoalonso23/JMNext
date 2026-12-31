@@ -11,16 +11,35 @@ import {
 import { Button } from '@/components/atoms/button'
 import { Input } from '@/components/atoms/input'
 import { Label } from '@/components/atoms/label'
+import type { DailyInformationRecord } from '@/types/dailyInformation'
+import type { DailyInformationInput } from '@/services/dailyInformation.services'
 
-interface DailyRecord { _id: string; date: string; cashSales?: number; cardSales?: number; totalTransactions?: number }
-const getInitialValues = (record?: DailyRecord | null) => ({
+interface ModalDailyInformationProps {
+  record: DailyInformationRecord | null
+  modalShow: boolean
+  handleClose: () => void
+  onSave: (
+    record: DailyInformationRecord | null,
+    input: DailyInformationInput,
+    onSuccess: () => void
+  ) => void
+  isSaving: boolean
+}
+
+const getInitialValues = (record?: DailyInformationRecord | null) => ({
   date: record?.date || todayLocal(),
   cashSales: record?.cashSales ?? '',
   cardSales: record?.cardSales ?? '',
   totalTransactions: record?.totalTransactions ?? ''
 })
 
-const ModalDailyInformation = ({ record, modalShow, handleClose, action }: { record: DailyRecord | null; modalShow: boolean; handleClose: () => void; action: { mutate: (value: Record<string, unknown> | { id: string; body: Record<string, unknown> }, options?: { onSuccess?: () => void }) => void; isPending?: boolean } }) => {
+const ModalDailyInformation = ({
+  record,
+  modalShow,
+  handleClose,
+  onSave,
+  isSaving
+}: ModalDailyInformationProps) => {
   const [formData, setFormData] = useState(getInitialValues(record))
 
   useEffect(() => {
@@ -43,9 +62,7 @@ const ModalDailyInformation = ({ record, modalShow, handleClose, action }: { rec
       totalTransactions: Number(formData.totalTransactions)
     }
 
-    action.mutate(record ? { id: record._id, body } : body, {
-      onSuccess: handleClose
-    })
+    onSave(record, body, handleClose)
   }
 
   return (
@@ -132,8 +149,8 @@ const ModalDailyInformation = ({ record, modalShow, handleClose, action }: { rec
             <Button type="button" variant="outline" onClick={handleClose}>
               Cancelar
             </Button>
-            <Button type="submit" disabled={action.isPending}>
-              {action.isPending ? 'Guardando...' : 'Guardar registro'}
+            <Button type="submit" disabled={isSaving}>
+              {isSaving ? 'Guardando...' : 'Guardar registro'}
             </Button>
           </DialogFooter>
         </form>

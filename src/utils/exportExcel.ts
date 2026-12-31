@@ -4,7 +4,22 @@ import { isoDay } from '@/utils/dateDisplay'
 const HEADER_STYLE = { fontWeight: 'bold', backgroundColor: '#fbbf24' }
 const EXPORT_CHUNK_SIZE = 250
 
-type ExportRecord = Record<string, unknown>
+interface ExportRecord {
+  date?: unknown
+  cashSales?: unknown
+  cardSales?: unknown
+  totalSales?: unknown
+  totalTransactions?: unknown
+  productName?: unknown
+  productDescription?: unknown
+  purchasePrice?: unknown
+  productPrice?: unknown
+  productStock?: unknown
+  minimumProductStock?: unknown
+  supplier?: unknown
+  category?: unknown
+  isActive?: unknown
+}
 type ExportCell = { value: string | number; type: typeof String | typeof Number; format?: string }
 const headerCell = (value: string): ExportCell => ({ value, ...HEADER_STYLE, type: String })
 

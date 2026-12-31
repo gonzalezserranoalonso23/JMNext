@@ -13,10 +13,13 @@ import {
   getAdminChatUsers
 } from '@/services/chat.services'
 import type { ChatSummary } from '@/services/chat.services'
+import type { ChatMessageRecord } from '@/services/chat.services'
 
-const displayName = (user: ChatSummary | null | undefined) => user?.fullName || user?.username || 'Usuario'
+const displayName = (
+  user: Pick<ChatSummary, 'fullName' | 'username'> | null | undefined
+) => user?.fullName || user?.username || 'Usuario'
 
-const formatDate = (value: string | undefined) => {
+const formatDate = (value: string | null | undefined) => {
   const date = new Date(value || '')
   return Number.isNaN(date.getTime())
     ? 'Sin fecha'
@@ -89,7 +92,7 @@ const ChatHistory = () => {
 
   const users: ChatSummary[] = usersQuery.data?.data || []
   const conversations: ChatSummary[] = conversationsQuery.data?.data || []
-  const messages: ChatSummary[] = messagesQuery.data?.data || []
+  const messages: ChatMessageRecord[] = messagesQuery.data?.data || []
 
   useEffect(() => {
     const target = pendingFocusRef.current

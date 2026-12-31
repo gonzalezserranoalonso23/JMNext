@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { AnchorHTMLAttributes, ReactNode } from 'react'
 
 const prefetchRoute = vi.hoisted(() => vi.fn())
 const router = vi.hoisted(() => ({
@@ -10,7 +11,14 @@ const router = vi.hoisted(() => ({
 }))
 
 vi.mock('next/link', () => ({
-  default: ({ href, children, ...props }) => (
+  default: ({
+    href,
+    children,
+    ...props
+  }: Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> & {
+    href: string
+    children?: ReactNode
+  }) => (
     <a href={href} {...props}>
       {children}
     </a>

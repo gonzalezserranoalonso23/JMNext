@@ -1,12 +1,17 @@
 import { afterEach, expect, it, vi } from 'vitest'
+import { Types } from 'mongoose'
 import Suppliers from '../models/suppliers.model'
 import { getTodaySuppliers, supplierDay, supplierDayFilter } from './supplierSchedule.controller'
+import type { ApiResponse, NativeRequest } from '../types'
 
 afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers() })
 
 it('matches a weekday inside multi-day schedules regardless of accents and case', () => {
   const filter = supplierDayFilter('raiseOrder', 'miércoles')
-  const regex = new RegExp(filter.raiseOrder.$regex, filter.raiseOrder.$options)
+  const regex = new RegExp(
+    String(filter.raiseOrder.$regex || ''),
+    filter.raiseOrder.$options || ''
+  )
   expect(regex.test('Lunes, MIERCOLES y viernes')).toBe(true)
   expect(regex.test('Miércoles 10:00 am')).toBe(true)
   expect(regex.test('Martes y jueves')).toBe(false)
@@ -21,13 +26,44 @@ it('uses the current day in Mexico, not the UTC day', () => {
 
 it('queries both schedule fields and returns separate lists of suppliers', async () => {
   vi.useFakeTimers().setSystemTime(new Date('2026-12-04T12:00:00Z'))
-  const orders = [{ _id: '1', suppliersName: 'Proveedor A', raiseOrder: 'viernes' }]
-  const deliveries = [{ _id: '2', suppliersName: 'Proveedor B', deliverOrder: 'viernes' }]
-  const query = (data) => ({ select: vi.fn().mockReturnThis(), sort: vi.fn().mockReturnThis(), lean: vi.fn().mockResolvedValue(data) })
-  const find = vi.spyOn(Suppliers, 'find').mockReturnValueOnce(query([...orders, ...deliveries]) as any)
-  const res = { setHeader: vi.fn(), json: vi.fn() }
-  await getTodaySuppliers({}, res)
+  const orders = [new Suppliers({
+    _id: new Types.ObjectId('507f1f77bcf86cd799439011'),
+    suppliersName: 'Proveedor A',
+    suppliersContact: 'Ana',
+    supplierPhone: '5551234567',
+    raiseOrder: 'viernes'
+  })]
+  const deliveries = [new Suppliers({
+    _id: new Types.ObjectId('507f1f77bcf86cd799439012'),
+    suppliersName: 'Proveedor B',
+    suppliersContact: 'Luis',
+    supplierPhone: '5551234568',
+    deliverOrder: 'viernes'
+  })]
+  const query = Suppliers.find({})
+  vi.spyOn(query, 'exec').mockResolvedValue([...orders, ...deliveries])
+  const find = vi.spyOn(Suppliers, 'find').mockReturnValueOnce(query)
+  const response = {
+    status: vi.fn().mockReturnThis(),
+    json: vi.fn(),
+    end: vi.fn(),
+    setHeader: vi.fn(),
+    redirect: vi.fn(),
+    headersSent: false
+  } satisfies ApiResponse
+  const request: NativeRequest = {
+    method: 'GET',
+    url: '/api/suppliers/today',
+    headers: {},
+    body: {},
+    query: {},
+    params: {},
+    user: { id: 'staff', sv: 'test' },
+    userId: 'staff',
+    isAdmin: false
+  }
+  await getTodaySuppliers(request, response)
   expect(find).toHaveBeenCalledTimes(1)
   expect(find.mock.calls[0][0]).toMatchObject({ isActive: { $ne: false }, $or: expect.any(Array) })
-  expect(res.json).toHaveBeenCalledWith({ day: 'viernes', orders, deliveries })
+  expect(response.json).toHaveBeenCalledWith({ day: 'viernes', orders, deliveries })
 })

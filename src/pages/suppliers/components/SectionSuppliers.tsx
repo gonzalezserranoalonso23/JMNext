@@ -59,7 +59,9 @@ const SectionSuppliers = () => {
             Proveedores
           </h1>
           {fullAccess && (
-            <Button size="sm" onClick={handleShow}>+ Crear Proveedor</Button>
+            <Button size="sm" className="h-11" onClick={handleShow}>
+              + Crear Proveedor
+            </Button>
           )}
         </header>
         <FormFilter

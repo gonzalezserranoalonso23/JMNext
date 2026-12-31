@@ -7,12 +7,12 @@ import { routeRules } from './access'
 const auth = vi.hoisted(() => ({
   auth: 'token',
   isAdmin: false,
-  me: { isAdmin: false },
+  me: { isAdmin: false } as { isAdmin: boolean } | undefined,
   isLoading: false
 }))
 
 vi.mock('@/store/auth', () => ({
-  useAuthStore: (selector) =>
+  useAuthStore: (selector: (state: { auth: string; isAdmin: boolean }) => unknown) =>
     selector({
       auth: auth.auth,
       isAdmin: auth.isAdmin
@@ -31,8 +31,7 @@ vi.mock('@/lib/router', () => ({
   Navigate: () => <h1>Login</h1>
 }))
 
-const renderAt = (path) =>
-  render(<Protected />)
+const renderAt = (_path: string) => render(<Protected />)
 
 describe('rutas protegidas por usuario', () => {
   afterEach(() => {

@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react'
+import { Clock, ListTodo } from 'lucide-react'
 import { Link } from '@/lib/router'
 import PageShell from '@/components/templates/PageShell'
 import { hasFullAccess } from '@/auth/access'
@@ -8,6 +9,7 @@ import { Alert } from '@/components/atoms/alert'
 import { Button } from '@/components/atoms/button'
 import { Card } from '@/components/atoms/card'
 import Skeleton from '@/components/atoms/skeleton'
+import DashboardError from './components/DashboardError'
 import StockDashboard from './components/StockDashboard'
 import TodaySuppliers from './components/TodaySuppliers'
 import CashBalanceDashboard from './components/CashBalanceDashboard'
@@ -28,7 +30,10 @@ const StaffHome = () => {
         <div className="min-w-0"><TodaySuppliers /></div>
         <Card as="section" className="gap-4 p-4 sm:p-6">
           <div>
-            <h1 className="text-lg font-semibold">Registrar entrada</h1>
+            <h1 className="flex items-start gap-3 text-lg font-semibold">
+              <Clock className="mt-1 size-5 shrink-0 text-primary" aria-hidden="true" />
+              <span>Registrar entrada</span>
+            </h1>
             <p className="text-sm text-muted-foreground">
               Registra tu entrada o salida desde tu ubicación de trabajo.
             </p>
@@ -40,7 +45,10 @@ const StaffHome = () => {
         <Card as="section" className="gap-3 p-4 sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h2 className="text-lg font-semibold">Pendientes</h2>
+              <h2 className="flex items-start gap-3 text-lg font-semibold">
+                <ListTodo className="mt-1 size-5 shrink-0 text-primary" aria-hidden="true" />
+                <span>Pendientes</span>
+              </h2>
               {!isLoading && !isError && (
                 <p className="text-sm text-muted-foreground">
                   {total} por atender
@@ -70,6 +78,18 @@ const StaffHome = () => {
 
 const Home = () => {
   const currentUser = useGetCurrentUser()
+
+  if (currentUser.isError && !currentUser.data) {
+    return (
+      <PageShell>
+        <DashboardError
+          message="No se pudo cargar tu información."
+          onRetry={() => { void currentUser.refetch() }}
+          isRetrying={currentUser.isFetching}
+        />
+      </PageShell>
+    )
+  }
 
   if (currentUser.isLoading || !currentUser.data) {
     return (

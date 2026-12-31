@@ -17,7 +17,7 @@ describe('WeekdaySalesAveragesDashboard', () => {
       data: { weekday: [{ weekday: 1, salesAverage: 1000, transactionsAverage: 10, registeredDays: 1 }] },
       isLoading: false,
       isError: false
-    } as any)
+    } as ReturnType<typeof useGetDailyInformationDashboard>)
 
     render(<WeekdaySalesAveragesDashboard />)
 
@@ -32,7 +32,7 @@ describe('WeekdaySalesAveragesDashboard', () => {
     expect(card.className).toContain('min-w-0')
     expect(select.className).toContain('w-full')
     expect(select.className).toContain('min-w-0')
-    expect(select).toHaveStyle({ height: '28px', minHeight: '28px' })
+    expect(select).toHaveClass('h-11')
     expect(chart.closest('.w-full')).not.toBeNull()
     expect(chart).toHaveClass('ts-chart')
 

@@ -5,12 +5,12 @@ import DataList, { Column } from './DataList'
 describe('DataList', () => {
   it('pinta el valor fijo y la fórmula de cada renglón', () => {
     render(
-      <DataList
+      <DataList<{ _id: string; name: string }>
         rows={[{ _id: '1', name: 'Abarrotes' }]}
         rowKey={(row) => row._id}
         total={1}
       >
-        <Column header="Categoría" primary>
+        <Column<{ _id: string; name: string }> header="Categoría" primary>
           {(row) => row.name}
         </Column>
         <Column header="Nota">Fija</Column>
