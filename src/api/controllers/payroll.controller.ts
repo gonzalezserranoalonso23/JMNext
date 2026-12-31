@@ -148,3 +148,13 @@ export const markPaymentPaid = async (req: NativeRequest, res: ApiResponse) => {
     return res.status(200).json(data)
   } catch (error) { return failure(res, error) }
 }
+
+export const deletePayment = async (req: NativeRequest, res: ApiResponse) => {
+  const { id } = req.params
+  if (!isValidObjectId(id)) return res.status(400).json({ message: 'ID inválido' })
+  try {
+    const deleted = await PaymentHistory.findByIdAndDelete(id)
+    if (!deleted) return res.status(404).json({ message: 'Pago no encontrado' })
+    return res.status(204).end()
+  } catch (error) { return failure(res, error) }
+}

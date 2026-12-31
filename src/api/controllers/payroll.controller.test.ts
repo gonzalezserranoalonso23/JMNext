@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import mongoose, { Types } from 'mongoose'
-import { markPaymentPaid, savePayment } from './payroll.controller'
+import { deletePayment, markPaymentPaid, savePayment } from './payroll.controller'
 import User from '../models/users.model'
 import TypeSalaryHour from '../models/typeSalaryHour.model'
 import PaymentHistory from '../models/paymentHistory.model'
@@ -237,5 +237,45 @@ describe('payment validation and persistence', () => {
       expect.anything()
     )
     expect(res.status).toHaveBeenCalledWith(200)
+  })
+
+  it('rejects invalid payment IDs before deleting', async () => {
+    const remove = vi.spyOn(PaymentHistory, 'findByIdAndDelete')
+    const res = response()
+
+    await deletePayment(request({ id: 'invalid' }), res)
+
+    expect(res.status).toHaveBeenCalledWith(400)
+    expect(remove).not.toHaveBeenCalled()
+  })
+
+  it('returns 404 when the payment history does not exist', async () => {
+    const query = PaymentHistory.findByIdAndDelete(valid.user)
+    vi.spyOn(query, 'exec').mockResolvedValue(null)
+    const remove = vi
+      .spyOn(PaymentHistory, 'findByIdAndDelete')
+      .mockReturnValue(query)
+    const res = response()
+
+    await deletePayment(request({ id: valid.user }), res)
+
+    expect(remove).toHaveBeenCalledWith(valid.user)
+    expect(res.status).toHaveBeenCalledWith(404)
+    expect(res.json).toHaveBeenCalledWith({ message: 'Pago no encontrado' })
+  })
+
+  it('permanently removes a paid payment history', async () => {
+    const query = PaymentHistory.findByIdAndDelete(valid.user)
+    vi.spyOn(query, 'exec').mockResolvedValue(paymentDocument('pagado'))
+    const remove = vi
+      .spyOn(PaymentHistory, 'findByIdAndDelete')
+      .mockReturnValue(query)
+    const res = response()
+
+    await deletePayment(request({ id: valid.user }), res)
+
+    expect(remove).toHaveBeenCalledWith(valid.user)
+    expect(res.status).toHaveBeenCalledWith(204)
+    expect(res.end).toHaveBeenCalledOnce()
   })
 })

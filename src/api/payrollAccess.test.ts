@@ -8,7 +8,7 @@ import type { ApiController, ApiResponse } from './types'
 vi.mock('./controllers/payroll.controller', () => {
   const handler: ApiController = (_req, res) =>
     res.status(200).json({ ok: true })
-  return { getHourTypes: handler, saveHourType: handler, getPayments: handler, savePayment: handler, markPaymentPaid: handler }
+  return { getHourTypes: handler, saveHourType: handler, getPayments: handler, savePayment: handler, markPaymentPaid: handler, deletePayment: handler }
 })
 
 const secret = 'payroll-access-test-secret'
@@ -34,7 +34,7 @@ const response = () => {
 }
 
 const routes = [['GET', 'hour-types'], ...['payment-history'].flatMap((path) => [
-  ['GET', path], ['POST', path], ['PATCH', `${path}/507f1f77bcf86cd799439011/paid`], ['PUT', `${path}/507f1f77bcf86cd799439011`]
+  ['GET', path], ['POST', path], ['PATCH', `${path}/507f1f77bcf86cd799439011/paid`], ['PUT', `${path}/507f1f77bcf86cd799439011`], ['DELETE', `${path}/507f1f77bcf86cd799439011`]
 ])]
 
 describe('payroll API permissions', () => {

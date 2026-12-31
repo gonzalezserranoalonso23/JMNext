@@ -1,16 +1,31 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import PayrollCatalog from './PayrollCatalog'
-import { getHourTypes, getPayments, savePayment } from '@/services/payroll.services'
+import { deletePayment, getHourTypes, getPayments, savePayment } from '@/services/payroll.services'
 import { getAssignableUsers } from '@/services/users.services'
 import { getNavLinks } from '@/components/organisms/navLinks'
 
 vi.mock('@/services/payroll.services', () => ({
-  getHourTypes: vi.fn(), getPayments: vi.fn(), savePayment: vi.fn(), saveHourType: vi.fn(), markPaymentPaid: vi.fn()
+  getHourTypes: vi.fn(), getPayments: vi.fn(), savePayment: vi.fn(), saveHourType: vi.fn(), markPaymentPaid: vi.fn(), deletePayment: vi.fn()
 }))
 vi.mock('@/services/users.services', () => ({ getAssignableUsers: vi.fn() }))
+
+const paidPayment = {
+  _id: 'payment1',
+  user: { _id: 'user1', username: 'ana', fullName: 'Ana' },
+  periodStart: '2026-12-01',
+  periodEnd: '2026-12-03',
+  items: [{
+    type_salary_hour: { _id: 'type1', type: 'Hora normal', amout: 50 },
+    hours: 2,
+    amount: 100
+  }],
+  amount: 100,
+  status: 'pagado' as const,
+  paidAt: '2026-12-03T12:00:00.000Z'
+}
 
 const renderCatalog = () => render(
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })}>
@@ -23,6 +38,7 @@ beforeEach(() => {
   vi.mocked(getHourTypes).mockResolvedValue([{ _id: 'type1', type: 'Hora normal', amout: 50 }, { _id: 'type2', type: 'Hora extra', amout: 100 }])
   vi.mocked(getAssignableUsers).mockResolvedValue([{ _id: 'user1', username: 'ana', fullName: 'Ana' }])
   vi.mocked(getPayments).mockResolvedValue({ data: [], total: 0, hasNextPage: false })
+  vi.mocked(deletePayment).mockResolvedValue(undefined)
   vi.mocked(savePayment).mockResolvedValue({
     _id: 'payment-1',
     user: null,
@@ -31,6 +47,7 @@ beforeEach(() => {
     paidAt: ''
   })
 })
+afterEach(() => vi.restoreAllMocks())
 
 describe('payroll catalogs', () => {
   it('keeps payments in admin Reports and hides the paused hour-type catalog', () => {
@@ -86,5 +103,56 @@ describe('payroll catalogs', () => {
     await user.click(screen.getByRole('button', { name: 'Guardar' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo guardar el pago')
     expect(screen.getByLabelText('Importe 1 (MXN)')).toHaveValue(80)
+  })
+
+  it('keeps a payment history when its deletion is cancelled', async () => {
+    const user = userEvent.setup()
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    vi.mocked(getPayments).mockResolvedValue({
+      data: [paidPayment],
+      total: 1,
+      hasNextPage: false
+    })
+
+    renderCatalog()
+
+    const [deleteButton] = await screen.findAllByRole('button', {
+      name: /Eliminar pago de Ana/
+    })
+    if (!deleteButton) throw new Error('No se encontró el botón para eliminar')
+    await user.click(deleteButton)
+
+    expect(confirm).toHaveBeenCalledWith(
+      expect.stringContaining('Esta acción es permanente')
+    )
+    expect(deletePayment).not.toHaveBeenCalled()
+  })
+
+  it('deletes a paid history after confirmation and refreshes the list', async () => {
+    const user = userEvent.setup()
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+    vi.mocked(getPayments)
+      .mockResolvedValueOnce({
+        data: [paidPayment],
+        total: 1,
+        hasNextPage: false
+      })
+      .mockResolvedValueOnce({ data: [], total: 0, hasNextPage: false })
+
+    renderCatalog()
+
+    const [deleteButton] = await screen.findAllByRole('button', {
+      name: /Eliminar pago de Ana/
+    })
+    if (!deleteButton) throw new Error('No se encontró el botón para eliminar')
+    await user.click(deleteButton)
+
+    expect(confirm).toHaveBeenCalledWith(
+      expect.stringContaining('Ana del período 01/12/2026 – 03/12/2026')
+    )
+    await waitFor(() =>
+      expect(deletePayment).toHaveBeenCalledWith('payment1', expect.anything())
+    )
+    expect(await screen.findByText('0 pagos · Página 1')).toBeInTheDocument()
   })
 })

@@ -58,3 +58,7 @@ export const savePayment = async (
 
 export const markPaymentPaid = async (id: string) =>
   (await axios.patch<Payment>(`/api/payment-history/${id}/paid`)).data
+
+export const deletePayment = async (id: string): Promise<void> => {
+  await axios.delete<void>(`/api/payment-history/${id}`)
+}

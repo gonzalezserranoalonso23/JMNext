@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Banknote } from 'lucide-react'
+import { Banknote, Trash2 } from 'lucide-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import PageShell from '@/components/templates/PageShell'
@@ -9,7 +9,7 @@ import { Label } from '@/components/atoms/label'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogBody, DialogFooter } from '@/components/atoms/dialog'
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/atoms/select'
 import { getAssignableUsers } from '@/services/users.services'
-import { getHourTypes, getPayments, markPaymentPaid, saveHourType, savePayment, type HourType, type Payment, type PayrollUser } from '@/services/payroll.services'
+import { deletePayment, getHourTypes, getPayments, markPaymentPaid, saveHourType, savePayment, type HourType, type Payment, type PayrollUser } from '@/services/payroll.services'
 
 const money = (amount: number) => new Intl.NumberFormat('es-MX', {
   style: 'currency', currency: 'MXN'
@@ -19,14 +19,20 @@ interface ApiFailure {
   response?: { data?: { message?: string } }
 }
 
-const message = (error: unknown) => {
+const message = (error: unknown, fallback = 'No se pudo guardar. Intenta nuevamente.') => {
   const failure = error as ApiFailure
-  return failure.response?.data?.message || 'No se pudo guardar. Intenta nuevamente.'
+  return failure.response?.data?.message || fallback
 }
 
 const paymentItems = (payment: Payment) => payment.items?.length ? payment.items :
   [{ type_salary_hour: payment.type_salary_hour, hours: payment.hours || 0, amount: payment.amount }]
 const displayDay = (day: string) => day.split('-').reverse().join('/')
+const paymentUser = (payment: Payment) =>
+  payment.user?.fullName || payment.user?.username || 'Usuario eliminado'
+const paymentPeriod = (payment: Payment) =>
+  payment.periodStart && payment.periodEnd
+    ? `${displayDay(payment.periodStart)} – ${displayDay(payment.periodEnd)}`
+    : 'Sin período registrado'
 
 function CatalogModal({ paymentMode, item, types, users, close }: {
   paymentMode: boolean
@@ -176,11 +182,47 @@ export default function PayrollCatalog({ paymentMode = false }: { paymentMode?: 
     },
     onError: (err) => toast.error(message(err))
   })
+  const deletePaymentMutation = useMutation({
+    mutationFn: deletePayment,
+    onSuccess: () => {
+      if (paymentsQuery.data?.data.length === 1 && page > 1) {
+        setPage((currentPage) => Math.max(1, currentPage - 1))
+      }
+      void queryClient.invalidateQueries({ queryKey: ['payroll', 'payments'] })
+      void queryClient.invalidateQueries({ queryKey: ['users', 'me'] })
+      toast.success('Pago eliminado del historial')
+    },
+    onError: (err) =>
+      toast.error(message(err, 'No se pudo eliminar el pago. Intenta nuevamente.'))
+  })
   const query = paymentMode ? paymentsQuery : typesQuery
   const types = typesQuery.data || []
   const users = usersQuery.data || []
   const ready = !paymentMode || (typesQuery.isSuccess && usersQuery.isSuccess && types.length > 0 && users.length > 0)
   const title = paymentMode ? 'Historial de pagos' : 'Tipos de hora'
+  const handleDeletePayment = (payment: Payment) => {
+    if (deletePaymentMutation.isPending || markPaidMutation.isPending) return
+    const user = paymentUser(payment)
+    const period = paymentPeriod(payment)
+    const confirmed = window.confirm(
+      `¿Eliminar el historial de pago de ${user} del período ${period}? Esta acción es permanente y el pago dejará de aparecer en el historial y en las consultas del usuario.`
+    )
+    if (confirmed) deletePaymentMutation.mutate(payment._id)
+  }
+  const deletePaymentButton = (payment: Payment) => (
+    <Button
+      type="button"
+      variant="outline"
+      size="icon"
+      className="min-h-11 min-w-11 border-destructive/50 text-destructive hover:bg-destructive/10 hover:text-destructive"
+      aria-label={`Eliminar pago de ${paymentUser(payment)} (${paymentPeriod(payment)})`}
+      title="Eliminar pago"
+      disabled={deletePaymentMutation.isPending || markPaidMutation.isPending}
+      onClick={() => handleDeletePayment(payment)}
+    >
+      <Trash2 aria-hidden="true" />
+    </Button>
+  )
   return (
     <PageShell>
       <section className="min-w-0 space-y-5">
@@ -196,9 +238,9 @@ export default function PayrollCatalog({ paymentMode = false }: { paymentMode?: 
           {paymentMode && <div className="grid min-w-0 gap-4 md:hidden">
             {paymentsQuery.data?.data.map((entry) => <article key={entry._id} className="min-w-0 rounded-xl border bg-card p-4 text-card-foreground shadow-sm">
               <header className="space-y-1 border-b pb-3">
-                <h2 className="break-words text-base font-semibold [overflow-wrap:anywhere]">{entry.user?.fullName || entry.user?.username || 'Usuario eliminado'}</h2>
+                <h2 className="break-words text-base font-semibold [overflow-wrap:anywhere]">{paymentUser(entry)}</h2>
                 <p className="text-sm text-muted-foreground">Período</p>
-                <p className="text-sm">{entry.periodStart && entry.periodEnd ? `${displayDay(entry.periodStart)} – ${displayDay(entry.periodEnd)}` : 'Sin período registrado'}</p>
+                <p className="text-sm">{paymentPeriod(entry)}</p>
               </header>
               <h3 className="mb-2 mt-3 text-sm font-medium">Desglose de horas</h3>
               <ul className="space-y-3">
@@ -216,8 +258,9 @@ export default function PayrollCatalog({ paymentMode = false }: { paymentMode?: 
                 <div><dt className="text-sm text-muted-foreground">Fecha de pago</dt><dd className="mt-1 text-sm">{new Date(entry.paidAt).toLocaleString('es-MX')}</dd></div>
               </dl>
               <div className="mt-4 flex gap-2">
-                {entry.status === 'pendiente' && <Button className="min-h-11 flex-1" variant="outline" disabled={markPaidMutation.isPending} aria-label="Marcar como pagado" onClick={() => markPaidMutation.mutate(entry._id)}><Banknote aria-hidden="true" /> Pagar</Button>}
-                <Button className="min-h-11 flex-1" variant="outline" disabled={!ready} onClick={() => setModal({ item: entry })}>Editar pago</Button>
+                {entry.status === 'pendiente' && <Button className="min-h-11 flex-1" variant="outline" disabled={markPaidMutation.isPending || deletePaymentMutation.isPending} aria-label="Marcar como pagado" onClick={() => markPaidMutation.mutate(entry._id)}><Banknote aria-hidden="true" /> Pagar</Button>}
+                <Button className="min-h-11 flex-1" variant="outline" disabled={!ready || deletePaymentMutation.isPending} onClick={() => setModal({ item: entry })}>Editar pago</Button>
+                {deletePaymentButton(entry)}
               </div>
             </article>)}
             {!paymentsQuery.data?.data.length && <p className="rounded-xl border p-6 text-center text-sm text-muted-foreground">No hay pagos registrados.</p>}
@@ -228,11 +271,11 @@ export default function PayrollCatalog({ paymentMode = false }: { paymentMode?: 
               <thead className="bg-muted"><tr>{(paymentMode ? ['Usuario', 'Período', 'Desglose de horas', 'Total pagado', 'Estado', 'Fecha de pago', 'Acciones'] : ['Tipo de hora', 'Tarifa por hora', 'Acciones']).map((label) => <th scope="col" key={label} className="whitespace-nowrap p-3">{label}</th>)}</tr></thead>
               <tbody>
                 {paymentMode ? paymentsQuery.data?.data.map((entry) => <tr key={entry._id} className="border-t">
-                  <td className="p-3">{entry.user?.fullName || entry.user?.username || 'Usuario eliminado'}</td>
-                  <td className="whitespace-nowrap p-3">{entry.periodStart && entry.periodEnd ? `${displayDay(entry.periodStart)} – ${displayDay(entry.periodEnd)}` : 'Sin período registrado'}</td>
+                  <td className="p-3">{paymentUser(entry)}</td>
+                  <td className="whitespace-nowrap p-3">{paymentPeriod(entry)}</td>
                   <td className="p-3"><ul className="space-y-1">{paymentItems(entry).map((line, index) => <li key={index}>{line.type_salary_hour?.type || 'Tipo eliminado'}: {line.hours} h · {money(line.amount)}</li>)}</ul></td><td className="whitespace-nowrap p-3">{money(entry.amount)}</td>
                   <td className="whitespace-nowrap p-3 capitalize">{entry.status}</td><td className="whitespace-nowrap p-3">{new Date(entry.paidAt).toLocaleString('es-MX')}</td>
-                  <td className="p-3"><div className="flex gap-2">{entry.status === 'pendiente' && <Button variant="outline" size="icon" disabled={markPaidMutation.isPending} aria-label="Marcar como pagado" onClick={() => markPaidMutation.mutate(entry._id)}><Banknote aria-hidden="true" /></Button>}<Button variant="outline" disabled={!ready} onClick={() => setModal({ item: entry })}>Editar</Button></div></td>
+                  <td className="p-3"><div className="flex gap-2">{entry.status === 'pendiente' && <Button variant="outline" size="icon" disabled={markPaidMutation.isPending || deletePaymentMutation.isPending} aria-label="Marcar como pagado" onClick={() => markPaidMutation.mutate(entry._id)}><Banknote aria-hidden="true" /></Button>}<Button variant="outline" disabled={!ready || deletePaymentMutation.isPending} onClick={() => setModal({ item: entry })}>Editar</Button>{deletePaymentButton(entry)}</div></td>
                 </tr>) : types.map((entry) => <tr key={entry._id} className="border-t"><td className="p-3">{entry.type}</td><td className="p-3">{money(entry.amout)}</td><td className="p-3"><Button variant="outline" onClick={() => setModal({ item: entry })}>Editar</Button></td></tr>)}
                 {(paymentMode ? !paymentsQuery.data?.data.length : !types.length) && <tr><td colSpan={paymentMode ? 7 : 3} className="p-6 text-center text-muted-foreground">{paymentMode ? 'No hay pagos registrados.' : 'No hay tipos de hora registrados.'}</td></tr>}
               </tbody>

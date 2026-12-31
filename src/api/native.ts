@@ -67,7 +67,8 @@ import {
   getPayments,
   saveHourType,
   savePayment,
-  markPaymentPaid
+  markPaymentPaid,
+  deletePayment
 } from './controllers/payroll.controller'
 import { RELEASE_VERSION } from './config/release'
 import { logError } from './utils/logError'
@@ -138,6 +139,10 @@ const routes: Route[] = [
     admin: true
   }),
   route('PUT', 'payment-history/([^/]+)', savePayment, {
+    auth: true,
+    admin: true
+  }),
+  route('DELETE', 'payment-history/([^/]+)', deletePayment, {
     auth: true,
     admin: true
   }),
