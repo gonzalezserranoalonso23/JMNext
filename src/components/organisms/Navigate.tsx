@@ -1,16 +1,13 @@
 import { lazy, Suspense, useEffect, useId, useRef, useState, type MouseEvent, type RefObject } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from '@/lib/router'
 import { Bell, ChevronDown } from 'lucide-react'
-import { useQuery } from '@tanstack/react-query'
 import { Button } from '@/components/atoms/button'
 import { Badge } from '@/components/atoms/badge'
 import { cn } from '@/lib/utils'
 import { toast } from 'react-hot-toast'
-import { notifyError } from '@/libs/handleErrors'
 import { useAuthStore } from '@/store/auth'
 import { useGetCurrentUser } from '@/features/users.features'
 import { useGetPendingTasks } from '@/features/tasks.features'
-import { getChatUnread } from '@/services/chat.services'
 import { hasFullAccess, sessionRole } from '@/auth/access'
 import { logout } from '@/services/users.services'
 import useTaskNotifications from '@/hooks/useTaskNotifications'
@@ -184,10 +181,9 @@ const NotifyButton = ({ show, onRequest }: NotifyButtonProps) => {
 type DesktopLinkProps = {
   link: NavLinkItem
   pendingCount: number
-  chatUnreadCount: number
 }
 
-const DesktopLink = ({ link, pendingCount, chatUnreadCount }: DesktopLinkProps) => {
+const DesktopLink = ({ link, pendingCount }: DesktopLinkProps) => {
   if (link.children) {
     return (
       <NavGroup label={link.label} items={link.children} icon={link.icon} />
@@ -210,11 +206,6 @@ const DesktopLink = ({ link, pendingCount, chatUnreadCount }: DesktopLinkProps) 
           {pendingCount}
         </Badge>
       )}
-      {link.to === '/chat' && chatUnreadCount > 0 && (
-        <Badge variant="destructive" className="pointer-events-none px-1.5">
-          {chatUnreadCount > 99 ? '99+' : chatUnreadCount}
-        </Badge>
-      )}
     </NavLink>
   )
 }
@@ -224,30 +215,6 @@ const Navigate = () => {
   const logOut = useAuthStore((state) => state.logOut)
   const isAdmin = useAuthStore((state) => state.isAdmin)
   const { data: me } = useGetCurrentUser()
-  const unreadQuery = useQuery({
-    queryKey: ['Chat', 'unread'],
-    queryFn: getChatUnread,
-    staleTime: 30_000,
-    refetchInterval: 30_000,
-    refetchIntervalInBackground: false,
-    refetchOnWindowFocus: false
-  })
-  const unreadErrorReported = useRef(false)
-  useEffect(() => {
-    if (!unreadQuery.isError) {
-      unreadErrorReported.current = false
-      return
-    }
-    if (!unreadErrorReported.current && unreadQuery.error) {
-      unreadErrorReported.current = true
-      notifyError(unreadQuery.error, 'No se pudieron actualizar los mensajes no leídos')
-    }
-  }, [unreadQuery.error, unreadQuery.isError])
-  const unreadCount = unreadQuery.data?.count
-  const chatUnreadCount =
-    typeof unreadCount === 'number' && Number.isFinite(unreadCount)
-      ? Math.max(0, unreadCount)
-    : 0
   const shouldLoadPendingTasks =
     pathname === '/home' || pathname === '/todolist'
   const { tasks: pendingTasks, total: pendingCount } = useGetPendingTasks({
@@ -309,7 +276,6 @@ const Navigate = () => {
                     key={link.to || link.label}
                     link={link}
                     pendingCount={pendingCount}
-                    chatUnreadCount={chatUnreadCount}
                   />
                 ))}
               </div>
@@ -336,7 +302,6 @@ const Navigate = () => {
         links={moreLinks}
         primary={primary}
         pendingCount={pendingCount}
-        chatUnreadCount={chatUnreadCount}
         showNotifications={notifyInHeader}
         requestPermission={requestPermission}
         onLogout={handleLogOut}

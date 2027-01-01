@@ -11,7 +11,6 @@ import {
   Tags,
   Truck,
   UsersRound,
-  MessageCircle,
   ArrowLeftRight,
   Vault,
   type LucideIcon
@@ -43,8 +42,6 @@ export const NAV_ICONS: Record<string, LucideIcon> = {
   '/cashVault': Vault,
   '/todolist': ListTodo,
   '/users': UsersRound,
-  '/chat': MessageCircle,
-  '/chat-history': MessageCircle
 }
 
 const STAFF_LINKS: NavLinkItem[] = [
@@ -54,7 +51,6 @@ const STAFF_LINKS: NavLinkItem[] = [
   { to: '/products', label: 'Productos' },
   { to: '/suppliers', label: 'Proveedores' },
   { to: '/cash', label: 'Caja' },
-  { to: '/chat', label: 'Chat' }
 ]
 
 const LIMITED_LINKS: NavLinkItem[] = STAFF_LINKS
@@ -69,7 +65,6 @@ const ADMIN_LINKS: NavLinkItem[] = [
   { to: '/products', label: 'Productos' },
   { to: '/suppliers', label: 'Proveedores' },
   { to: '/cash', label: 'Caja' },
-  { to: '/chat', label: 'Chat' },
   {
     label: 'Reportes',
     icon: NAV_ICONS['/reports'],
@@ -78,7 +73,6 @@ const ADMIN_LINKS: NavLinkItem[] = [
       { to: '/reports', label: 'Ventas' },
       { to: '/reportRecordMovement', label: 'Movimientos' },
       { to: '/cashVault', label: 'Caja Fuerte' },
-      { to: '/chat-history', label: 'Historial de chats' },
       { to: '/attendance', label: 'Asistencias' },
       { to: '/payment-history', label: 'Historial de pagos' }
     ]

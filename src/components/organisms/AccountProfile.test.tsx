@@ -88,6 +88,7 @@ describe('Mi información', () => {
     await openProfile()
     expect(screen.queryByRole('heading', { name: 'Tu pago de hoy' })).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Último pago' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Mis pagos')).toBeNull()
   })
   afterEach(() => {
     cleanup()
@@ -115,6 +116,7 @@ describe('Mi información', () => {
     expect(screen.getByText('Ana Ruiz')).toBeTruthy()
     expect(screen.getAllByText('Usuario').length).toBeGreaterThanOrEqual(1)
     expect(screen.getByText('Salario semanal (MXN)')).toBeTruthy()
+    expect(screen.getByText('Mis pagos')).toBeInTheDocument()
     expect(screen.getByText('$2100.00')).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'Horario' })).toBeTruthy()
     expect(screen.getAllByText('No trabaja').length).toBe(7)

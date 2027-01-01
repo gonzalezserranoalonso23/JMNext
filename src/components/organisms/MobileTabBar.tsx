@@ -1,10 +1,11 @@
-import { useEffect, useId, useState, type Dispatch, type SetStateAction } from 'react'
+import { useEffect, useId, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import { NavLink, useLocation } from '@/lib/router'
 import { ChevronDown, Ellipsis } from 'lucide-react'
 import { Badge } from '@/components/atoms/badge'
 import { Button } from '@/components/atoms/button'
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogTitle,
@@ -68,7 +69,6 @@ type MoreLinkProps = {
   openGroup: string | null
   setOpenGroup: Dispatch<SetStateAction<string | null>>
   pendingCount: number
-  chatUnreadCount: number
   onNavigate: () => void
 }
 
@@ -77,12 +77,15 @@ const MoreLink = ({
   openGroup,
   setOpenGroup,
   pendingCount,
-  chatUnreadCount,
   onNavigate
 }: MoreLinkProps) => {
   const groupId = useId()
+  const groupRef = useRef<HTMLDivElement>(null)
+  const groupOpen = openGroup === link.label
+  useEffect(() => {
+    if (groupOpen) groupRef.current?.scrollIntoView?.({ block: 'nearest' })
+  }, [groupOpen])
   if (link.children) {
-    const groupOpen = openGroup === link.label
     const Icon = link.icon
     const groupTone = groupOpen
       ? 'bg-accent text-accent-foreground'
@@ -118,7 +121,7 @@ const MoreLink = ({
           />
         </button>
         {groupOpen && (
-          <div id={groupId} className="grid gap-1 pb-1 pl-3">
+          <div ref={groupRef} id={groupId} className="grid scroll-mb-4 gap-1 pb-1 pl-3">
             {link.children.map(({ to, label, end }) => {
               const Icon = NAV_ICONS[to]!
               return (
@@ -147,7 +150,7 @@ const MoreLink = ({
   }
 
   if (!link.to) return null
-              const Icon = NAV_ICONS[link.to || '/home']!
+  const Icon = NAV_ICONS[link.to]!
   return (
     <NavLink
       to={link.to}
@@ -166,11 +169,6 @@ const MoreLink = ({
           {link.badge && pendingCount > 0 && (
             <Badge variant="secondary">{pendingCount}</Badge>
           )}
-          {link.to === '/chat' && chatUnreadCount > 0 && (
-            <Badge variant="destructive">
-              {chatUnreadCount > 99 ? '99+' : chatUnreadCount}
-            </Badge>
-          )}
         </>
       )}
     </NavLink>
@@ -181,7 +179,6 @@ type MobileTabBarProps = {
   links: NavLinkItem[]
   primary: NavLinkItem[]
   pendingCount: number
-  chatUnreadCount: number
   showNotifications: boolean
   requestPermission: () => void
   onLogout: () => void
@@ -191,7 +188,6 @@ const MobileTabBar = ({
   links,
   primary,
   pendingCount,
-  chatUnreadCount,
   showNotifications,
   requestPermission,
   onLogout
@@ -209,79 +205,80 @@ const MobileTabBar = ({
       'rounded-lg bg-[#fff2f3] font-semibold text-accent-foreground dark:bg-transparent'
   }
 
-  useEffect(() => {
-    if (!moreOpen) return
-    const current = links.find((link) =>
-      link.children?.some((child) =>
-        isNavPathActive(pathname, child.to, child.end)
+  const changeMoreOpen = (open: boolean) => {
+    if (open) {
+      const current = links.find((link) =>
+        link.children?.some((child) =>
+          isNavPathActive(pathname, child.to, child.end)
+        )
       )
-    )
-    setOpenGroup(current?.label ?? null)
-  }, [moreOpen, pathname, links])
+      setOpenGroup(current?.label ?? null)
+    }
+    setMoreOpen(open)
+  }
 
   return (
     <>
-      <Dialog open={moreOpen} onOpenChange={setMoreOpen}>
+      <Dialog open={moreOpen} onOpenChange={changeMoreOpen}>
         <DialogContent
           id="mobile-more-dialog"
           closeClassName="bg-transparent text-accent-foreground hover:bg-transparent focus-visible:bg-transparent"
-          className="max-sm:bottom-0! max-sm:top-auto! max-sm:h-auto! max-sm:max-h-[calc(100dvh-1rem)]! max-sm:rounded-t-2xl max-sm:rounded-b-none max-sm:pt-14 max-sm:pb-[max(1rem,var(--app-safe-bottom))]"
+          className="top-0 translate-y-0 max-h-dvh rounded-t-none rounded-b-2xl max-sm:h-auto! max-sm:max-h-dvh! max-sm:rounded-b-2xl"
         >
-          <DialogTitle className="sr-only">Más opciones</DialogTitle>
+          <DialogTitle className="flex min-h-14 shrink-0 items-center border-b px-5 pr-16 text-base font-semibold">
+            Más opciones
+          </DialogTitle>
           <DialogDescription className="sr-only">
             Enlaces de navegación y acciones de la aplicación.
           </DialogDescription>
-          <div
-            aria-hidden="true"
-            className="mx-auto mb-3 h-1 w-10 rounded-full bg-muted"
-          />
-          <nav
-            aria-label="Más opciones de navegación"
-            className="grid min-w-0 gap-1"
-          >
-            {links.map((link) => (
-              <MoreLink
-                key={link.to || link.label}
-                link={link}
-                openGroup={openGroup}
-                setOpenGroup={setOpenGroup}
-                pendingCount={pendingCount}
-                chatUnreadCount={chatUnreadCount}
-                onNavigate={() => setMoreOpen(false)}
-              />
-            ))}
-          </nav>
-          <div
-            className={cn(
-              'mt-3 grid gap-2',
-              showNotifications ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'
-            )}
-          >
-            {showNotifications && (
+          <DialogBody className="pt-2 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] max-sm:pt-2 max-sm:pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
+            <nav
+              aria-label="Más opciones de navegación"
+              className="grid min-w-0 gap-1"
+            >
+              {links.map((link) => (
+                <MoreLink
+                  key={link.to || link.label}
+                  link={link}
+                  openGroup={openGroup}
+                  setOpenGroup={setOpenGroup}
+                  pendingCount={pendingCount}
+                  onNavigate={() => setMoreOpen(false)}
+                />
+              ))}
+            </nav>
+            <div
+              className={cn(
+                'mt-3 grid gap-2',
+                showNotifications ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'
+              )}
+            >
+              {showNotifications && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="h-10 w-full"
+                  onClick={() => {
+                    requestPermission()
+                    setMoreOpen(false)
+                  }}
+                >
+                  Activar notificaciones
+                </Button>
+              )}
               <Button
                 type="button"
-                variant="outline"
+                variant="destructive"
                 className="h-10 w-full"
                 onClick={() => {
-                  requestPermission()
                   setMoreOpen(false)
+                  onLogout()
                 }}
               >
-                Activar notificaciones
+                Cerrar sesión
               </Button>
-            )}
-            <Button
-              type="button"
-              variant="destructive"
-              className="h-10 w-full"
-              onClick={() => {
-                setMoreOpen(false)
-                onLogout()
-              }}
-            >
-              Cerrar sesión
-            </Button>
-          </div>
+            </div>
+          </DialogBody>
         </DialogContent>
         <nav
           aria-label="Navegación inferior"
@@ -296,9 +293,7 @@ const MobileTabBar = ({
             {primary.map(({ to, label, end, badge }) => {
               const Icon = (to && NAV_ICONS[to]) || NAV_ICONS['/home']
               const active = isNavPathActive(pathname, to, end)
-              let countLabel = badge ? pendingCount : 0
-              if (to === '/chat') countLabel = chatUnreadCount
-              if (countLabel > 99) countLabel = 99
+              const countLabel = badge ? Math.min(99, pendingCount) : 0
               return (
                 <NavLink
                   key={to}
@@ -315,8 +310,7 @@ const MobileTabBar = ({
                     )}
                   >
                     <Icon className="h-[1.375rem] w-[1.375rem]" aria-hidden="true" />
-                    {((badge && pendingCount > 0) ||
-                      (to === '/chat' && chatUnreadCount > 0)) && (
+                    {countLabel > 0 && (
                       <span className="absolute -right-2 -top-1.5 z-10 min-w-4 rounded-full bg-destructive px-1 text-center text-[10px] leading-4 text-white">
                         {countLabel}
                       </span>

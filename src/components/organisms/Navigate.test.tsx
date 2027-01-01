@@ -43,10 +43,6 @@ vi.mock('@/services/users.services', () => ({
   logout: vi.fn()
 }))
 
-vi.mock('@/services/chat.services', () => ({
-  getChatUnread: vi.fn().mockResolvedValue({ count: 0 })
-}))
-
 vi.mock('@/pages/home/components/ProductLookup', () => ({
   default: () => null
 }))
@@ -87,7 +83,6 @@ describe('Navigate de administrador', () => {
       'Productos',
       'Proveedores',
       'Caja',
-      'Chat',
       'Reportes'
     ])
   })
@@ -117,16 +112,24 @@ describe('Navigate de administrador', () => {
 
   it('muestra iconos en las opciones del menú móvil', async () => {
     const user = userEvent.setup({ pointerEventsCheck: 0 })
-    renderNav()
+    const { rerender } = renderNav()
 
     await user.click(screen.getByRole('button', { name: 'Más' }))
     const moreMenu = screen.getByRole('dialog', { name: 'Más opciones' })
+    expect(moreMenu).toHaveClass('fixed', 'top-0', 'translate-y-0')
+    const title = within(moreMenu).getByRole('heading', { name: 'Más opciones' })
+    expect(title.closest('[data-slot="dialog-body"]')).toBeNull()
     const reportsButton = within(moreMenu).getByRole('button', {
       name: 'Reportes'
     })
     expect(reportsButton.querySelector('svg')).toBeInTheDocument()
     await user.click(reportsButton)
     expect(within(moreMenu).getByRole('link', { name: 'Ventas' })).toBeTruthy()
+    const payments = within(moreMenu).getByRole('link', { name: 'Historial de pagos' })
+    expect(payments).toHaveAttribute('href', '/payment-history')
+    expect(payments.closest('[data-slot="dialog-body"]')).toHaveClass('overflow-y-auto', 'min-h-0')
+    rerender(<QueryClientProvider client={new QueryClient()}><Navigate /></QueryClientProvider>)
+    expect(payments).toBeInTheDocument()
   })
 
   it('Reportes abre Ventas y Asistencias', async () => {
@@ -169,7 +172,9 @@ describe('Navigate de administrador', () => {
 
     const trigger = screen.getByRole('button', { name: 'Más' })
     await user.click(trigger)
-    expect(screen.getByRole('dialog', { name: 'Más opciones' })).toBeVisible()
+    const dialog = screen.getByRole('dialog', { name: 'Más opciones' })
+    await user.click(within(dialog).getByRole('button', { name: 'Reportes' }))
+    expect(within(dialog).getByRole('link', { name: 'Historial de pagos' })).toBeVisible()
 
     await user.keyboard('{Escape}')
 

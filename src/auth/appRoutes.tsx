@@ -14,13 +14,11 @@ const loaders: Record<string, RouteLoader> = {
   '/cashVault': () => import('@/pages/cash-vault/CashVault'),
   '/recordMovement': () => import('@/pages/record-movement/RecordMovement'),
   '/reports': () => import('@/pages/reports/Reports'),
-  '/chat-history': () => import('@/pages/reports/ChatHistory'),
   '/attendance': () => import('@/pages/attendance/Attendance'),
   '/daily-information': () =>
     import('@/pages/daily-information/DailyInformation'),
   '/todolist': () => import('@/pages/todolist/ToDoList'),
   '/users': () => import('@/pages/users/Users'),
-  '/chat': () => import('@/pages/chat/Chat')
 }
 
 const pages = Object.fromEntries(

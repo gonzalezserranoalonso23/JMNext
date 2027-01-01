@@ -24,6 +24,11 @@ const message = (error: unknown, fallback = 'No se pudo guardar. Intenta nuevame
   return failure.response?.data?.message || fallback
 }
 
+const paymentDate = (payment: Payment) =>
+  payment.status === 'pagado' && payment.paidAt
+    ? new Date(payment.paidAt).toLocaleString('es-MX', { timeZone: 'America/Mexico_City' })
+    : '—'
+
 const paymentItems = (payment: Payment) => payment.items?.length ? payment.items :
   [{ type_salary_hour: payment.type_salary_hour, hours: payment.hours || 0, amount: payment.amount }]
 const displayDay = (day: string) => day.split('-').reverse().join('/')
@@ -177,7 +182,8 @@ export default function PayrollCatalog({ paymentMode = false }: { paymentMode?: 
   const markPaidMutation = useMutation({
     mutationFn: markPaymentPaid,
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['payroll', 'payments'] })
+      void queryClient.invalidateQueries({ queryKey: ['payroll'] })
+      void queryClient.invalidateQueries({ queryKey: ['users', 'me'] })
       toast.success('Pago marcado como pagado')
     },
     onError: (err) => toast.error(message(err))
@@ -188,7 +194,7 @@ export default function PayrollCatalog({ paymentMode = false }: { paymentMode?: 
       if (paymentsQuery.data?.data.length === 1 && page > 1) {
         setPage((currentPage) => Math.max(1, currentPage - 1))
       }
-      void queryClient.invalidateQueries({ queryKey: ['payroll', 'payments'] })
+      void queryClient.invalidateQueries({ queryKey: ['payroll'] })
       void queryClient.invalidateQueries({ queryKey: ['users', 'me'] })
       toast.success('Pago eliminado del historial')
     },
@@ -253,9 +259,9 @@ export default function PayrollCatalog({ paymentMode = false }: { paymentMode?: 
                 </li>)}
               </ul>
               <dl className="mt-4 space-y-3 border-t pt-3">
-                <div className="flex flex-wrap items-baseline justify-between gap-2"><dt className="text-sm font-medium">Total pagado</dt><dd className="break-all text-xl font-semibold tabular-nums">{money(entry.amount)}</dd></div>
+                <div className="flex flex-wrap items-baseline justify-between gap-2"><dt className="text-sm font-medium">Importe</dt><dd className="break-all text-xl font-semibold tabular-nums">{money(entry.amount)}</dd></div>
                 <div className="flex flex-wrap items-baseline justify-between gap-2"><dt className="text-sm text-muted-foreground">Estado</dt><dd className="text-sm font-medium capitalize">{entry.status}</dd></div>
-                <div><dt className="text-sm text-muted-foreground">Fecha de pago</dt><dd className="mt-1 text-sm">{new Date(entry.paidAt).toLocaleString('es-MX')}</dd></div>
+                <div><dt className="text-sm text-muted-foreground">Fecha de pago</dt><dd className="mt-1 text-sm">{paymentDate(entry)}</dd></div>
               </dl>
               <div className="mt-4 flex gap-2">
                 {entry.status === 'pendiente' && <Button className="min-h-11 flex-1" variant="outline" disabled={markPaidMutation.isPending || deletePaymentMutation.isPending} aria-label="Marcar como pagado" onClick={() => markPaidMutation.mutate(entry._id)}><Banknote aria-hidden="true" /> Pagar</Button>}
@@ -268,13 +274,13 @@ export default function PayrollCatalog({ paymentMode = false }: { paymentMode?: 
           <div className={`${paymentMode ? 'hidden md:block ' : ''}overflow-x-auto rounded-lg border`}>
             <table className="w-full text-left text-sm">
               <caption className="sr-only">{title}</caption>
-              <thead className="bg-muted"><tr>{(paymentMode ? ['Usuario', 'Período', 'Desglose de horas', 'Total pagado', 'Estado', 'Fecha de pago', 'Acciones'] : ['Tipo de hora', 'Tarifa por hora', 'Acciones']).map((label) => <th scope="col" key={label} className="whitespace-nowrap p-3">{label}</th>)}</tr></thead>
+              <thead className="bg-muted"><tr>{(paymentMode ? ['Usuario', 'Período', 'Desglose de horas', 'Importe', 'Estado', 'Fecha de pago', 'Acciones'] : ['Tipo de hora', 'Tarifa por hora', 'Acciones']).map((label) => <th scope="col" key={label} className="whitespace-nowrap p-3">{label}</th>)}</tr></thead>
               <tbody>
                 {paymentMode ? paymentsQuery.data?.data.map((entry) => <tr key={entry._id} className="border-t">
                   <td className="p-3">{paymentUser(entry)}</td>
                   <td className="whitespace-nowrap p-3">{paymentPeriod(entry)}</td>
                   <td className="p-3"><ul className="space-y-1">{paymentItems(entry).map((line, index) => <li key={index}>{line.type_salary_hour?.type || 'Tipo eliminado'}: {line.hours} h · {money(line.amount)}</li>)}</ul></td><td className="whitespace-nowrap p-3">{money(entry.amount)}</td>
-                  <td className="whitespace-nowrap p-3 capitalize">{entry.status}</td><td className="whitespace-nowrap p-3">{new Date(entry.paidAt).toLocaleString('es-MX')}</td>
+                  <td className="whitespace-nowrap p-3 capitalize">{entry.status}</td><td className="whitespace-nowrap p-3">{paymentDate(entry)}</td>
                   <td className="p-3"><div className="flex gap-2">{entry.status === 'pendiente' && <Button variant="outline" size="icon" disabled={markPaidMutation.isPending || deletePaymentMutation.isPending} aria-label="Marcar como pagado" onClick={() => markPaidMutation.mutate(entry._id)}><Banknote aria-hidden="true" /></Button>}<Button variant="outline" disabled={!ready || deletePaymentMutation.isPending} onClick={() => setModal({ item: entry })}>Editar</Button>{deletePaymentButton(entry)}</div></td>
                 </tr>) : types.map((entry) => <tr key={entry._id} className="border-t"><td className="p-3">{entry.type}</td><td className="p-3">{money(entry.amout)}</td><td className="p-3"><Button variant="outline" onClick={() => setModal({ item: entry })}>Editar</Button></td></tr>)}
                 {(paymentMode ? !paymentsQuery.data?.data.length : !types.length) && <tr><td colSpan={paymentMode ? 7 : 3} className="p-6 text-center text-muted-foreground">{paymentMode ? 'No hay pagos registrados.' : 'No hay tipos de hora registrados.'}</td></tr>}

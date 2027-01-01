@@ -19,12 +19,10 @@ export const routeRules: RouteRule[] = [
   { path: '/reportRecordMovement', adminOnly: true },
   { path: '/cashVault', adminOnly: true },
   { path: '/reports', adminOnly: true },
-  { path: '/chat-history', adminOnly: true },
   { path: '/attendance', adminOnly: true },
   { path: '/daily-information', adminOnly: true },
   { path: '/todolist' },
   { path: '/users', adminOnly: true },
-  { path: '/chat' }
 ]
 
 export const matchRoute = (pathname: string) =>

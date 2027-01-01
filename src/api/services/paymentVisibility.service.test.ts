@@ -15,6 +15,7 @@ describe('payment release by local calendar day', () => {
     const id = '507f1f77bcf86cd799439011'
     expect(await getVisiblePayment(id, new Date('2026-12-03T18:00:00Z'))).toEqual({ date: '2026-12-03', amount: 325, isToday: true })
     const pipeline = aggregate.mock.calls[0][0]
+    expect(pipeline[0]).toMatchObject({ $match: { status: 'pagado' } })
     expect(JSON.stringify(pipeline[0])).toContain(id)
     expect(pipeline[1]).toMatchObject({
       $set: {

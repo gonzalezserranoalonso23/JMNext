@@ -27,6 +27,22 @@ export interface RecordMovementQuery {
   type?: RecordMovement['type'] | ''
 }
 
+interface MovementReportPage {
+  data: RecordMovement[]
+  nextCursor: string | null
+  totals?: { entries: number; exits: number }
+}
+
+export const getMovementReport = async (
+  filters: RecordMovementQuery, cursor: string, signal: AbortSignal
+) => {
+  const { data } = await axios.get<MovementReportPage>('/api/record-movements', {
+    params: { ...filters, report: 1, cursor: cursor || undefined, limit: 20 },
+    signal
+  })
+  return data
+}
+
 export const getRecordMovements = async ({
   from = '',
   to = '',

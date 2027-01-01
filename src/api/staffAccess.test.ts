@@ -100,7 +100,6 @@ it('shows operational staff links and nests Users under admin Reports', () => {
     '/products',
     '/suppliers',
     '/cash',
-    '/chat'
   ])
   expect(splitMobileTabs(links, false).primary).toHaveLength(4)
   const admin = getNavLinks(true)

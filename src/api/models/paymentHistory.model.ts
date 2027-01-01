@@ -20,7 +20,8 @@ interface PaymentHistoryDocument extends mongoose.Document {
   hours?: number
   amount: number
   status: PaymentStatus
-  paidAt: Date
+  registeredAt: Date
+  paidAt?: Date
 }
 
 interface CachedSchemaPath {
@@ -66,11 +67,8 @@ const paymentHistorySchema = createSchema({
     default: 'pendiente',
     required: true
   },
-  paidAt: {
-    type: Date,
-    default: Date.now,
-    required: [true, 'La fecha de pago es requerida']
-  }
+  registeredAt: { type: Date, default: Date.now, immutable: true },
+  paidAt: Date
 })
 
 paymentHistorySchema.index({ user: 1, paidAt: -1 })
@@ -86,6 +84,7 @@ const cachedLegacyTypePath = cachedModel?.schema.path('type_salary_hour') as
   | undefined
 
 if (cachedModel && (
+  !cachedModel.schema.path('registeredAt') ||
   !cachedModel.schema.path('items') ||
   !cachedModel.schema.path('periodStart') ||
   !cachedModel.schema.path('periodEnd') ||

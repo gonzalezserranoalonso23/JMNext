@@ -1,9 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { notifyError } from '@/libs/handleErrors'
 import {
   createRecordMovement,
   deleteRecordMovement,
+  getMovementReport,
   getRecordMovementSummary,
   getRecordMovements,
   updateRecordMovement,
@@ -12,6 +13,15 @@ import {
 } from '@/services/recordMovements.services'
 
 const queryKey = ['RecordMovements']
+
+export const useMovementReport = (filters: RecordMovementQuery) =>
+  useInfiniteQuery({
+    queryKey: [...queryKey, 'report', filters.from, filters.to, filters.type],
+    initialPageParam: '',
+    queryFn: ({ pageParam, signal }) => getMovementReport(filters, pageParam, signal),
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
+    staleTime: 2 * 60_000
+  })
 
 export const useRecordMovements = ({
   from = '',

@@ -15,6 +15,7 @@ import {
   TooltipContent,
   TooltipTrigger
 } from '@/components/atoms/tooltip'
+import MyPayments from './MyPayments'
 import { useGetCurrentUser } from '@/features/users.features'
 import useLocationPrompt from '@/hooks/useLocationPrompt'
 import ScheduleDays from '@/pages/users/components/ScheduleDays'
@@ -176,6 +177,9 @@ const AccountProfile = ({
                     Fecha de pago: {user.payment.date.split('-').reverse().join('/')}
                   </p>
                 </section>
+              )}
+              {!isError && (user.salary ?? 0) > 0 && (
+                <MyPayments key={user._id} userId={user._id} />
               )}
               {showSchedule && (
                 <section aria-labelledby="account-schedule">

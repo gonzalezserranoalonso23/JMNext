@@ -65,6 +65,7 @@ import { getTodaySuppliers } from './controllers/supplierSchedule.controller'
 import {
   getHourTypes,
   getPayments,
+  getMyPayments,
   saveHourType,
   savePayment,
   markPaymentPaid,
@@ -72,16 +73,6 @@ import {
 } from './controllers/payroll.controller'
 import { RELEASE_VERSION } from './config/release'
 import { logError } from './utils/logError'
-import {
-  getChatContacts,
-  getAdminChatHistory,
-  getAdminChatUsers,
-  getAdminChatConversations,
-  getChatMessages,
-  getChatUnread,
-  readChatMessages,
-  postChatMessage
-} from './controllers/chat.controller'
 import {
   createRecordMovement,
   deleteRecordMovement,
@@ -133,6 +124,7 @@ const routes: Route[] = [
   route('POST', 'hour-types', saveHourType, { auth: true, admin: true }),
   route('PUT', 'hour-types/([^/]+)', saveHourType, { auth: true, admin: true }),
   route('GET', 'payment-history', getPayments, { auth: true, admin: true }),
+  route('GET', 'users/me/payments', getMyPayments, { auth: true }),
   route('POST', 'payment-history', savePayment, { auth: true, admin: true }),
   route('PATCH', 'payment-history/([^/]+)/paid', markPaymentPaid, {
     auth: true,
@@ -239,14 +231,6 @@ const routes: Route[] = [
   route('GET', 'push/vapid-public-key', getVapidKey, { auth: true }),
   route('POST', 'push/subscribe', subscribePush, { auth: true }),
   route('DELETE', 'push/subscribe', unsubscribePush, { auth: true }),
-  route('GET', 'chat/contacts', getChatContacts, { auth: true }),
-  route('GET', 'chat/history/users', getAdminChatUsers, { auth: true, admin: true }),
-  route('GET', 'chat/history/conversations', getAdminChatConversations, { auth: true, admin: true }),
-  route('GET', 'chat/history', getAdminChatHistory, { auth: true, admin: true }),
-  route('GET', 'chat/unread', getChatUnread, { auth: true }),
-  route('GET', 'chat/messages', getChatMessages, { auth: true }),
-  route('POST', 'chat/messages', postChatMessage, { auth: true }),
-  route('PATCH', 'chat/messages/read', readChatMessages, { auth: true })
 ]
 
 const pathFromRequest = (req: Pick<NativeApiRequest, 'url'>) => {

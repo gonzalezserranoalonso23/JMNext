@@ -12,7 +12,8 @@ export interface Payment {
   hours?: number
   amount: number
   status: 'pendiente' | 'pagado'
-  paidAt: string
+  registeredAt?: string
+  paidAt?: string
 }
 export interface PaymentInput {
   user: string
@@ -28,6 +29,13 @@ export interface PaymentPage {
   total: number
   hasNextPage: boolean
 }
+
+type PersonalPayment = Pick<Payment, '_id' | 'periodStart' | 'periodEnd' | 'amount' | 'registeredAt' | 'paidAt' | 'status'>
+
+export const getMyPayments = async (page: number, signal: AbortSignal) =>
+  (await axios.get<{ data: PersonalPayment[]; hasNextPage: boolean }>(
+    '/api/users/me/payments', { params: { page }, signal }
+  )).data
 
 export const getPayments = async (page: number): Promise<PaymentPage> =>
   (

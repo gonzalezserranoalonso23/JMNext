@@ -206,7 +206,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogSurfaceProps>(
           onEscapeKeyDown={(event) => {
             onEscapeKeyDown?.(event)
             // Escape closes the open combobox instead of the dialog.
-            const listOpen = content?.querySelector('[aria-expanded="true"]')
+            const listOpen = content?.querySelector('[role="combobox"][aria-expanded="true"]')
             if (listOpen || !canDiscard()) event.preventDefault()
           }}
           {...props}

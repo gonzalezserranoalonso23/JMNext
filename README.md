@@ -17,10 +17,10 @@ pnpm build
 pnpm start
 ```
 
-El despliegue requiere un proceso Node persistente porque `server.mjs` atiende Next y el WebSocket `/ws`. El proxy debe conservar el encabezado `Upgrade` y reenviar el mismo origen; no es compatible con un runtime serverless que cierre el proceso después de cada request.
+El servidor Node inicia Next y precalienta la conexión a MongoDB.
 
-Las notificaciones push se usan exclusivamente para pendientes asignados y
-mensajes privados del chat. El navegador debe tener permiso de notificaciones y
+Las notificaciones push se usan para pendientes asignados.
+El navegador debe tener permiso de notificaciones y
 una suscripción push activa.
 
 ### Cambio del modelo de caja

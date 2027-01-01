@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import mongoose, { Types } from 'mongoose'
-import { deletePayment, markPaymentPaid, savePayment } from './payroll.controller'
+import { deletePayment, getMyPayments, getPayments, markPaymentPaid, savePayment } from './payroll.controller'
 import User from '../models/users.model'
 import TypeSalaryHour from '../models/typeSalaryHour.model'
 import PaymentHistory from '../models/paymentHistory.model'
@@ -70,6 +70,41 @@ const mockExistingReferences = () => {
 }
 
 afterEach(() => vi.restoreAllMocks())
+
+describe('personal payment history', () => {
+  it('denies users without salary before querying payments', async () => {
+    vi.spyOn(User, 'exists').mockResolvedValue(null)
+    const find = vi.spyOn(PaymentHistory, 'find')
+    const res = response()
+    await getMyPayments(request({}), res)
+    expect(res.status).toHaveBeenCalledWith(403)
+    expect(find).not.toHaveBeenCalled()
+  })
+
+  it('uses the session owner even if a different user is requested', async () => {
+    vi.spyOn(User, 'exists').mockResolvedValue({ _id: new Types.ObjectId(valid.user) })
+    const query = {
+      select: vi.fn().mockReturnThis(), sort: vi.fn().mockReturnThis(),
+      skip: vi.fn().mockReturnThis(), limit: vi.fn().mockReturnThis(),
+      lean: vi.fn().mockResolvedValue(Array(6).fill({ amount: 125 }))
+    }
+    const find = vi.spyOn(PaymentHistory, 'find').mockReturnValue(query as never)
+    const res = response()
+    await getMyPayments({ ...request({}), isAdmin: false, query: { user: 'other', page: '2' } }, res)
+    expect(find).toHaveBeenCalledWith({
+      user: valid.user,
+      $expr: { $lte: [
+        { $dateToString: {
+          date: { $ifNull: ['$paidAt', '$registeredAt'] },
+          format: '%Y-%m-%d', timezone: 'America/Mexico_City', onNull: '9999-12-31'
+        } },
+        expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/)
+      ] }
+    })
+    expect(query.skip).toHaveBeenCalledWith(5)
+    expect(res.json).toHaveBeenCalledWith({ data: Array(5).fill({ amount: 125 }), hasNextPage: true })
+  })
+})
 
 describe('payment validation and persistence', () => {
   it('returns a validation error as 400 instead of 500', async () => {
@@ -157,7 +192,8 @@ describe('payment validation and persistence', () => {
         status: 'pendiente'
       })
     )
-    expect(create.mock.calls[0]?.[0].paidAt).toBeInstanceOf(Date)
+    expect(create.mock.calls[0]?.[0].registeredAt).toBeInstanceOf(Date)
+    expect(create.mock.calls[0]?.[0].paidAt).toBeUndefined()
     expect(TypeSalaryHour.exists).toHaveBeenCalledWith({
       _id: items[1].type_salary_hour
     })
@@ -209,31 +245,57 @@ describe('payment validation and persistence', () => {
     expect(update).toHaveBeenCalledWith(
       valid.user,
       {
-        $set: expect.objectContaining({
-          ...valid,
-          items,
-          amount: 0.3,
-          paidAt: expect.any(Date)
-        }),
+        $set: { ...valid, items, amount: 0.3 },
         $unset: { type_salary_hour: '', hours: '' }
       },
       expect.anything()
     )
   })
 
+  it('reads paid and legacy payments without changing their stored state', async () => {
+    const rows = {
+      sort: vi.fn().mockReturnThis(), skip: vi.fn().mockReturnThis(),
+      limit: vi.fn().mockReturnThis(), populate: vi.fn().mockReturnThis(),
+      lean: vi.fn().mockResolvedValue([{ status: 'pagado' }, { amount: 15 }])
+    }
+    vi.spyOn(PaymentHistory, 'find').mockReturnValue(rows as never)
+    vi.spyOn(PaymentHistory, 'countDocuments').mockResolvedValue(2)
+    const write = vi.spyOn(PaymentHistory, 'updateMany')
+    const res = response()
+    await getPayments(request({}), res)
+    expect(write).not.toHaveBeenCalled()
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
+      data: [{ status: 'pagado' }, { amount: 15, status: 'pendiente' }]
+    }))
+  })
+
+  it('returns the original confirmation on retry', async () => {
+    const update = PaymentHistory.findOneAndUpdate({ _id: valid.user }, {})
+    vi.spyOn(update, 'exec').mockResolvedValue(null)
+    vi.spyOn(PaymentHistory, 'findOneAndUpdate').mockReturnValue(update)
+    const original = paymentDocument('pagado')
+    original.paidAt = new Date('2026-12-01T12:00:00Z')
+    const lookup = PaymentHistory.findById(valid.user)
+    vi.spyOn(lookup, 'exec').mockResolvedValue(original)
+    vi.spyOn(PaymentHistory, 'findById').mockReturnValue(lookup)
+    const res = response()
+    await markPaymentPaid(request({ id: valid.user }), res)
+    expect(res.json).toHaveBeenCalledWith(original)
+  })
+
   it('marks a payment as paid', async () => {
-    const query = PaymentHistory.findByIdAndUpdate(valid.user, {}, {})
+    const query = PaymentHistory.findOneAndUpdate({ _id: valid.user }, {}, {})
     vi.spyOn(query, 'exec').mockResolvedValue(paymentDocument('pagado'))
     const update = vi
-      .spyOn(PaymentHistory, 'findByIdAndUpdate')
+      .spyOn(PaymentHistory, 'findOneAndUpdate')
       .mockReturnValue(query)
     const res = response()
 
     await markPaymentPaid(request({ id: valid.user }), res)
 
     expect(update).toHaveBeenCalledWith(
-      valid.user,
-      { $set: { status: 'pagado' } },
+      { _id: valid.user, status: { $ne: 'pagado' } },
+      { $set: { status: 'pagado', paidAt: expect.any(Date) } },
       expect.anything()
     )
     expect(res.status).toHaveBeenCalledWith(200)

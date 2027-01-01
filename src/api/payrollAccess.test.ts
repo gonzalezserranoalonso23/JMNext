@@ -8,7 +8,7 @@ import type { ApiController, ApiResponse } from './types'
 vi.mock('./controllers/payroll.controller', () => {
   const handler: ApiController = (_req, res) =>
     res.status(200).json({ ok: true })
-  return { getHourTypes: handler, saveHourType: handler, getPayments: handler, savePayment: handler, markPaymentPaid: handler, deletePayment: handler }
+  return { getMyPayments: handler, getHourTypes: handler, saveHourType: handler, getPayments: handler, savePayment: handler, markPaymentPaid: handler, deletePayment: handler }
 })
 
 const secret = 'payroll-access-test-secret'
@@ -46,7 +46,7 @@ describe('payroll API permissions', () => {
     delete process.env.SECURITY_JM
   })
 
-  it.each(routes)('rejects unauthenticated %s %s', async (method, path) => {
+  it.each([...routes, ['GET', 'users/me/payments']])('rejects unauthenticated %s %s', async (method, path) => {
     const res = response()
     await dispatchNativeApi({ method, url: `/api/${path}`, headers: {} }, res)
     expect(res.status).toHaveBeenCalledWith(401)

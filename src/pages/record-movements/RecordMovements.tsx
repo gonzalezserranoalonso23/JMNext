@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Pencil, Trash2 } from 'lucide-react'
 import {
   useDeleteRecordMovement,
-  useRecordMovements,
+  useMovementReport,
   useUpdateRecordMovement
 } from '@/features/recordMovements.features'
 import { Button } from '@/components/atoms/button'
@@ -16,6 +16,7 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/atoms/select'
+import InfiniteScrollFooter from '@/components/molecules/InfiniteScrollFooter'
 import PageShell from '@/components/templates/PageShell'
 import { formatAmount } from '@/utils/cash'
 import type { RecordMovement } from '@/services/recordMovements.services'
@@ -34,16 +35,13 @@ const RecordMovements = () => {
     amount: string
     description: string
   }>({ date: '', type: 'entrada', amount: '', description: '' })
-  const query = useRecordMovements({ from, to, type: filterType })
+  const query = useMovementReport({ from, to, type: filterType })
   const update = useUpdateRecordMovement()
   const remove = useDeleteRecordMovement()
-  const rows = query.data || []
-  const entries = rows
-    .filter((row) => row.type === 'entrada')
-    .reduce((sum, row) => sum + row.amount, 0)
-  const exits = rows
-    .filter((row) => row.type === 'salida')
-    .reduce((sum, row) => sum + row.amount, 0)
+  const rows = query.data?.pages.flatMap((page) => page.data) ?? []
+  const totals = query.data?.pages[0]?.totals
+  const netSales = totals ? totals.entries - totals.exits : 0
+  const placeholder = query.isError ? 'No disponible' : '…'
   const startEdit = (row: RecordMovement) => {
     setEditingId(row._id)
     setEditing({
@@ -114,30 +112,49 @@ const RecordMovements = () => {
               </Select>
             </div>
           </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-lg border p-3">
-              <p className="text-xs text-muted-foreground">Entradas</p>
-              <p className="text-lg font-semibold text-emerald-700 dark:text-emerald-400">
-                {formatAmount(entries)}
-              </p>
-            </div>
-            <div className="rounded-lg border p-3">
-              <p className="text-xs text-muted-foreground">Salidas</p>
-              <p className="text-lg font-semibold text-destructive">
-                {formatAmount(exits)}
-              </p>
-            </div>
-            <div className="rounded-lg border p-3">
-              <p className="text-xs text-muted-foreground">Neto</p>
-              <p className="text-lg font-semibold">
-                {formatAmount(entries - exits)}
-              </p>
-            </div>
+          <div className={`grid grid-cols-1 gap-3 ${filterType ? '' : 'sm:grid-cols-2 lg:grid-cols-4'}`}>
+            {filterType !== 'salida' && (
+              <div className="rounded-lg border p-3">
+                <p className="text-xs text-muted-foreground">Entradas</p>
+                <p className="text-lg font-semibold text-emerald-700 dark:text-emerald-400">
+                  {totals ? formatAmount(totals.entries) : placeholder}
+                </p>
+              </div>
+            )}
+            {filterType !== 'entrada' && (
+              <div className="rounded-lg border p-3">
+                <p className="text-xs text-muted-foreground">Salidas</p>
+                <p className="text-lg font-semibold text-destructive">
+                  {totals ? formatAmount(totals.exits) : placeholder}
+                </p>
+              </div>
+            )}
+            {!filterType && (
+              <div className="rounded-lg border p-3">
+                <p className="text-xs text-muted-foreground">Total vendido (neto)</p>
+                <p className="text-lg font-semibold">
+                  {totals ? formatAmount(netSales) : placeholder}
+                </p>
+              </div>
+            )}
+            {!filterType && (
+              <div className="rounded-lg border border-cyan-200 bg-cyan-50 p-3 text-cyan-800 dark:border-cyan-800 dark:bg-cyan-950/40 dark:text-cyan-300">
+                <p className="text-xs">Utilidad estimada (20 %)</p>
+                <p className="text-lg font-semibold">
+                  {totals ? formatAmount(netSales * 0.2) : placeholder}
+                </p>
+              </div>
+            )}
           </div>
           {query.isLoading ? (
             <p className="text-sm text-muted-foreground">
               Cargando movimientos…
             </p>
+          ) : query.isError && !query.data ? (
+            <div role="alert">
+              No se pudieron cargar los movimientos.
+              <Button variant="ghost" onClick={() => query.refetch()}>Reintentar</Button>
+            </div>
           ) : rows.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               No hay movimientos registrados.
@@ -256,6 +273,23 @@ const RecordMovements = () => {
                 )
               )}
             </div>
+          )}
+          {query.isError && query.data ? (
+            <div role="alert">
+              {query.isFetchNextPageError
+                ? 'No se pudieron cargar más movimientos.'
+                : 'No se pudo actualizar el reporte. Se muestran los datos anteriores.'}
+              <Button variant="ghost" onClick={() => {
+                if (query.isFetchNextPageError) void query.fetchNextPage()
+                else void query.refetch()
+              }}>Reintentar</Button>
+            </div>
+          ) : (
+            <InfiniteScrollFooter
+              hasNextPage={query.hasNextPage && !query.isFetching}
+              isFetchingNextPage={query.isFetchingNextPage}
+              fetchNextPage={() => query.fetchNextPage({ cancelRefetch: false })}
+            />
           )}
         </Card>
       </section>

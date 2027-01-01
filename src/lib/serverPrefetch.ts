@@ -5,6 +5,7 @@ import type { DailyInformationDashboardData } from '@/types/dailyInformation'
 
 type ServerQueryContext = GetServerSidePropsContext
 interface InfinitePage {
+  nextCursor?: string | null
   hasNextPage?: boolean
   page?: number
 }
@@ -48,15 +49,16 @@ const prefetch = async (
 const prefetchInfinite = async (
   queryClient: QueryClient,
   queryKey: readonly unknown[],
-  queryFn: () => Promise<InfinitePage>
+  queryFn: () => Promise<InfinitePage>,
+  initialPageParam: number | string = 1
 ) => {
   try {
     await queryClient.prefetchInfiniteQuery({
       queryKey,
       queryFn: () => queryFn(),
-      initialPageParam: 1,
+      initialPageParam,
       getNextPageParam: (lastPage: InfinitePage) =>
-        lastPage?.hasNextPage ? (lastPage.page || 1) + 1 : undefined,
+        lastPage.nextCursor ?? (lastPage.hasNextPage ? (lastPage.page || 1) + 1 : undefined),
       staleTime: 60_000
     })
   } catch {
@@ -194,8 +196,9 @@ export const getDehydratedRouteState = async (
   }
 
   if (route === '/reportRecordMovement') {
-    await prefetch(queryClient, ['RecordMovements', '', '', ''], () =>
-      getRouteJson('/api/record-movements')
+    await prefetchInfinite(queryClient, ['RecordMovements', 'report', '', '', ''], () =>
+      getRouteJson('/api/record-movements?report=1&limit=20'),
+      ''
     )
   }
 

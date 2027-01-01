@@ -54,6 +54,7 @@ const recordMovementSchema = createSchema(
   { timestamps: { createdAt: true, updatedAt: false }, collection: 'recordmovements' }
 )
 
+recordMovementSchema.index({ createdAt: -1, _id: -1 })
 recordMovementSchema.index({ date: -1, createdAt: -1 })
 recordMovementSchema.index({ type: 1, createdAt: -1 })
 recordMovementSchema.index({ createdBy: 1, createdAt: -1 })

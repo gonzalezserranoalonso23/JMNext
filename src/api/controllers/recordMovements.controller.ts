@@ -110,6 +110,18 @@ export const getRecordMovements = async (req: NativeRequest, res: ApiResponse) =
       ])
       return res.status(200).json({ balance: total?.balance || 0 })
     }
+    const report = req.query?.report === '1' && req.isAdmin === true
+    const cursor = report ? String(req.query?.cursor || '') : ''
+    if (cursor) {
+      const match = /^(\d{1,15}|null):([a-f\d]{24})$/i.exec(cursor)
+      if (!match) return res.status(400).json({ message: 'Cursor inválido' })
+      const createdAt = match[1] === 'null' ? null : new Date(Number(match[1]))
+      // With descending sort, legacy rows without a timestamp come last.
+      filter.$or = [
+        ...(createdAt ? [{ createdAt: { $lt: createdAt } }, { createdAt: null }] : []),
+        { createdAt, _id: { $lt: match[2] } }
+      ]
+    }
     const query = RecordMovement.find(filter)
       .sort({ createdAt: -1, _id: -1 })
       .populate('createdBy', 'username fullName')
@@ -117,6 +129,32 @@ export const getRecordMovements = async (req: NativeRequest, res: ApiResponse) =
       const data = await query.limit(501).lean()
       assertUnpaginatedResultLimit(data, 500)
       return res.status(200).json(data)
+    }
+    if (report) {
+      const [records, totals] = await Promise.all([
+        query.limit(pagination.limit + 1).lean(),
+        !cursor
+          ? RecordMovement.aggregate<{ entries: number; exits: number }>([
+              { $match: filter },
+              { $group: {
+                _id: null,
+                entries: { $sum: { $cond: [{ $eq: ['$type', 'entrada'] }, '$amount', 0] } },
+                exits: { $sum: { $cond: [{ $eq: ['$type', 'salida'] }, '$amount', 0] } }
+              } }
+            ])
+          : []
+      ])
+      const last = records[pagination.limit - 1]
+      const nextCursor = records.length > pagination.limit
+        ? `${last.createdAt?.getTime() ?? 'null'}:${last._id}`
+        : null
+      return res.status(200).json({
+        data: records.slice(0, pagination.limit),
+        nextCursor,
+        ...(!cursor && {
+          totals: totals[0] ?? { entries: 0, exits: 0 }
+        })
+      })
     }
     const [data, total] = await Promise.all([
       query.skip(pagination.skip).limit(pagination.limit).lean(),
