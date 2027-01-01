@@ -10,7 +10,6 @@ const PAGE_TITLES: Record<string, string> = {
   '/home': 'Inicio',
   '/entries': 'Entradas',
   '/issues': 'Salidas',
-  '/reports': 'Ventas',
   '/payment-history': 'Historial de pagos',
   '/low-stock': 'Bajo stock',
   '/todolist': 'Pendientes',
@@ -31,7 +30,6 @@ const PAGE_TITLES: Record<string, string> = {
 const DETAIL_PAGE_TITLES = {
   '/entries/': 'Detalle de entrada',
   '/issues/': 'Detalle de salida',
-  '/reports/': 'Detalle de reporte',
   '/todolist/': 'Detalle de pendiente',
   '/users/': 'Detalle de usuario',
   '/suppliers/': 'Detalle de proveedor'

@@ -106,7 +106,7 @@ describe('Navigate de administrador', () => {
     expect(reportsButton.querySelector('svg')).toBeInTheDocument()
     await user.click(reportsButton)
     expect(
-      screen.getByRole('link', { name: 'Ventas' }).querySelector('svg')
+      screen.getByRole('link', { name: 'Asistencias' }).querySelector('svg')
     ).toBeInTheDocument()
   })
 
@@ -124,7 +124,7 @@ describe('Navigate de administrador', () => {
     })
     expect(reportsButton.querySelector('svg')).toBeInTheDocument()
     await user.click(reportsButton)
-    expect(within(moreMenu).getByRole('link', { name: 'Ventas' })).toBeTruthy()
+    expect(within(moreMenu).queryByRole('link', { name: 'Ventas' })).toBeNull()
     const payments = within(moreMenu).getByRole('link', { name: 'Historial de pagos' })
     expect(payments).toHaveAttribute('href', '/payment-history')
     expect(payments.closest('[data-slot="dialog-body"]')).toHaveClass('overflow-y-auto', 'min-h-0')
@@ -132,7 +132,7 @@ describe('Navigate de administrador', () => {
     expect(payments).toBeInTheDocument()
   })
 
-  it('Reportes abre Ventas y Asistencias', async () => {
+  it('Reportes conserva Asistencias sin duplicar Ventas', async () => {
     const user = userEvent.setup({ pointerEventsCheck: 0 })
     renderNav()
 
@@ -140,10 +140,7 @@ describe('Navigate de administrador', () => {
 
     await user.click(screen.getByRole('button', { name: 'Reportes' }))
 
-    expect(screen.getByRole('link', { name: 'Ventas' })).toHaveAttribute(
-      'href',
-      '/reports'
-    )
+    expect(screen.queryByRole('link', { name: 'Ventas' })).toBeNull()
     expect(screen.getByRole('link', { name: 'Asistencias' })).toHaveAttribute(
       'href',
       '/attendance'
@@ -158,7 +155,7 @@ describe('Navigate de administrador', () => {
 
     await user.click(screen.getByRole('button', { name: 'Reportes' }))
 
-    expect(screen.getByRole('link', { name: 'Ventas' })).toBeTruthy()
+    expect(screen.queryByRole('link', { name: 'Ventas' })).toBeNull()
     expect(screen.getByRole('link', { name: 'Asistencias' })).toHaveAttribute(
       'href',
       '/attendance'

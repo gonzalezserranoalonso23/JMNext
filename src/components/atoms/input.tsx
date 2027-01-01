@@ -27,6 +27,14 @@ function Input({ className, type, ...props }: React.InputHTMLAttributes<HTMLInpu
   return (
     <span className="relative block w-full min-w-0">
       {field}
+      {type === 'date' && props.value === '' && (
+        <span
+          aria-hidden="true"
+          className="ios-date-placeholder pointer-events-none absolute inset-y-0 left-3 right-10 hidden items-center text-base text-muted-foreground"
+        >
+          {props.placeholder ?? 'dd/mm/aaaa'}
+        </span>
+      )}
       <Icon
         aria-hidden="true"
         className="pointer-events-none absolute top-1/2 right-3 z-10 size-4 -translate-y-1/2 text-muted-foreground"

@@ -13,7 +13,7 @@ describe('acceso por rol', () => {
     expect(canVisit(false, '/home')).toBe(true)
     expect(canVisit(false, '/products')).toBe(true)
     expect(canVisit(false, '/suppliers')).toBe(true)
-    expect(canVisit(false, '/reports')).toBe(false)
+    expect(canVisit(false, '/reportRecordMovement')).toBe(false)
     expect(canVisit(false, '/users')).toBe(false)
   })
 
@@ -24,7 +24,7 @@ describe('acceso por rol', () => {
     expect(canVisit(false, '/todolist')).toBe(true)
     expect(canVisit(false, '/attendance')).toBe(false)
     expect(canVisit(false, '/daily-information')).toBe(false)
-    expect(canVisit(false, '/reports')).toBe(false)
+    expect(canVisit(false, '/reportRecordMovement')).toBe(false)
     expect(canVisit(false, '/entries')).toBe(false)
     expect(canVisit(false, '/cash')).toBe(true)
   })
@@ -35,13 +35,13 @@ describe('acceso por rol', () => {
   })
 
   it('los administradores entran a reportes y asistencia', () => {
-    expect(canVisit(true, '/reports')).toBe(true)
+    expect(canVisit(true, '/reportRecordMovement')).toBe(true)
     expect(canVisit(true, '/attendance')).toBe(true)
     expect(canVisit(true, '/daily-information')).toBe(true)
   })
 
   it('los dos tipos de cuenta respetan el acceso', () => {
-    expect(canVisit(true, '/reports')).toBe(true)
+    expect(canVisit(true, '/reportRecordMovement')).toBe(true)
     expect(canVisit(true, '/daily-information')).toBe(true)
     expect(canVisit(false, '/attendance')).toBe(false)
     expect(canVisit('Legacy', '/ruta-desconocida')).toBe(false)

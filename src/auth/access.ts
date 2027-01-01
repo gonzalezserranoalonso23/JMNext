@@ -18,7 +18,6 @@ export const routeRules: RouteRule[] = [
   { path: '/recordMovement' },
   { path: '/reportRecordMovement', adminOnly: true },
   { path: '/cashVault', adminOnly: true },
-  { path: '/reports', adminOnly: true },
   { path: '/attendance', adminOnly: true },
   { path: '/daily-information', adminOnly: true },
   { path: '/todolist' },

@@ -157,7 +157,7 @@ export const getDehydratedRouteState = async (
     ])
   }
 
-  if (route === '/daily-information' || route === '/reports') {
+  if (route === '/daily-information') {
     await prefetchInfinite(
       queryClient,
       ['DailyInformation', 'pages', '', '', ''],

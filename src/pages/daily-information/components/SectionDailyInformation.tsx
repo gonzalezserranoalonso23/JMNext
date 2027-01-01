@@ -15,7 +15,9 @@ import { hasFullAccess } from '@/auth/access'
 import { useIsAdmin } from '@/features/users.features'
 import ModalDailyInformation from './ModalDailyInformation'
 import TableDailyInformation from './TableDailyInformation'
-import type { DailyInformationInput } from '@/services/dailyInformation.services'
+import { notifyError } from '@/libs/handleErrors'
+import { todayLocal } from '@/utils/dateDisplay'
+import { getAllDailyInformations, type DailyInformationInput } from '@/services/dailyInformation.services'
 import type { DailyInformationRecord } from '@/types/dailyInformation'
 
 const SectionDailyInformation = () => {
@@ -27,6 +29,7 @@ const SectionDailyInformation = () => {
   const {
     data: recordPages,
     isLoading,
+    isPlaceholderData,
     isError,
     fetchNextPage,
     hasNextPage,
@@ -39,6 +42,26 @@ const SectionDailyInformation = () => {
   const deleteAction = useDeleteDailyInformation()
   const [modalShow, setModalShow] = useState(false)
   const [record, setRecord] = useState<DailyInformationRecord | null>(null)
+  const [isExporting, setIsExporting] = useState(false)
+
+  const handleExport = async () => {
+    setIsExporting(true)
+    try {
+      const { exportDailyInformationToExcel } = await import(
+        '@/utils/exportExcel'
+      )
+      const rows = await getAllDailyInformations({ from, to })
+      await exportDailyInformationToExcel(
+        rows,
+        `ventas_${todayLocal()}.xlsx`
+      )
+    } catch (error) {
+      notifyError(error, 'No se pudo exportar el reporte de ventas a Excel')
+    } finally {
+      setIsExporting(false)
+    }
+  }
+
   const handleClose = () => {
     setModalShow(false)
     setRecord(null)
@@ -83,14 +106,21 @@ const SectionDailyInformation = () => {
             Información diaria
           </h1>
           {fullAccess && (
-            <Button
-              type="button"
-              size="sm"
-              className="h-11"
-              onClick={handleCreate}
-            >
-              + Nuevo registro
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="h-11"
+                onClick={handleExport}
+                disabled={invalidRange || isPlaceholderData || isLoading || isError || isExporting || total === 0}
+              >
+                {isExporting ? 'Exportando...' : 'Exportar a Excel'}
+              </Button>
+              <Button type="button" size="sm" className="h-11" onClick={handleCreate}>
+                + Nuevo registro
+              </Button>
+            </div>
           )}
         </header>
 

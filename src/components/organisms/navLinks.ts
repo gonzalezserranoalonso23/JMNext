@@ -33,7 +33,6 @@ export const NAV_ICONS: Record<string, LucideIcon> = {
   '/suppliers': Truck,
   '/daily-information': CalendarDays,
   '/home': House,
-  '/reports': ChartColumn,
   '/low-stock': PackageSearch,
   '/catalogs': Tags,
   '/cash': Banknote,
@@ -67,10 +66,9 @@ const ADMIN_LINKS: NavLinkItem[] = [
   { to: '/cash', label: 'Caja' },
   {
     label: 'Reportes',
-    icon: NAV_ICONS['/reports'],
+    icon: ChartColumn,
     children: [
       { to: '/users', label: 'Usuarios' },
-      { to: '/reports', label: 'Ventas' },
       { to: '/reportRecordMovement', label: 'Movimientos' },
       { to: '/cashVault', label: 'Caja Fuerte' },
       { to: '/attendance', label: 'Asistencias' },
