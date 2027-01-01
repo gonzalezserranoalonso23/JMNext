@@ -82,28 +82,22 @@ export const getAllDailyInformations = async ({ from = '', to = '' } = {}) => {
     })
 
   const firstPage = await loadPage(1)
-  const rows = Array.isArray(firstPage?.data) ? [...firstPage.data] : []
-  if (!firstPage?.hasNextPage) return rows
-
-  // Fetch pages in small batches so a large history does not block on one
-  // request at a time, while avoiding a burst of hundreds of serverless calls.
-  let nextPage = 2
-  while (nextPage <= 1000) {
-    const pages = Array.from(
-      { length: EXPORT_CONCURRENCY },
-      (_, index) => nextPage + index
+  const rows = [...firstPage.data]
+  const pageCount = Math.ceil(firstPage.total / (firstPage.limit || EXPORT_LIMIT))
+  const changed = 'Las ventas cambiaron durante la exportación. Intenta nuevamente.'
+  for (let start = 2; start <= pageCount; start += EXPORT_CONCURRENCY) {
+    const count = Math.min(EXPORT_CONCURRENCY, pageCount - start + 1)
+    const results = await Promise.all(
+      Array.from({ length: count }, (_, offset) => loadPage(start + offset))
     )
-    const results = await Promise.all(pages.map(loadPage))
-    let hasNextPage = false
     for (const result of results) {
-      const data = Array.isArray(result?.data) ? result.data : []
-      rows.push(...data)
-      hasNextPage ||= Boolean(result?.hasNextPage && data.length > 0)
+      if (result.total !== firstPage.total) throw new Error(changed)
+      rows.push(...result.data)
     }
-    if (!hasNextPage) break
-    nextPage += EXPORT_CONCURRENCY
   }
-
+  if (rows.length !== firstPage.total || new Set(rows.map((row) => row._id)).size !== rows.length) {
+    throw new Error(changed)
+  }
   return rows
 }
 

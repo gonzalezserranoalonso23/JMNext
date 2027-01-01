@@ -219,7 +219,7 @@ export const StaffClock = () => {
   const { sentinelRef, supportsIntersectionObserver } =
     useIntersectionPagination(
       fetchNextPage,
-      Boolean(hasNextPage) && !isFetchingNextPage && !rangeInvalid
+      Boolean(hasNextPage) && !isFetching && !isError && !rangeInvalid
     )
   const checkIn = useCheckIn()
   const checkOut = useCheckOut()
@@ -287,8 +287,8 @@ export const StaffClock = () => {
               records={records}
               listPending={listPending}
               loaded={loaded}
-              hasNextPage={hasNextPage}
-              supportsIntersectionObserver={supportsIntersectionObserver}
+              hasNextPage={hasNextPage && !rangeInvalid}
+              supportsIntersectionObserver={supportsIntersectionObserver && !isError}
               sentinelRef={sentinelRef}
               isFetchingNextPage={isFetchingNextPage}
               fetchNextPage={fetchNextPage}

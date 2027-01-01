@@ -10,11 +10,10 @@ export interface SupplierRecord {
   isActive?: boolean
 }
 
-export interface ScheduledSupplier
-  extends Pick<
+export type ScheduledSupplier = Pick<
     SupplierRecord,
     '_id' | 'suppliersName' | 'suppliersContact' | 'supplierPhone' | 'raiseOrder' | 'deliverOrder'
-  > {}
+  >
 
 export interface SupplierPage {
   data: SupplierRecord[]

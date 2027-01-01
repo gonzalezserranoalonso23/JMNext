@@ -9,8 +9,8 @@ const TableDailyInformation = ({
   hasNextPage,
   fetchNextPage,
   isFetchingNextPage,
-  handleUpdate = (_record: DailyInformationRecord) => undefined,
-  handleDelete = (_id: string) => undefined,
+  handleUpdate = () => undefined,
+  handleDelete = () => undefined,
   canManage = false
 }: { records: DailyInformationRecord[]; total?: number; hasNextPage?: boolean; fetchNextPage: () => void; isFetchingNextPage: boolean; handleUpdate?: (record: DailyInformationRecord) => void; handleDelete?: (id: string) => void; canManage?: boolean }) => (
   <DataList<DailyInformationRecord>

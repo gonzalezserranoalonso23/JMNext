@@ -8,6 +8,7 @@
  * PUT    /:id  -> params { id }, same body as POST
  * DELETE /:id  -> params { id }, full access only
  */
+import { isoDay } from '../../utils/dateDisplay'
 import DailyInformation from '../models/dailyInformation.model'
 import { isValidObjectId } from 'mongoose'
 import { logError } from '../utils/logError'
@@ -29,18 +30,26 @@ interface DailyInformationInput {
 }
 
 const normalizeDailyPayload = (body: DailyInformationInput = {}) => {
+  const date = isoDay(body.date)
+  if (!date || typeof body.date !== 'string' || !/^(?:\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{4})$/.test(body.date)) {
+    throw Object.assign(new Error('Fecha de ventas inválida'), { status: 400 })
+  }
   const cashSales = Number(body.cashSales)
   const cardSales = Number(body.cardSales)
   const totalTransactions = Number(body.totalTransactions)
   if (![cashSales, cardSales, totalTransactions].every(Number.isFinite) ||
     cashSales < 0 || cardSales < 0 || totalTransactions < 0 ||
-    !Number.isInteger(totalTransactions)) {
+    !Number.isSafeInteger(totalTransactions) ||
+    !Number.isSafeInteger(Math.round((cashSales + cardSales) * 100)) ||
+    [body.cashSales, body.cardSales, body.totalTransactions].some((value) =>
+      typeof value !== 'number' && (typeof value !== 'string' || !value.trim())
+    )) {
     const error = new Error('Las ventas y transacciones deben ser valores válidos no negativos')
     error.status = 400
     throw error
   }
   return {
-    date: body.date,
+    date,
     cashSales,
     cardSales,
     totalSales: Math.round((cashSales + cardSales) * 100) / 100,
@@ -79,6 +88,9 @@ const getDailyInformations = async (req: NativeRequest, res: ApiResponse) => {
     const search = String(query.search || '').trim()
     const from = String(query.from || '').trim()
     const to = String(query.to || '').trim()
+    if ((from && isoDay(from) !== from) || (to && isoDay(to) !== to) || (from && to && from > to)) {
+      return res.status(400).json({ message: 'Rango de fechas inválido' })
+    }
     const filter: RequestBody = search
       ? { date: { $regex: accentInsensitiveRegex(search), $options: 'i' } }
       : {}
@@ -121,7 +133,7 @@ const getDailyInformation = (req: NativeRequest, res: ApiResponse) => {
   const { id } = req.params
   if (!isValidObjectId(id))
     return res.status(400).json({ message: 'ID inválido' })
-  DailyInformation.findById(id)
+  return DailyInformation.findById(id)
     .lean()
     .then((data) => {
       if (!data)
@@ -176,7 +188,7 @@ const deleteDailyInformation = (req: NativeRequest, res: ApiResponse) => {
   const { id } = req.params
   if (!isValidObjectId(id))
     return res.status(400).json({ message: 'ID inválido' })
-  DailyInformation.findOneAndDelete({ _id: id })
+  return DailyInformation.findOneAndDelete({ _id: id })
     .then((data) => {
       if (!data)
         return res

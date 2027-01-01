@@ -1,3 +1,4 @@
+import { isoDay, todayMexicoCity as todayMexico } from '../../utils/dateDisplay'
 import { isValidObjectId } from 'mongoose'
 import RecordMovement, { RECORD_MOVEMENT_TYPES } from '../models/recordMovement.model'
 import { logError } from '../utils/logError'
@@ -11,21 +12,10 @@ import {
 const fail = (message: string) => Object.assign(new Error(message), { status: 400 })
 const validDate = (value: unknown): string => {
   const date = String(value || '')
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(`${date}T00:00:00Z`))) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isoDay(date) !== date) {
     throw fail('La fecha debe tener formato YYYY-MM-DD')
   }
   return date
-}
-
-const todayMexico = () => {
-  const parts = new Intl.DateTimeFormat('en-US', {
-  timeZone: 'America/Mexico_City',
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit'
-  }).formatToParts(new Date())
-  const value = (type: string) => parts.find((part) => part.type === type)?.value
-  return `${value('year')}-${value('month')}-${value('day')}`
 }
 
 const todayFilter = () => {
@@ -33,7 +23,7 @@ const todayFilter = () => {
   const [year, month, day] = today.split('-').map(Number)
   const start = new Date(Date.UTC(year, month - 1, day, 6, 0, 0))
   const end = new Date(start.getTime() + 24 * 60 * 60 * 1000)
-  return { $or: [{ date: today }, { createdAt: { $gte: start, $lt: end } }] }
+  return { $or: [{ date: today }, { date: null, createdAt: { $gte: start, $lt: end } }] }
 }
 
 const normalizePayload = (body: RequestBody = {}, dateOverride = todayMexico()) => {
@@ -44,7 +34,7 @@ const normalizePayload = (body: RequestBody = {}, dateOverride = todayMexico()) 
   if (!Object.values(RECORD_MOVEMENT_TYPES).some((movementType) => movementType === type)) {
     throw fail('El movimiento debe ser una entrada o una salida')
   }
-  if (!Number.isFinite(amount) || amount <= 0) {
+  if (!Number.isSafeInteger(Math.round(amount * 100)) || amount < 0.01) {
     throw fail('El importe debe ser un número mayor que cero')
   }
   if (!description || description.length > 160) {
@@ -169,7 +159,10 @@ export const getRecordMovements = async (req: NativeRequest, res: ApiResponse) =
 export const getRecordMovement = async (req: NativeRequest, res: ApiResponse) => {
   if (!isValidObjectId(req.params.id)) return res.status(400).json({ message: 'ID inválido' })
   try {
-    const data = await RecordMovement.findById(req.params.id)
+    const data = await RecordMovement.findOne({
+      _id: req.params.id,
+      ...(req.isAdmin ? {} : todayFilter())
+    })
       .populate('createdBy', 'username fullName')
       .lean()
     if (!data) return res.status(404).json({ message: 'Movimiento no encontrado' })

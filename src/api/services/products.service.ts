@@ -55,7 +55,7 @@ export const listProducts = async (queryParams: PaginationQuery = {}, pagination
 
     if (!pagination.requested) {
       const data = await query
-        .sort({ productName: 1 })
+        .sort({ productName: 1, _id: 1 })
         .limit(MAX_UNPAGINATED_RESULTS + 1)
       assertUnpaginatedResultLimit(data)
       return data
@@ -63,7 +63,7 @@ export const listProducts = async (queryParams: PaginationQuery = {}, pagination
 
     const [data, total] = await Promise.all([
       query
-        .sort({ productName: 1 })
+        .sort({ productName: 1, _id: 1 })
         .skip(pagination.skip)
         .limit(pagination.limit),
       ProductsModel.countDocuments({})
@@ -73,7 +73,7 @@ export const listProducts = async (queryParams: PaginationQuery = {}, pagination
 
   const tokens = searchTokens(search)
   if (!tokens.length) {
-    return createPaginatedResponse([], 0, pagination)
+    return pagination.requested ? createPaginatedResponse([], 0, pagination) : []
   }
 
   const suppliers = await SuppliersModel.find(
@@ -97,11 +97,11 @@ export const listProducts = async (queryParams: PaginationQuery = {}, pagination
 
   const pageStages = pagination.requested
     ? [{ $skip: pagination.skip }, { $limit: pagination.limit }]
-    : []
+    : [{ $limit: MAX_UNPAGINATED_RESULTS + 1 }]
   const [result] = await ProductsModel.aggregate([
     { $match: match },
     { $addFields: { textHit: nameHit } },
-    { $sort: { textHit: -1, productName: 1 } },
+    { $sort: { textHit: -1, productName: 1, _id: 1 } },
     {
       $facet: {
         meta: [{ $count: 'total' }],
@@ -110,6 +110,7 @@ export const listProducts = async (queryParams: PaginationQuery = {}, pagination
     }
   ])
   const data = result?.data ?? []
+  if (!pagination.requested) assertUnpaginatedResultLimit(data)
   const total = result?.meta?.[0]?.total ?? 0
   return pagination.requested
     ? createPaginatedResponse(data, total, pagination)

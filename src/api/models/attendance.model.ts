@@ -92,6 +92,7 @@ attendanceSchema.index(
 )
 attendanceSchema.index({ date: 1, checkInAt: 1 })
 attendanceSchema.index({ user: 1, date: 1, checkInAt: -1 })
+attendanceSchema.index({ user: 1, checkInAt: -1, _id: -1 })
 
 const Attendance =
   mongoose.models.Attendance || mongoose.model<AttendanceDocument>('Attendance', attendanceSchema)
@@ -116,9 +117,16 @@ export const ensureAttendanceIndexes = async () => {
       !Object.hasOwn(index.partialFilterExpression ?? {}, 'closedAt')
     )
   })
-  if (legacyOpenIndex?.name) await collection.dropIndex(legacyOpenIndex.name)
-
+  // Keep the existing uniqueness constraint until the replacement is ready.
   await Attendance.createIndexes()
+  if (legacyOpenIndex?.name) {
+    try {
+      await collection.dropIndex(legacyOpenIndex.name)
+    } catch (error) {
+      // A concurrent worker may have removed the legacy index first.
+      if (!(error instanceof mongoose.mongo.MongoServerError && error.code === 27)) throw error
+    }
+  }
 }
 
 export default Attendance

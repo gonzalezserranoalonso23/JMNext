@@ -7,7 +7,6 @@ import { formatDate, isoDay } from '@/utils/dateDisplay'
 import { SalesCard } from './SalesCard'
 import DashboardError from './DashboardError'
 import type {
-  DailyInformationRecord,
   DailySalesRecord
 } from '@/types/dailyInformation'
 

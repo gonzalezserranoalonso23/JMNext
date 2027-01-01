@@ -1,3 +1,4 @@
+import { isoDay } from '../../utils/dateDisplay'
 import DailyInformation from '../models/dailyInformation.model'
 import type { ApiResponse, NativeRequest } from '../types'
 import { logError } from '../utils/logError'
@@ -12,30 +13,29 @@ const addDays = (value: string, amount: number): string => {
 
 const getDailyInformationDashboard = async (_req: NativeRequest, res: ApiResponse) => {
   try {
-    const allRecords = await DailyInformation.find({})
+    const records = DailyInformation.find({})
       .select('date cashSales cardSales totalSales totalTransactions')
-      .sort({ date: 1, _id: 1 })
+      .sort({ date: -1, _id: -1 })
       .lean()
-    const latest = allRecords.at(-1)
-
-    if (!latest) {
-      return res.status(200).json({
-        latest: null,
-        recent: [],
-        monthly: [],
-        weekday: [],
-        historical: { cashSales: 0, cardSales: 0, totalTransactions: 0, registeredDays: 0 },
-        trend: null
-      })
-    }
-
-    const from = addDays(latest.date, -DASHBOARD_HISTORY_DAYS)
-    const recent = allRecords.filter((record) => record.date >= from)
+      .cursor()
+    const recent: Array<{ date: string; _id: unknown }> = []
+    let latestDay = ''
+    let from = ''
+    let registeredDays = 0
     const monthTotals = new Map<string, number>()
     const weekdayTotals = new Map<number, { totalSales: number; totalTransactions: number; registeredDays: number }>()
     const totals = { cashSales: 0, cardSales: 0, totalTransactions: 0 }
 
-    allRecords.forEach((record) => {
+    for await (const row of records) {
+      const date = isoDay(row.date)
+      if (!date) continue
+      const record = { ...row, date }
+      registeredDays++
+      if (date > latestDay) {
+        latestDay = date
+        from = addDays(date, -DASHBOARD_HISTORY_DAYS)
+      }
+      if (date >= from) recent.push(record)
       const totalSales = Number(record.totalSales) || 0
       const month = String(record.date || '').slice(0, 7)
       if (/^\d{4}-\d{2}$/.test(month)) {
@@ -53,16 +53,17 @@ const getDailyInformationDashboard = async (_req: NativeRequest, res: ApiRespons
       totals.cashSales += Number(record.cashSales) || 0
       totals.cardSales += Number(record.cardSales) || 0
       totals.totalTransactions += Number(record.totalTransactions) || 0
-    })
+    }
 
-    const registeredDays = allRecords.length
+    recent.sort((a, b) => a.date.localeCompare(b.date) || String(a._id).localeCompare(String(b._id)))
+    const latest = recent.at(-1) ?? null
     const historical = {
       cashSales: registeredDays ? totals.cashSales / registeredDays : 0,
       cardSales: registeredDays ? totals.cardSales / registeredDays : 0,
       totalTransactions: registeredDays ? totals.totalTransactions / registeredDays : 0,
       registeredDays
     }
-    const monthly = [...monthTotals.entries()].map(([month, totalSales]) => ({ month, totalSales }))
+    const monthly = [...monthTotals.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([month, totalSales]) => ({ month, totalSales }))
     const weekday = [...weekdayTotals.entries()].map(([weekday, value]) => ({
       weekday,
       salesAverage: value.registeredDays ? value.totalSales / value.registeredDays : 0,
@@ -72,7 +73,7 @@ const getDailyInformationDashboard = async (_req: NativeRequest, res: ApiRespons
 
     return res.status(200).json({
       latest,
-      recent,
+      recent: recent.filter((record) => record.date >= from),
       monthly,
       weekday,
       historical

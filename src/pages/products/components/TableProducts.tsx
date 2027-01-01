@@ -32,11 +32,11 @@ const categoryName = (category: ProductRecord['category']) =>
 const useDesktopTable = () =>
   useSyncExternalStore(
     (onStoreChange) => {
-      const media = window.matchMedia('(min-width: 1280px)')
+      const media = window.matchMedia('(min-width: 80rem)')
       media.addEventListener('change', onStoreChange)
       return () => media.removeEventListener('change', onStoreChange)
     },
-    () => window.matchMedia('(min-width: 1280px)').matches,
+    () => window.matchMedia('(min-width: 80rem)').matches,
     () => false
   )
 
@@ -60,7 +60,7 @@ const TableProducts = ({
   const desktopRootRef = useMemo(
     () => ({
       get current() {
-        return window.matchMedia('(min-width: 1280px)').matches
+        return window.matchMedia('(min-width: 80rem)').matches
           ? tableContainerRef.current
           : null
       }

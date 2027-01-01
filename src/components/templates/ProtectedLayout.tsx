@@ -79,7 +79,7 @@ const ProtectedLayout = ({ children }: PropsWithChildren) => {
       <main
         id="main-content"
         tabIndex={-1}
-        className="app-page-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain pt-[var(--app-nav-height)] pb-[var(--app-tab-height)] [-webkit-overflow-scrolling:touch] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="app-page-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain pt-[var(--app-nav-height)] [-webkit-overflow-scrolling:touch] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         <RouteErrorBoundary resetKey={pathname}>
           <Suspense

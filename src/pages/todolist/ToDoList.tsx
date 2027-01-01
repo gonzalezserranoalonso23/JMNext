@@ -18,7 +18,6 @@ import { Input } from '@/components/atoms/input'
 import { Textarea } from '@/components/atoms/textarea'
 import { Badge } from '@/components/atoms/badge'
 import {
-  Card,
   CardHeader,
   CardDescription,
   CardContent

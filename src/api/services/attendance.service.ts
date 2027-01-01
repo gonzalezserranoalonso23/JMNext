@@ -1,7 +1,8 @@
+import { prepareAttendance } from '../config/connection'
 import Attendance from '../models/attendance.model'
 import User, { type UserDocument } from '../models/users.model'
 import type { RequestBody } from '../types'
-import type { AttendanceDocument } from '../models/attendance.model'
+import { isoDay } from '../../utils/dateDisplay'
 
 interface AttendanceQuery {
   page?: unknown
@@ -155,14 +156,14 @@ const assertCanPunch = async (userId: string, isAdmin: boolean | undefined) => {
 export const readRecordPage = (query: AttendanceQuery = {}) => {
   const { page: rawPage = 1, from: rawFrom = '', to: rawTo = '' } = query
   const page = Number(rawPage)
-  if (!Number.isInteger(page) || page < 1) {
+  if (!Number.isSafeInteger(page * RECORD_PAGE_SIZE) || !Number.isInteger(page) || page < 1) {
     const error = new Error('La página debe ser un entero mayor que cero')
     error.status = 400
     throw error
   }
   const from = String(rawFrom).trim()
   const to = String(rawTo).trim()
-  if ((from && !CLIENT_DATE.test(from)) || (to && !CLIENT_DATE.test(to))) {
+  if ((from && isoDay(from) !== from) || (to && isoDay(to) !== to)) {
     const error = new Error('La fecha debe tener formato YYYY-MM-DD')
     error.status = 400
     throw error
@@ -191,7 +192,7 @@ export const getMyAttendanceData = async (userId: string, query: AttendanceQuery
   const [records, total, open, user] = await Promise.all([
     Attendance.find(filter as never)
       .select('date checkInAt checkOutAt closedAt')
-      .sort({ checkInAt: -1 })
+      .sort({ checkInAt: -1, _id: -1 })
       .skip((paging.page - 1) * RECORD_PAGE_SIZE)
       .limit(RECORD_PAGE_SIZE)
       .lean(),
@@ -221,7 +222,7 @@ export const getAttendanceDayData = async (isAdmin: boolean | undefined, date: s
     error.status = 403
     throw error
   }
-  if (!CLIENT_DATE.test(date)) {
+  if (!CLIENT_DATE.test(date) || isoDay(date) !== date) {
     const error = new Error('La fecha es requerida con formato YYYY-MM-DD')
     error.status = 400
     throw error
@@ -256,6 +257,7 @@ export const checkInUser = async ({ userId, isAdmin, body = {} }: PunchInput) =>
   await assertCanPunch(userId, isAdmin)
   await closeExpiredAttendance()
   const position = resolveWorkplacePosition(body, 'entrada')
+  await prepareAttendance()
   const open = await Attendance.findOne({
     user: userId,
     checkOutAt: null,

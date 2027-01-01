@@ -26,8 +26,7 @@
   --ring: #d92f39;
 
   --app-nav-height: calc(3.5rem + env(safe-area-inset-top, 0px));
-  --app-safe-bottom: min(env(safe-area-inset-bottom, 0px), 0.5rem);
-  --app-tab-height: calc(3.25rem + 1px + var(--app-safe-bottom));
+  --app-safe-bottom: env(safe-area-inset-bottom, 0px);
   --app-page-space-y: 0.75rem;
   /* main.jsx lo reescribe midiendo 100dvh; 1dvh cubre el primer render. */
   --app-vh: 1dvh;
@@ -161,22 +160,15 @@ textarea::placeholder {
   opacity: 1;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 40rem) {
   :root {
     --app-page-space-y: 1.5rem;
   }
 }
 
-@media (max-width: 336px) {
-  :root {
-    --app-tab-height: calc(6.125rem + var(--app-safe-bottom));
-  }
-}
-
-@media (min-width: 1280px) {
+@media (min-width: 80rem) {
   :root {
     --app-nav-height: calc(4rem + env(safe-area-inset-top, 0px));
-    --app-tab-height: 0px;
   }
 
   html {
@@ -313,6 +305,7 @@ body::-webkit-scrollbar {
 }
 
 .app-page-scroll {
+  scroll-padding-top: var(--app-nav-height);
   scrollbar-width: thin;
 }
 
@@ -360,7 +353,7 @@ body::-webkit-scrollbar {
   min-height: 2rem;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 40rem) {
   .page-section-actions {
     width: auto;
     justify-content: flex-end;
@@ -416,7 +409,7 @@ body::-webkit-scrollbar {
 }
 
 
-@media (min-width: 640px) {
+@media (min-width: 40rem) {
   .page-content-shell {
     padding-inline: 1.5rem;
   }
@@ -454,7 +447,7 @@ body::-webkit-scrollbar {
   }
 }
 
-@media (min-width: 1280px) {
+@media (min-width: 80rem) {
   .page-content-shell {
     padding-inline: 2rem;
   }
@@ -559,7 +552,7 @@ html body[data-scroll-locked] .width-before-scroll-bar {
   margin-right: 0 !important;
 }
 
-@media (max-width: 1279px) {
+@media (width < 80rem) {
   input,
   select,
   textarea,
@@ -626,6 +619,7 @@ html body[data-scroll-locked] .width-before-scroll-bar {
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
 }

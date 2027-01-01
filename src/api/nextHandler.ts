@@ -29,7 +29,6 @@ export const nextApiHandler = async (
 
   try {
     await connection()
-    return dispatchNativeApi(req, res)
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     console.error('API database connection failed:', message)
@@ -37,6 +36,14 @@ export const nextApiHandler = async (
       message: 'La base de datos no está disponible',
       code: 'DATABASE_UNAVAILABLE'
     })
+  }
+
+  try {
+    return await dispatchNativeApi(req, res)
+  } catch (error) {
+    console.error('API request failed:', error instanceof Error ? error.name : 'Unknown error')
+    if (!res.headersSent) return res.status(500).json({ message: 'No se pudo procesar la solicitud' })
+    if (!res.writableEnded) res.end()
   }
 }
 

@@ -27,7 +27,7 @@ interface ColumnProps<TRow = unknown> {
   children?: ReactNode | ((row: TRow) => ReactNode)
 }
 
-export const Column = <TRow,>(_props: ColumnProps<TRow>) => null
+export const Column: <TRow>(props: ColumnProps<TRow>) => null = () => null
 
 const cellValue = <TRow,>(column: ReactElement<ColumnProps<TRow>>, row: TRow) => {
   const content = column.props.children
@@ -50,11 +50,11 @@ const gridClass: Record<number, string> = {
 const useDesktopTable = (): boolean =>
   useSyncExternalStore(
     (onStoreChange) => {
-      const media = window.matchMedia('(min-width: 1280px)')
+      const media = window.matchMedia('(min-width: 80rem)')
       media.addEventListener('change', onStoreChange)
       return () => media.removeEventListener('change', onStoreChange)
     },
-    () => window.matchMedia('(min-width: 1280px)').matches,
+    () => window.matchMedia('(min-width: 80rem)').matches,
     () => false
   )
 

@@ -22,7 +22,7 @@ const readPosition = () =>
     )
   })
 
-const punchAtWork = (mutate: (payload: { latitude: number; longitude: number }) => void, extra: Partial<{ latitude: number; longitude: number }>) => {
+const punchAtWork = (mutate: (payload: { latitude: number; longitude: number }) => void) => {
   readPosition().then(
     (position) => {
       const coords = position as { latitude: number; longitude: number }
@@ -40,9 +40,9 @@ export const confirmPunch = ({
 }: { open: boolean; checkIn: PunchMutation; checkOut: PunchMutation }) => {
   if (open) {
     if (!window.confirm('¿Registrar tu salida?')) return
-    punchAtWork(checkOut.mutate, {})
+    punchAtWork(checkOut.mutate)
     return
   }
   if (!window.confirm('¿Registrar tu entrada?')) return
-  punchAtWork(checkIn.mutate, {})
+  punchAtWork(checkIn.mutate)
 }

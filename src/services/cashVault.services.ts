@@ -12,7 +12,8 @@ export interface CashVault {
 export const getCashVault = async () =>
   (await axios.get<CashVault | null>('/api/cash-vault')).data
 
-export const updateCashVault = async (
+export const updateCashVault = async (input: {
   denominations: Record<string, number | string>
-) =>
-  (await axios.put<CashVault>('/api/cash-vault', { denominations })).data
+  date: string
+  expectedUpdatedAt: string | null
+}) => (await axios.put<CashVault>('/api/cash-vault', input)).data

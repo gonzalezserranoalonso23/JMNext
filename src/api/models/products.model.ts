@@ -65,7 +65,7 @@ const ProductSchema = createSchema({
   }
 })
 
-ProductSchema.index({ productName: 1 })
+ProductSchema.index({ productName: 1, _id: 1 })
 ProductSchema.index({ category: 1, isActive: 1, productName: 1 })
 
 export default (mongoose.models.Product || mongoose.model<ProductDocument>('Product', ProductSchema)) as mongoose.Model<ProductDocument>

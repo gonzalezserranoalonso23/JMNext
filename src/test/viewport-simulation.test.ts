@@ -23,21 +23,15 @@ interface ViewportProfile extends Viewport {
   pwa: boolean
 }
 
-/**
- * Réplica del shell real: 100dvh, barra superior con el inset de arriba completo
- * y barra inferior con el inset de abajo recortado a 0.5rem. En escritorio (>=1280)
- * no hay barra inferior.
- */
+// Altura mínima; las etiquetas que ocupan dos líneas expanden la barra.
 const shell = ({ width, height, safeTop = 0, safeBottom = 0 }: Viewport) => {
   const desktop = width >= 1280
   const nav = (desktop ? 4 : 3.5) * REM + safeTop
-  const cappedBottom = Math.min(safeBottom, 0.5 * REM)
-  const tab = desktop ? 0 : 3.25 * REM + cappedBottom
+  const tab = desktop ? 0 : 3.25 * REM + 1 + safeBottom
   return {
     nav,
     tab,
-    content: height - nav - tab,
-    cappedBottom
+    content: height - nav - tab
   }
 }
 
@@ -130,6 +124,7 @@ describe('simulación de viewport PWA', () => {
     expect(html).toMatch(/interactive-widget=overlays-content/)
     expect(html).toMatch(/apple-mobile-web-app-capable/)
     expect(css).toMatch(/height:\s*100dvh/)
+    expect(css).toContain('--app-safe-bottom: env(safe-area-inset-bottom, 0px)')
     expect(css).not.toMatch(/height:\s*100vh/)
     expect(css).toMatch(/#root,\s*#__next\s*\{[\s\S]*display:\s*flex/)
     expect(main).toMatch(/measureCssHeight\('100dvh'\)/)
@@ -141,7 +136,7 @@ describe('simulación de viewport PWA', () => {
       const box = shell(profile)
       expect(box.content, profile.name).toBeGreaterThan(240)
       expect(box.nav, profile.name).toBeGreaterThanOrEqual(56)
-      expect(box.cappedBottom, profile.name).toBeLessThanOrEqual(8)
+      if (profile.width < 1280) expect(box.tab).toBe(53 + (profile.safeBottom ?? 0))
       if (profile.width >= 1280) expect(box.tab, profile.name).toBe(0)
       else expect(box.tab, profile.name).toBeGreaterThanOrEqual(52)
       if (profile.safeTop) {

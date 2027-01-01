@@ -51,7 +51,11 @@ export const getPagination = (query: PaginationQuery = {}): PaginationResult => 
   }
 
   const limit = Math.min(requestedLimit, 100)
-  return { requested: true, page, limit, skip: (page - 1) * limit }
+  const skip = (page - 1) * limit
+  if (!Number.isSafeInteger(page) || !Number.isSafeInteger(skip)) {
+    return { requested: false, error: 'Número de página fuera de rango' }
+  }
+  return { requested: true, page, limit, skip }
 }
 
 export const assertUnpaginatedResultLimit = (

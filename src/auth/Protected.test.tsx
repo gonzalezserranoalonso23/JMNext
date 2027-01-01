@@ -31,8 +31,6 @@ vi.mock('@/lib/router', () => ({
   Navigate: () => <h1>Login</h1>
 }))
 
-const renderAt = (_path: string) => render(<Protected />)
-
 describe('rutas protegidas por usuario', () => {
   afterEach(() => {
     cleanup()
@@ -53,7 +51,7 @@ describe('rutas protegidas por usuario', () => {
     auth.auth = ''
     auth.isAdmin = false
     auth.me = undefined
-    renderAt('/products')
+    render(<Protected />)
     expect(screen.getByRole('heading', { name: 'Login' })).toBeTruthy()
   })
 

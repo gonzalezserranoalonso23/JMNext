@@ -80,6 +80,7 @@ export const sendPushNotification = (subscription: PushSubscriptionLike, payload
 
   return webPush.sendNotification(
     subscription,
-    JSON.stringify(payload ?? { title: 'JM Panel', body: 'Nueva notificación' })
+    JSON.stringify(payload ?? { title: 'JM Panel', body: 'Nueva notificación' }),
+    { timeout: 10000 }
   )
 }

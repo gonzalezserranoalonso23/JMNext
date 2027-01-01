@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useId, useRef, useState, type MouseEvent, type RefObject } from 'react'
+import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from '@/lib/router'
 import { Bell, ChevronDown } from 'lucide-react'
 import { Button } from '@/components/atoms/button'

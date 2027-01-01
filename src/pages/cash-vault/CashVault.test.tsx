@@ -1,4 +1,5 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { todayMexicoCity } from '@/utils/dateDisplay'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getCashVault, updateCashVault } from '@/services/cashVault.services'
@@ -39,6 +40,25 @@ describe('CashVault', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     updateCashVaultMock.mockResolvedValue(vault)
+  })
+
+  it('no permite sobrescribir un conteo que no se pudo consultar', async () => {
+    getCashVaultMock.mockRejectedValueOnce(new Error('Sin conexión'))
+    renderCashVault()
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo consultar')
+    expect(screen.getByRole('button', { name: 'Guardar caja fuerte' })).toBeDisabled()
+  })
+
+  it('guarda con la versión que se usó al editar', async () => {
+    const date = todayMexicoCity()
+    getCashVaultMock.mockResolvedValue({ ...vault, date })
+    renderCashVault()
+    await screen.findByText(/Última actualización: 17/)
+    fireEvent.click(screen.getByRole('button', { name: 'Agregar uno de $1,000.00' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar caja fuerte' }))
+    await waitFor(() => expect(updateCashVaultMock.mock.calls[0]?.[0]).toEqual({
+      date, expectedUpdatedAt: vault.updatedAt, denominations: { ...denominations, '1000': 2 }
+    }))
   })
 
   it('muestra el total arriba y la última actualización debajo', async () => {

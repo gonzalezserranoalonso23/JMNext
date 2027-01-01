@@ -38,7 +38,8 @@ export const subscribePush = async (req: NativeRequest, res: ApiResponse) => {
 
   if (
     !endpointUrl ||
-    !['http:', 'https:'].includes(endpointUrl.protocol) ||
+    endpointUrl.protocol !== 'https:' ||
+    endpointUrl.username || endpointUrl.password || endpointUrl.port ||
     endpointValue.length > 2048 ||
     typeof keys?.p256dh !== 'string' ||
     typeof keys?.auth !== 'string' ||

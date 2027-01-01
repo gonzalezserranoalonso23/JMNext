@@ -21,7 +21,6 @@ const WEEKDAYS = [
   { index: 0, label: 'Domingo', short: 'Dom' }
 ]
 
-interface Average { index: number; label: string; short: string; average: number; count: number }
 const weekdayOf = (value: unknown) => {
   const day = isoDay(value)
   if (!day) return null

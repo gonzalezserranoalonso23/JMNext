@@ -109,7 +109,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogSurfaceProps>(
         })
       }
 
-      const isMobile = window.matchMedia('(max-width: 639px)').matches
+      const isMobile = window.matchMedia('(width < 40rem)').matches
       const { body } = document
       const previousBody = {
         position: body.style.position,

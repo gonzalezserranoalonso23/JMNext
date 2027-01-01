@@ -20,6 +20,7 @@ const ReportsSalesAndMovements = () => {
   const {
     data: recordPages,
     isLoading,
+    isPlaceholderData,
     isError,
     fetchNextPage,
     hasNextPage,
@@ -59,7 +60,7 @@ const ReportsSalesAndMovements = () => {
               size="sm"
               variant="outline"
               onClick={handleExport}
-              disabled={isLoading || isError || isExporting || total === 0}
+              disabled={invalidRange || isPlaceholderData || isLoading || isError || isExporting || total === 0}
             >
               {isExporting ? 'Exportando...' : 'Exportar a Excel'}
             </Button>
@@ -115,7 +116,7 @@ const ReportsSalesAndMovements = () => {
           <Alert variant="destructive">
             La fecha Desde no puede ser mayor que la fecha Hasta.
           </Alert>
-        ) : isLoading ? (
+        ) : isLoading || isPlaceholderData ? (
           <ListSkeleton />
         ) : isError ? (
           <Alert variant="destructive">

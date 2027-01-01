@@ -107,26 +107,4 @@ interface UserModel extends mongoose.Model<UserDocument> {
 
 const UserModel = (mongoose.models.User || mongoose.model<UserDocument>('User', userSchema)) as UserModel
 
-export const migrateUsers = async () => {
-  await UserModel.updateMany(
-    { username: { $in: ['Gisela26', 'Adria26'] } },
-    { $set: { isAdmin: false } }
-  )
-  await UserModel.updateMany(
-    { username: { $in: ['Miiguelha13', 'miguelha13', 'glezalonso23'] } },
-    { $set: { isAdmin: true } }
-  )
-  await UserModel.deleteOne({ username: 'argosa26' })
-}
-
-export const dropLegacyEmail = async () => {
-  const indexes = await UserModel.collection.indexes()
-  const emailIndex = indexes.find((index) => index.key?.email)
-  if (emailIndex?.name) await UserModel.collection.dropIndex(emailIndex.name)
-  await UserModel.collection.updateMany(
-    { email: { $exists: true } },
-    { $unset: { email: '' } }
-  )
-}
-
 export default UserModel

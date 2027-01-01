@@ -100,10 +100,10 @@ const Login = () => {
   if (login.isPending) submitLabel = 'Iniciando...'
 
   return (
-    <main className="flex h-full min-h-0 w-full flex-1 items-center justify-center overflow-y-auto bg-background px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6">
+    <main className="flex h-full min-h-0 w-full flex-1 items-start justify-center overflow-y-auto bg-background px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6">
       <Card
         as="section"
-        className="w-full max-w-[400px]"
+        className="my-auto w-full max-w-[400px]"
         aria-labelledby="login-title"
       >
         <CardHeader className="text-center">

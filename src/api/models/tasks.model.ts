@@ -71,7 +71,7 @@ const taskSchema = createSchema(
   { timestamps: { createdAt: true, updatedAt: false } }
 )
 
-taskSchema.index({ status: 1, createdAt: -1 })
-taskSchema.index({ status: 1, completedAt: -1 })
+taskSchema.index({ status: 1, createdAt: -1, _id: -1 })
+taskSchema.index({ status: 1, completedAt: -1, _id: -1 })
 
 export default (mongoose.models.Task || mongoose.model<TaskDocument>('Task', taskSchema)) as mongoose.Model<TaskDocument>

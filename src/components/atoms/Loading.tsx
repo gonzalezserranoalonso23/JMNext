@@ -1,6 +1,6 @@
 const Loading = ({ fullScreen = true }) => {
   const frame = fullScreen
-    ? 'min-h-[calc(var(--app-vh)*100-var(--app-nav-height)-var(--app-tab-height))]'
+    ? 'min-h-full'
     : 'py-6'
 
   return (

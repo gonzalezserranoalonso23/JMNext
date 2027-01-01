@@ -129,7 +129,7 @@ export const authenticateUser = async ({ username, password }: { username?: unkn
       sv: RELEASE_VERSION
     },
     process.env.SECURITY_JM || '',
-    { expiresIn: 60 * 60 * 24 * 7, algorithm: 'HS256' }
+    { expiresIn: TOKEN_TTL as jwt.SignOptions['expiresIn'], algorithm: 'HS256' }
   )
 
   return {

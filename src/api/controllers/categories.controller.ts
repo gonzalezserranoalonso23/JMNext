@@ -12,6 +12,7 @@ import { isValidObjectId } from 'mongoose'
 import { logError } from '../utils/logError'
 import { httpError, type ApiResponse, type NativeRequest } from '../types'
 import {
+  accentInsensitiveRegex,
   assertUnpaginatedResultLimit,
   createPaginatedResponse,
   getPagination,
@@ -25,7 +26,11 @@ const getCategories = async (req: NativeRequest, res: ApiResponse) => {
   }
 
   try {
-    const query = CategoriesModel.find().lean()
+    const search = String(req.query?.search ?? '').trim()
+    const filter = search
+      ? { categories: { $regex: accentInsensitiveRegex(search), $options: 'i' } }
+      : {}
+    const query = CategoriesModel.find(filter).lean()
     if (!pagination.requested) {
       const data = await query
         .sort({ categories: 1 })
@@ -35,12 +40,11 @@ const getCategories = async (req: NativeRequest, res: ApiResponse) => {
     }
 
     const [data, total] = await Promise.all([
-      CategoriesModel.find()
+      query
         .sort({ categories: 1 })
         .skip(pagination.skip)
-        .limit(pagination.limit)
-        .lean(),
-      CategoriesModel.countDocuments()
+        .limit(pagination.limit),
+      CategoriesModel.countDocuments(filter)
     ])
 
     return res

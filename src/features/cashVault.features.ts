@@ -12,7 +12,8 @@ export const useUpdateCashVault = () => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: updateCashVault,
-    onSuccess: () => {
+    onSuccess: (saved) => {
+      queryClient.setQueryData(queryKey, saved)
       toast.success('Caja fuerte actualizada')
       queryClient.invalidateQueries({ queryKey })
     },

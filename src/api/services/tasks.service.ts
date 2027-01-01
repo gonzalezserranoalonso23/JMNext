@@ -111,7 +111,7 @@ const pageOf = async (
   sort: Record<string, 1 | -1>,
   pagination: ReturnType<typeof getPagination>
 ) => {
-  const listed = () => withUsers(Task.find(filter)).sort(sort).lean()
+  const listed = () => withUsers(Task.find(filter)).sort({ ...sort, _id: -1 }).lean()
   if (!pagination.requested) {
     const data = await listed().limit(MAX_UNPAGINATED_RESULTS + 1)
     assertUnpaginatedResultLimit(data)

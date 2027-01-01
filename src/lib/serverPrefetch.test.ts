@@ -32,5 +32,9 @@ describe('getDehydratedRouteState', () => {
 
     await expect(state).resolves.toBeDefined()
     expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock).toHaveBeenCalledWith(
+      `http://127.0.0.1:${process.env.PORT || 3000}/api/users/me`,
+      expect.objectContaining({ redirect: 'error' })
+    )
   })
 })

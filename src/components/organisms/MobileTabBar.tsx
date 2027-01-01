@@ -26,7 +26,7 @@ const tabClass = (isActive: boolean) => {
       'rounded-lg bg-[#fff2f3] font-semibold text-accent-foreground dark:bg-transparent'
   }
   return cn(
-    'relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-md px-1 py-1.5 text-xs font-medium focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
+    'relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-md px-0.5 py-1 text-xs font-medium focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
     tone
   )
 }
@@ -282,11 +282,11 @@ const MobileTabBar = ({
         </DialogContent>
         <nav
           aria-label="Navegación inferior"
-          className="app-tab-bar fixed inset-x-0 bottom-0 z-50 border-t bg-background/95 pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)] backdrop-blur-md xl:hidden"
+          className="app-tab-bar relative order-last shrink-0 z-50 border-t bg-background/95 pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)] backdrop-blur-md xl:hidden"
         >
           <div
             className={cn(
-              'mx-auto grid h-[3.25rem] w-full px-1 sm:max-w-2xl sm:px-2 max-[337px]:h-auto max-[337px]:min-h-[6rem]',
+              'mx-auto grid min-h-[3.25rem] w-full px-1 sm:max-w-2xl sm:px-2',
               tabGridClass(primary.length, true)
             )}
           >
@@ -316,7 +316,7 @@ const MobileTabBar = ({
                       </span>
                     )}
                   </span>
-                  <span className="w-full break-words hyphens-auto text-balance text-center">
+                  <span className="w-full [overflow-wrap:anywhere] hyphens-auto text-balance text-center">
                     {label}
                   </span>
                 </NavLink>
@@ -326,7 +326,7 @@ const MobileTabBar = ({
               <button
                 type="button"
                 className={cn(
-                  'flex min-h-11 flex-col items-center justify-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
+                  'flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-md px-2 py-1 text-xs font-medium focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
                   moreTone
                 )}
                 aria-controls="mobile-more-dialog"

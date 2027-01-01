@@ -71,7 +71,8 @@ const paymentHistorySchema = createSchema({
   paidAt: Date
 })
 
-paymentHistorySchema.index({ user: 1, paidAt: -1 })
+paymentHistorySchema.index({ user: 1, _id: -1 })
+paymentHistorySchema.index({ user: 1, status: 1, paidAt: -1 })
 
 // Next.js can reload this module without clearing Mongoose's model registry.
 // Replace only the obsolete single-hour schema, not the collection or its data.

@@ -84,7 +84,11 @@ export const getUsersPage = async ({ page, limit, search, signal }: UserQuery): 
   return data
 }
 
-const withoutEmail = ({ email: _email, ...user }: UserInput): Omit<UserInput, 'email'> => user
+const withoutEmail = (input: UserInput): Omit<UserInput, 'email'> => {
+  const user = { ...input }
+  delete user.email
+  return user
+}
 
 export const registerUser = async (userData: UserInput) => {
   const { data } = await axios.post<UserRecord>(

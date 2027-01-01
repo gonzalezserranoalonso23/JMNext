@@ -2,7 +2,6 @@
 import mongoose from 'mongoose'
 import dotenv from 'dotenv'
 import { ensureAttendanceIndexes } from '../models/attendance.model'
-import { dropLegacyEmail, migrateUsers } from '../models/users.model'
 
 dotenv.config({ quiet: true })
 
@@ -23,8 +22,8 @@ export const getMongoUri = () => {
 }
 
 const connection = () => {
-  if (mongoose.connection.readyState === 1) return
   if (runtime.jmMongoConnectionPromise) return runtime.jmMongoConnectionPromise
+  if (mongoose.connection.readyState === 1) return
 
   runtime.jmMongoConnectionPromise = mongoose
     .connect(getMongoUri(), {
@@ -32,28 +31,18 @@ const connection = () => {
       connectTimeoutMS: 5000,
       maxPoolSize: 10
     })
-    .then(() => {
-      setTimeout(() => {
-        Promise.all([
-          ensureAttendanceIndexes(),
-          migrateUsers(),
-          dropLegacyEmail()
-        ]).catch((error) => {
-          console.error(
-            `Mantenimiento de base de datos fallido: ${error.message}`
-          )
-        })
-      }, 0)
-
-      console.log(
-        `Se ha conectado correctamente a la base de datos ${mongoose.connection.name}`
-      )
-    })
-    .catch((error) => {
-      runtime.jmMongoConnectionPromise = undefined
-      throw error
-    })
-
+    .then(() => undefined)
+    .finally(() => { runtime.jmMongoConnectionPromise = undefined })
   return runtime.jmMongoConnectionPromise
+}
+
+// Also initialize indexes when the custom server already warmed the connection.
+let attendanceReady: Promise<void> | undefined
+export const prepareAttendance = () => {
+  attendanceReady ??= ensureAttendanceIndexes().catch((error) => {
+    attendanceReady = undefined
+    throw error
+  })
+  return attendanceReady
 }
 export default connection

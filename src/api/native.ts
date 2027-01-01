@@ -266,8 +266,9 @@ const runAuth = async (
 
     req.user = claims
     req.userId = claims.id
-    req.isAdmin = Boolean(user.isAdmin ?? claims.isAdmin)
+    req.isAdmin = user.isAdmin === true
     if (typeof res.setHeader === 'function') {
+      res.setHeader('Cache-Control', 'private, no-store')
       const secure = process.env.NODE_ENV === 'production' ? '; Secure' : ''
       res.setHeader(
         'Set-Cookie',

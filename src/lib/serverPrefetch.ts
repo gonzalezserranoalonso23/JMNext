@@ -11,22 +11,14 @@ interface InfinitePage {
 }
 const SSR_PREFETCH_TIMEOUT_MS = 2_000
 
-const getOrigin = (context: ServerQueryContext) => {
-  const forwardedProto = context.req.headers['x-forwarded-proto']
-  const protocol = Array.isArray(forwardedProto)
-    ? forwardedProto[0]
-    : forwardedProto || 'http'
-  const host = context.req.headers.host
-  return `${protocol}://${host}`
-}
-
+// The API is served by the same Node process, independently of proxy headers.
 const getJson = async <T>(
-  context: ServerQueryContext,
   token: string,
   path: string,
   signal: AbortSignal
 ): Promise<T> => {
-  const response = await fetch(`${getOrigin(context)}${path}`, {
+  const response = await fetch(`http://127.0.0.1:${process.env.PORT || 3000}${path}`, {
+    redirect: 'error',
     headers: { Authorization: `Bearer ${token}` },
     signal
   })
@@ -82,7 +74,7 @@ export const getDehydratedRouteState = async (
 
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), remaining)
-    return getJson<T>(context, token, path, controller.signal).finally(() =>
+    return getJson<T>(token, path, controller.signal).finally(() =>
       clearTimeout(timer)
     )
   }

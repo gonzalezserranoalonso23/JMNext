@@ -51,7 +51,7 @@ vi.mock('@/components/organisms/AccountProfile', () => ({
   default: () => null
 }))
 
-const renderNav = (_initialPath = '/home') =>
+const renderNav = () =>
   render(
     <QueryClientProvider client={new QueryClient()}>
       <Navigate />
@@ -67,7 +67,7 @@ describe('Navigate de administrador', () => {
   })
 
   it('muestra el nombre accesible de la aplicación', () => {
-    renderNav('/daily-information')
+    renderNav()
 
     expect(screen.getByRole('link', { name: 'JM Panel' })).toBeInTheDocument()
   })

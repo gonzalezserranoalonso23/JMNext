@@ -14,7 +14,7 @@ const MobileDeferredSection = ({
   const [isVisible, setIsVisible] = useState(false)
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia('(max-width: 767px)')
+    const mediaQuery = window.matchMedia('(width < 48rem)')
     const updateViewport = () => setIsMobile(mediaQuery.matches)
 
     updateViewport()

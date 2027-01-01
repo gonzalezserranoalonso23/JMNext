@@ -1,3 +1,4 @@
+import nextTypescript from 'eslint-config-next/typescript'
 import globals from 'globals'
 import neostandard from 'neostandard'
 import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended'
@@ -9,7 +10,10 @@ export default [
     globals: {
       ...globals.node // Mantiene habilitado process, __dirname, etc.
     }
-  }),
+  }).map((config) => ({
+    ...config,
+    ignores: [...(config.ignores || []), '**/*.{ts,tsx,mts}']
+  })),
 
   // 2. Ignorar carpetas (Reemplaza al viejo .eslintignore)
   {
@@ -31,5 +35,8 @@ export default [
   },
 
   // 3. Integra Prettier al final para evitar conflictos de reglas
-  eslintPluginPrettierRecommended
+  { ...eslintPluginPrettierRecommended, files: ['**/*.{js,mjs,cjs}'] },
+  ...nextTypescript.map((config) =>
+    config.ignores ? config : { ...config, files: ['**/*.{ts,tsx,mts}'] }
+  )
 ]
